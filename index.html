@@ -226,7 +226,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="mList"></div><button class="btn" type="button" id="addM">+ Add purity</button>
  </fieldset>
  <fieldset><legend>Defaults</legend><div class="row">
-  <label>Bill prefix<input id="pPrefix"></label><label>Next bill number<input id="pNext" type="number"></label>
+  <label>Bill prefix<input id="pPrefix"></label><label>Prefix on this device <small>optional</small><input id="pDevPre" placeholder="e.g. P- for phone"></label><label>Next bill number<input id="pNext" type="number"></label>
   <label>Default item purity (costing)<select id="pCPur"></select></label>
   <label>Supplier charge in<select id="pSMode"><option value="pct">%</option><option value="g">Grams</option></select></label>
   <label>Supplier charge<input id="pSVal" type="number" step="any"></label>
@@ -234,6 +234,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Invoice footer note<input id="pNote"></label>
  </div></fieldset>
  <div class="bar"><button class="btn pri" type="submit">Save profile</button><span class="st" id="pMsg" style="color:var(--ok);align-self:center"></span></div>
+ <fieldset style="margin-top:24px"><legend>Cloud sync · private GitHub repo</legend>
+  <p class="note">Bills are encrypted on this device with your passphrase, then saved to your private repo. Use the same passphrase on every device. If you forget it, the data on GitHub cannot be opened by anyone.</p>
+  <div class="row">
+   <label>Data repo<input id="syRepo" placeholder="srraju08/jewellery-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+   <label>GitHub token<input id="syTok" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false"></label>
+   <label>Passphrase <small>min 8 characters</small><input id="syPass" type="password" autocomplete="new-password"></label>
+   <label class="chk"><input type="checkbox" id="syRem" checked> Remember passphrase on this device</label>
+  </div>
+  <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="syOn">Connect &amp; sync</button><button class="btn" type="button" id="syNow">Sync now</button><button class="btn del" type="button" id="syOff">Disconnect</button></div>
+  <p class="st" id="syMsg" style="color:var(--mute);margin-top:8px"></p>
+ </fieldset>
  <fieldset style="margin-top:24px"><legend>Backup</legend>
   <p class="note">Your bills live only on this device. Export a backup regularly and keep it in Google Drive or WhatsApp to yourself. Restore it on a new phone or PC.</p>
   <div class="bar"><button class="btn pri" type="button" id="bkE">Export backup</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink)">Restore from file<input type="file" id="bkI" accept=".json,application/json" hidden></label><button class="btn del" type="button" id="bkGo" hidden></button></div>
@@ -296,7 +307,9 @@ $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render()}});
 function fill(v){if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
  if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v))continue;if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
-function nextNo(){return S.prof.pPrefix+S.prof.pNext}
+function devPre(){try{return localStorage.getItem('jb_devPrefix')||''}catch{return''}}
+function nextNo(){const pre=devPre()||S.prof.pPrefix||'';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length),10);if(k>hi)hi=k}}
+ const base=pre===S.prof.pPrefix?(+S.prof.pNext||1):1;return pre+Math.max(base,hi+1)}
 
 function calc(v){
  const gross=n(v.gross),sb=n(v.stoneB),net=gross-sb;
@@ -356,19 +369,80 @@ function render(){
 /* ---------- storage ---------- */
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 function setStatus(t){$('status').textContent=t}
-async function saveProf(){S.prof.pNext=+S.prof.pNext||1;if(S.ref)await S.ref.set(S.prof);else LS.set('jb_prof',S.prof)}
-async function putBill(b){const nb=S.bills.filter(x=>x.id!==b.id).concat(b);try{localStorage.setItem('jb_bills',JSON.stringify(nb))}catch(e){throw{code:'quota_exceeded'}}S.bills=nb;list();bkStatus()}
-async function delBill(id){if(S.col)await S.col.doc(id).delete();else{S.bills=S.bills.filter(x=>x.id!==id);LS.set('jb_bills',S.bills);list()}}
+async function saveProf(){S.prof.pNext=+S.prof.pNext||1;S.prof._at=Date.now();LS.set('jb_prof',S.prof);scheduleSync()}
+async function putBill(b){const nb=S.bills.filter(x=>x.id!==b.id).concat(b);try{localStorage.setItem('jb_bills',JSON.stringify(nb))}catch(e){throw{code:'quota_exceeded'}}S.bills=nb;list();bkStatus();scheduleSync()}
+async function delBill(id){S.bills=S.bills.filter(x=>x.id!==id);LS.set('jb_bills',S.bills);const t=LS.get('jb_tomb',{});t[id]=Date.now();LS.set('jb_tomb',t);list();scheduleSync()}
 
+/* ---------- cloud sync: encrypted file in a private GitHub repo ---------- */
+const SY={cfg:LS.get('jb_sync',null),pass:null,busy:false,again:false,timer:null,last:LS.get('jb_syncAt',0),msg:'',err:false};
+if(SY.cfg&&SY.cfg.pass)SY.pass=SY.cfg.pass;
+const TE=new TextEncoder(),TD=new TextDecoder(),FILE='data.enc.json';
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const stable=o=>Array.isArray(o)?'['+o.map(stable).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}':JSON.stringify(o??null);
+async function kdf(pass,salt){const k=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await kdf(SY.pass,salt);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(obj))));
+ return JSON.stringify({app:'jewellery-billing',v:1,kdf:'PBKDF2-SHA256-250000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
+async function unseal(txt){const d=JSON.parse(txt);const key=await kdf(SY.pass,ub64(d.salt));return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},key,ub64(d.ct))))}
+function gh(opt={},raw){return fetch('https://api.github.com/repos/'+SY.cfg.repo+'/contents/'+FILE+(opt.method?'':'?t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.cfg.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+async function pull(){const r=await gh();if(r.status===404)return{sha:null,data:null};if(r.status===401||r.status===403)throw{code:'auth'};if(!r.ok)throw{code:'net',status:r.status};
+ const j=await r.json();let txt=j.content?TD.decode(ub64(j.content.replace(/\s/g,''))):'';if(!txt){const r2=await gh({},true);if(!r2.ok)throw{code:'net',status:r2.status};txt=await r2.text()}
+ try{return{sha:j.sha,data:await unseal(txt)}}catch{throw{code:'pass'}}}
+function snapshot(){return{prof:S.prof,bills:[...S.bills].sort((a,b)=>a.id<b.id?-1:1),tomb:LS.get('jb_tomb',{})}}
+function merge(r){if(!r)return;const tomb={...LS.get('jb_tomb',{})};
+ for(const [id,t] of Object.entries(r.tomb||{}))if(!tomb[id]||tomb[id]<t)tomb[id]=t;
+ const m=new Map(S.bills.map(b=>[b.id,b]));for(const b of r.bills||[]){if(!b||!b.id)continue;const l=m.get(b.id);if(!l||n(b.savedAt)>n(l.savedAt))m.set(b.id,b)}
+ for(const [id,t] of Object.entries(tomb)){const b=m.get(id);if(b&&n(b.savedAt)<=t)m.delete(id)}
+ S.bills=[...m.values()];
+ if(r.prof&&n(r.prof._at)>n(S.prof._at))S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),r.prof);
+ /* never reuse an invoice number another device already used */
+ const pre=S.prof.pPrefix||'';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length),10);if(k>hi)hi=k}}
+ if(hi>=(+S.prof.pNext||1))S.prof.pNext=hi+1;
+ LS.set('jb_tomb',tomb);LS.set('jb_bills',S.bills);LS.set('jb_prof',S.prof)}
+function refreshAfterSync(){const ed=S.editing;applyProf();if(!ed)$('billNo').value=nextNo();else if(!S.bills.some(b=>b.id===ed))S.editing=null;list();purList();render()}
+async function sync(){
+ if(!SY.cfg)return;if(!SY.pass){setSync('Enter your passphrase in Profile to sync',true);return}
+ if(!navigator.onLine){setSync('Offline · will sync when back online');return}
+ if(SY.busy){SY.again=true;return}SY.busy=true;setSync('Syncing…');
+ try{let done=false;
+  for(let i=0;i<3&&!done;i++){const before=stable(snapshot());const {sha,data}=await pull();merge(data);const snap=snapshot();
+   if(stable(snap)!==before)refreshAfterSync();
+   if(data&&stable({prof:data.prof,bills:[...(data.bills||[])].sort((a,b)=>a.id<b.id?-1:1),tomb:data.tomb||{}})===stable(snap)){done=true;break}
+   const body={message:'sync '+new Date().toISOString().slice(0,16).replace('T',' ')+' · '+snap.bills.length+' bills',content:btoa(await seal(snap))};if(sha)body.sha=sha;
+   const w=await gh({method:'PUT',body:JSON.stringify(body)});
+   if(w.ok){done=true;break}if(w.status===409||w.status===422)continue;if(w.status===401||w.status===403||w.status===404)throw{code:'auth'};throw{code:'net',status:w.status}}
+  if(!done)throw{code:'busy'};
+  SY.last=Date.now();LS.set('jb_syncAt',SY.last);setSync('');
+ }catch(e){setSync(e.code==='pass'?'Wrong passphrase: it does not match the data already on GitHub':e.code==='auth'?'GitHub refused the token. Check it is for '+SY.cfg.repo+' with Contents read & write':e.code==='busy'?'Another device was saving. Will retry':'Sync failed'+(e.status?' ('+e.status+')':'')+'. Will retry',true);
+  if(e.code==='net'||e.code==='busy'||e.code===undefined)setTimeout(scheduleSync,30000)}
+ finally{SY.busy=false;if(SY.again){SY.again=false;scheduleSync()}}}
+function scheduleSync(){if(!SY.cfg)return;clearTimeout(SY.timer);SY.timer=setTimeout(sync,1500)}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function setSync(msg,err){SY.msg=msg;SY.err=!!err;showSync()}
+function showSync(){const t=SY.msg||(SY.last?'Synced to GitHub · '+ago(SY.last):'Connected to GitHub');setStatus(t);$('status').style.color=SY.err?'#ffb3a3':'';const m=$('syMsg');if(m){m.textContent=SY.cfg?t+' · repo '+SY.cfg.repo:'Not connected. Bills are only on this device.';m.style.color=SY.err?'var(--warn)':'var(--mute)'}syUI()}
+function syUI(){const on=!!SY.cfg;$('syNow').hidden=!on;$('syOff').hidden=!on;$('syOn').textContent=on?'Update & sync':'Connect & sync';if(on){if(!$('syRepo').value)$('syRepo').value=SY.cfg.repo;$('syTok').placeholder='saved on this device (leave blank to keep)'}}
+$('syOn').onclick=async()=>{const repo=($('syRepo').value.trim()||'srraju08/jewellery-data').replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('syTok').value.trim()||SY.cfg?.token,pass=$('syPass').value||SY.pass,m=$('syMsg');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Repo should look like owner/name, e.g. srraju08/jewellery-data';return}
+ if(!tok){m.textContent='Paste your GitHub token first.';return}if(!pass||pass.length<8){m.textContent='Passphrase must be at least 8 characters.';return}
+ SY.cfg={repo,token:tok};if($('syRem').checked)SY.cfg.pass=pass;SY.pass=pass;LS.set('jb_sync',SY.cfg);$('syTok').value='';$('syPass').value='';SY.last=0;await sync()};
+$('syNow').onclick=()=>sync();
+$('syOff').onclick=e=>{const t=e.currentTarget;if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to disconnect';setTimeout(()=>{delete t.dataset.arm;t.textContent='Disconnect'},3000);return}
+ delete t.dataset.arm;t.textContent='Disconnect';try{localStorage.removeItem('jb_sync')}catch{}SY.cfg=null;SY.pass=null;SY.msg='';SY.err=false;$('syRepo').value='';$('syTok').placeholder='github_pat_…';bkStatus();$('syMsg').textContent='Disconnected. Bills stay on this device; the GitHub copy is untouched.';syUI()};
+addEventListener('online',()=>scheduleSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync()});
+setInterval(()=>{if(SY.cfg&&!SY.busy)showSync();else if(!SY.cfg)bkStatus()},60000);
 async function boot(){
  Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
  applyProf();newBill(true);list();bkStatus();
+ if(SY.cfg)sync();
  try{navigator.storage?.persist?.()}catch{}
 }
-function bkStatus(){const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
+function bkStatus(){if(SY.cfg){showSync();return}
+const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
-function applyProf(){refreshMasters();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}$('shopName').textContent=S.prof.pShop||'Jewellery Billing';render()}
+function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}$('shopName').textContent=S.prof.pShop||'Jewellery Billing';render()}
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
@@ -381,6 +455,8 @@ function newBill(withSample){
 function flash(btn,t){const o=btn.textContent;btn.textContent=t;setTimeout(()=>btn.textContent=o,1600)}
 async function save(btn){
  const v=read(),c=calc(v);
+ if(!S.editing&&S.bills.some(b=>b.no===v.billNo)&&!btn.dataset.dup){btn.dataset.dup=1;const o=btn.textContent;btn.textContent=v.billNo+' already used. Tap again to save';setTimeout(()=>{delete btn.dataset.dup;btn.textContent=o},4000);return false}
+ delete btn.dataset.dup;
  if(c.excessG>0.0005&&!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Excess '+G(c.excessG)+' gold. Tap again to save';setTimeout(()=>{delete btn.dataset.ok;btn.textContent=o},4000);return false}
  delete btn.dataset.ok;v.cPan=v.cPan.toUpperCase();v.iHuid=v.iHuid.toUpperCase();
  const isNew=!S.editing, id=S.editing||('b'+Date.now());
@@ -405,7 +481,7 @@ function list(){
  $('tiles').innerHTML=`<div class="tile"><span class="cap">Bills</span><b>${S.bills.length}</b></div><div class="tile"><span class="cap">Total billed</span><b>${esc(R(sum('total')))}</b></div><div class="tile"><span class="cap">Balance outstanding</span><b>${esc(R(S.bills.reduce((s,b)=>s+Math.max(n(b.t?.bal),0),0)))}</b></div><div class="tile costing"><span class="cap">Total margin</span><b>${esc(R(sum('margin')))}</b></div>`;
  if(!B.length){$('list').innerHTML=`<div class="empty">${S.bills.length?'No bills match that search.':'No saved bills yet. Fill a bill and tap Save bill.'}</div>`;return}
  $('list').innerHTML=`<table class="stack"><thead><tr><th></th><th>Bill</th><th>Date</th><th>Customer</th><th>Item</th><th class="n">Total</th><th class="n">Balance</th><th class="n costing">Margin</th><th class="n costing">Gold to buy</th><th></th></tr></thead><tbody>`+
- B.map(b=>`<tr><td><input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select"></td><td>${esc(b.no)}${b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">Edit</button><button class="btn" data-i="${esc(b.id)}">Print</button><button class="btn del" data-d="${esc(b.id)}">Delete</button></div></td></tr>`).join('')+`</tbody></table>`;
+ (()=>{const cnt={};S.bills.forEach(b=>cnt[b.no]=(cnt[b.no]||0)+1);S.dup=cnt;return B})().map(b=>`<tr><td><input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select"></td><td>${esc(b.no)}${S.dup[b.no]>1?' <small style="color:var(--warn)">duplicate no.</small>':''}${b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">Edit</button><button class="btn" data-i="${esc(b.id)}">Print</button><button class="btn del" data-d="${esc(b.id)}">Delete</button></div></td></tr>`).join('')+`</tbody></table>`;
 }
 $('q').addEventListener('input',list);
 function selUI(){const n=S.sel.size;$('consB').disabled=!n;$('consP').disabled=!n;$('consB').textContent=n?'Consolidated print ('+n+')':'Consolidated print'}
@@ -446,18 +522,19 @@ $('bkI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   $('bkMsg').textContent='Backup from '+String(d.exportedAt||'').slice(0,10)+' has '+d.bills.length+' bills. Restoring replaces everything on this device.';
   $('bkGo').hidden=false;$('bkGo').textContent='Replace with this backup'}catch{$('bkMsg').textContent='That file is not a backup from this app.'}};
 $('bkGo').onclick=()=>{if(!pending)return;S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),pending.prof||{});S.bills=pending.bills.filter(b=>b&&b.id&&b.f);
- LS.set('jb_prof',S.prof);LS.set('jb_bills',S.bills);pending=null;$('bkGo').hidden=true;applyProf();newBill(false);list();purList();bkStatus();$('bkMsg').textContent='Restored '+S.bills.length+' bills.'};
+ S.prof._at=Date.now();LS.set('jb_prof',S.prof);LS.set('jb_bills',S.bills);pending=null;scheduleSync();$('bkGo').hidden=true;applyProf();newBill(false);list();purList();bkStatus();$('bkMsg').textContent='Restored '+S.bills.length+' bills.'};
 /* ---------- reset ---------- */
 $('resetB').onclick=async e=>{const t=e.currentTarget;
  if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to delete everything';setTimeout(()=>{delete t.dataset.arm;t.textContent='Reset all data'},4000);return}
  delete t.dataset.arm;t.disabled=true;t.textContent='Deleting…';let fail=0;
  try{if(S.col){const snap=await S.col.get();for(const d of snap.docs){try{await S.col.doc(d.id).delete()}catch{fail++}}await S.ref.delete()}}catch{fail++}
+ const tb=LS.get('jb_tomb',{}),now=Date.now();S.bills.forEach(b=>tb[b.id]=now);LS.set('jb_tomb',tb);
  try{['jb_prof','jb_bills','jb_lastBackup'].forEach(k=>localStorage.removeItem(k))}catch{}
- if(!S.col)S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));applyProf();newBill(false);list();purList();
+ S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));S.prof._at=Date.now();LS.set('jb_prof',S.prof);scheduleSync();applyProf();newBill(false);list();purList();
  t.disabled=false;t.textContent='Reset all data';$('rMsg').textContent=fail?'Some items could not be deleted. Try again.':'All data deleted. Bill numbers restart at '+nextNo()+'.';
 };
 /* ---------- profile ---------- */
-$('pf').addEventListener('submit',async e=>{e.preventDefault();S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
+$('pf').addEventListener('submit',async e=>{e.preventDefault();try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
  try{await saveProf();applyProf();if(!S.editing){$('billNo').value=nextNo();$('gstOn').checked=S.prof.pGstReg;$('gstRate').value=S.prof.pGstRate;render()}$('pMsg').textContent='Saved ✓'}catch{$('pMsg').textContent='Not saved — retry'}setTimeout(()=>$('pMsg').textContent='',2000)});
 
 /* ---------- invoice ---------- */
