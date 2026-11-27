@@ -74,6 +74,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .pr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
 .pr .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
 @media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:8px;border-bottom:1px solid var(--line)}}
+.og{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:end;margin-bottom:8px}.og .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
+@media(max-width:600px){.og{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid var(--line)}.og .x{grid-column:2;justify-self:end;width:44px}}
 .pf2{font-size:12px;color:var(--mute);grid-column:1/-1;margin-top:-4px}
 .mr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}.mr .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -167,7 +169,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Advance received ₹<input id="advance" type="number" step="any" inputmode="decimal"></label>
   <label>Advance paid by<select id="advMode"><option>UPI</option><option>Bank transfer</option><option>Card</option><option>Cheque</option><option>Cash</option></select></label>
   <label>Balance paid by<select id="balMode"><option>UPI</option><option>Bank transfer</option><option>Card</option><option>Cheque</option><option>Cash</option></select></label>
- </div></fieldset>
+ </div> <div class="pur"><div class="pt">Old gold exchange <small>— customer's old gold, credited against this bill</small></div>
+  <div id="ogList"></div>
+  <button class="btn" type="button" id="addOg">+ Add old gold</button></div>
+ </fieldset>
  <fieldset class="costing"><legend>Costing — never printed</legend><div class="row">
   <label>Job order no.<input id="joNo"></label>
   <label>Supplier / karigar<input id="supName"></label>
@@ -283,6 +288,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const sample={cName:'Sample customer',iDesc:'Gold necklace',iPurity:'22K (916)',gross:26.74,stoneB:1.26,wMode:'g',wVal:2.2,rate:13248,mMode:'fixed',mVal:1500,stoneAmt:'',advance:200000,advMode:'UPI',balMode:'UPI',joNo:'JO-001',supName:'Sample supplier',stoneA:1.36,iPurity:'22K (920)',purch:[{d:today(),t:'100',tn:'Fine',m:'amt',val:200000,rate:12900}],cPur:92,sMode:'pct',sVal:4,buyRate:13000,mkCost:1500,otherCost:''};
 
 function read(){const v={};for(const k of F){const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value}
+ v.og=[...document.querySelectorAll('#ogList .og')].map(r=>{const q=c=>r.querySelector(c);return{d:q('.od').value,t:q('.ot').value,tn:q('.ot').selectedOptions[0]?.dataset.n||'',g:q('.og1').value,s:q('.os').value,dm:q('.odm').value,dv:q('.odv').value,r:q('.or').value}});
  v.purch=[...document.querySelectorAll('#purList .pr')].map(r=>({t:r.querySelector('.pty').value,tn:r.querySelector('.pty').selectedOptions[0]?.dataset.n||'',d:r.querySelector('.pd').value,m:r.querySelector('.pm').value,val:r.querySelector('.pv').value,rate:r.querySelector('.prt').value}));return v}
 const M=()=>(S.prof.purities||[]).filter(x=>x&&x.n&&n(x.p)>0);
 function purOpts(withBlank){return (withBlank?'':'<option value="">Select purity</option>')+M().map(x=>`<option value="${esc(String(+x.p))}" data-n="${esc(x.n)}">${esc(x.n)} · ${esc(String(+x.p))}%</option>`).join('')}
@@ -303,12 +309,19 @@ function purRow(p={}){const d=document.createElement('div');d.className='pr';
  d.innerHTML=`<label>Date<input class="pd" type="date"></label><label>Gold type bought<select class="pty">${purOpts(true)}</select></label><label>Enter<select class="pm"><option value="g">Grams</option><option value="amt">Amount ₹</option></select></label><label class="pvl">Grams<input class="pv" type="number" step="any" inputmode="decimal"></label><label>Rate ₹/g<input class="prt" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove purchase">×</button><div class="pf2"></div>`;
  const t=p.t!=null&&p.t!==''?String(p.t):(p.m||p.val?'100':defFine());ensureOpt(d.querySelector('.pty'),t,p.tn);d.querySelector('.pty').value=t;
  d.querySelector('.pd').value=p.d||today();d.querySelector('.pm').value=p.m||'g';d.querySelector('.pv').value=p.val??'';d.querySelector('.prt').value=p.rate??'';$('purList').append(d)}
+function ogRow(o={}){const d=document.createElement('div');d.className='og';
+ d.innerHTML=`<label>Item<input class="od" placeholder="Old chain"></label><label>Purity<select class="ot">${purOpts(true)}</select></label><label>Gross g<input class="og1" type="number" step="any" inputmode="decimal"></label><label>Stone / dust g<input class="os" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove old gold">×</button><label>Wastage in<select class="odm"><option value="pct">%</option><option value="g">Grams</option></select></label><label class="odl">Wastage %<input class="odv" type="number" step="any" inputmode="decimal"></label><label>Rate ₹/g<input class="or" type="number" step="any" inputmode="decimal"></label><div></div><div class="pf2"></div>`;
+ const t=o.t!=null&&o.t!==''?String(o.t):(M().find(x=>+x.p===91.6)?'91.6':defFine());ensureOpt(d.querySelector('.ot'),t,o.tn);d.querySelector('.ot').value=t;
+ d.querySelector('.od').value=o.d||'';d.querySelector('.og1').value=o.g??'';d.querySelector('.os').value=o.s??'';d.querySelector('.odm').value=o.dm||'pct';d.querySelector('.odv').value=o.dv??'';d.querySelector('.or').value=o.r??'';$('ogList').append(d)}
+function fillOg(list){$('ogList').innerHTML='';(list||[]).forEach(ogRow)}
+$('addOg').onclick=()=>{ogRow({});render()};
+$('ogList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.og').remove();render()}});
 function fillPur(list){$('purList').innerHTML='';(list||[]).forEach(purRow)}
 $('addP').onclick=()=>{purRow({});render()};
 $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if(bal<=0.0005)return;const t=n(defFine());const br=n($('buyRate').value);purRow({t:String(t),m:'g',val:+(bal*100/t).toFixed(3),rate:br?+(br*t/100).toFixed(2):''});render()};
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render()}});
 function fill(v){if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
- if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v))continue;if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
+ if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v))continue;if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
 function devPre(){try{return localStorage.getItem('jb_devPrefix')||''}catch{return''}}
 function nextNo(){const pre=devPre()||S.prof.pPrefix||'';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length),10);if(k>hi)hi=k}}
  const base=pre===S.prof.pPrefix?(+S.prof.pNext||1):1;return pre+Math.max(base,hi+1)}
@@ -320,13 +333,15 @@ function calc(v){
  const discRaw=dm==='mkpct'?mk*Math.min(dv,100)/100:dm==='rateg'?totW*dv:dm==='flat'?dv:dm==='subpct'?sub0*Math.min(dv,100)/100:0, disc=Math.max(0,Math.min(discRaw,sub0)), sub=sub0-disc;
  const discLbl=dm==='mkpct'?'Discount ('+dv+'% on making)':dm==='rateg'?'Discount (₹'+nf.format(dv)+'/g on '+totW.toFixed(3)+' g)':dm==='subpct'?'Discount ('+dv+'% on bill)':'Discount';
  const gstOn=S.prof.pGstReg&&v.gstOn, gst=gstOn?sub*n(v.gstRate)/100:0, raw=sub+gst, total=Math.round(raw), ro=total-raw;
- const adv=n(v.advance), bal=total-adv, cash=(v.advMode==='Cash'?adv:0)+(v.balMode==='Cash'?Math.max(bal,0):0);
+ const ogl=(v.og||[]).map(o=>{const g=n(o.g),st=n(o.s),net=Math.max(g-st,0),dg=Math.min(o.dm==='g'?n(o.dv):net*n(o.dv)/100,net),cw=net-dg,r=n(o.r),t=o.t===''||o.t==null?100:n(o.t);return{d:o.d,tn:o.tn||(t+'%'),t,net,dg,cw,r,credit:cw*r,gain:dg*r,fine:net*t/100,cfine:cw*t/100,dm:o.dm,dv:n(o.dv)}}).filter(o=>o.net>0);
+ const ogCredit=ogl.reduce((s,o)=>s+o.credit,0),ogGain=ogl.reduce((s,o)=>s+o.gain,0),ogNet=ogl.reduce((s,o)=>s+o.net,0),ogDed=ogl.reduce((s,o)=>s+o.dg,0),ogFine=ogl.reduce((s,o)=>s+o.fine,0);
+ const adv=n(v.advance), bal=total-adv-ogCredit, cash=(v.advMode==='Cash'?adv:0)+(v.balMode==='Cash'?Math.max(bal,0):0);
  const sa=v.stoneA===''?sb:n(v.stoneA), netC=gross-sa, pureW=netC*n(v.cPur)/100, supW=v.sMode==='g'?n(v.sVal):netC*n(v.sVal)/100, fine=pureW+supW, touchPct=netC?fine/netC*100:0, br=n(v.buyRate);
  const pl=(v.purch||(n(v.lockRate)>0?[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]:[])).map(p=>{const r=n(p.rate),x=n(p.val),t=p.t==null||p.t===''?100:n(p.t),gr=p.m==='amt'?(r?x/r:0):x;return{d:p.d,gr,t,tn:p.tn||(t===100?'Fine':t+'%'),g:gr*t/100,r,amt:p.m==='amt'?x:x*r}}).filter(p=>p.g>0);
  const boughtG=pl.reduce((s,p)=>s+p.g,0), boughtAmt=pl.reduce((s,p)=>s+p.amt,0), avgR=boughtG?boughtAmt/boughtG:0, fineP=Math.max(fine,0);
  const usedAmt=boughtG>fineP?avgR*fineP:boughtAmt, excessG=Math.max(boughtG-fineP,0), remW=Math.max(fineP-boughtG,0), remAmt=remW*br;
- const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost), margin=sub-cost, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
- return {gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
+ const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost), saleMargin=sub-cost, margin=saleMargin+ogGain, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
+ return {saleMargin,ogl,ogCredit,ogGain,ogNet,ogDed,ogFine,gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
 }
 
 function editUI(){const b=S.editing&&S.bills.find(x=>x.id===S.editing);
@@ -340,7 +355,7 @@ function render(){
  $('gstBox').style.display=S.prof.pGstReg?'':'none';
  $('bal').textContent=R(c.bal); $('dBal').textContent=R(c.bal);
  $('balCap').textContent=c.bal<0?'Refund due to customer':'Balance payable';
- $('totCap').textContent='Bill total '+R(c.total)+(c.adv?' · less advance '+R(c.adv):'');
+ $('totCap').textContent='Bill total '+R(c.total)+(c.adv?' · less advance '+R(c.adv):'')+(c.ogCredit?' · less old gold '+R(c.ogCredit):'');
  const L=[['Net wt',G(c.net),'sub'],['Wastage',G(c.wG)+' ('+c.wPct.toFixed(2)+'%)','sub'],['Total wt',G(c.totW)],['Gold value @ '+R(c.rate)+'/g',R(c.gold)],['Making charges',R(c.mk)]];
  if(c.st)L.push(['Stone charges',R(c.st)]);
  if(c.disc)L.push([c.discLbl,'− '+R(c.disc)]);
@@ -348,10 +363,12 @@ function render(){
  if(c.gstOn)L.push(['CGST '+(c.gstR/2)+'%',R(c.gst/2),'sub'],['SGST '+(c.gstR/2)+'%',R(c.gst/2),'sub']);
  if(Math.abs(c.ro)>=0.005)L.push(['Round off',(c.ro>0?'+':'')+nf.format(c.ro),'sub']);
  L.push(['Bill total',R(c.total),'tot'],['Advance ('+v.advMode+')','− '+R(c.adv)]);
+ c.ogl.forEach(o=>L.push(['Old gold'+(o.d?' · '+o.d:'')+' '+G(o.cw)+' @ '+R(o.r),'− '+R(o.credit)]));
  $('lines').innerHTML=L.map(([a,b,k])=>`<div class="ln ${k||''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
  const W=[];
  if(c.gross&&c.net<=0)W.push('Stone weight is more than gross weight.');
  if(c.cash>=200000)W.push('Cash of '+R(c.cash)+' on this bill. Receiving ₹2,00,000 or more in cash from one person is barred under Section 269ST (penalty equals the amount).');
+ if(c.ogl.some(o=>!o.r))W.push('Enter the rate for each old gold line.');
  $('warns').innerHTML=W.map(w=>`<div class="w">${esc(w)}</div>`).join('');
  $('sLbl').firstChild.textContent=v.sMode==='g'?'Supplier charge (g)':'Supplier charge (%)';
  const C=[['Net wt (actual stone)',G(c.netC)],['Pure gold @ '+n(v.cPur)+'%',G(c.pureW),'sub'],['Supplier charge'+(v.sMode==='g'?'':' @ '+n(v.sVal)+'%'),G(c.supW)+' ≈ '+R(c.supW*(c.avgR||c.br)),'sub'],['Gold payable to supplier ('+c.touchPct.toFixed(2)+'% touch)',G(c.fine)]];
@@ -363,8 +380,10 @@ function render(){
  if(Math.abs(c.sDiff)>1e-9)C.push(['Stone wt difference '+G(c.sDiff),'≈ '+R(c.sDiff*c.rate),'sub']);
  const miss=[[v.cPur,'item purity'],[v.sVal,'supplier charge'],[c.remW>1e-6?v.buyRate:'x','fine gold rate for balance'],[(v.purch||[]).some(p=>n(p.val)>0&&!n(p.rate))?'':'x','rate on every purchase line']].filter(([x])=>x==='').map(([,l])=>l);
  $('cost').innerHTML=`<h3>Costing${v.joNo?' · JO '+esc(v.joNo):''}${v.supName?' · '+esc(v.supName):''}</h3>`+(c.disc&&c.margin<0?`<div class="w">After this discount the bill is below cost.</div>`:'')+(c.disc?`<div class="ln sub"><span>Discount given</span><span>${esc(R(c.disc))}</span></div>`:'')+(miss.length&&c.gross?`<div class="w">Costing incomplete: enter ${esc(miss.join(', '))} from the job order. Margin below is not reliable.</div>`:'')+C.map(([a,b,k])=>`<div class="ln ${k||''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')+
-  `<div class="ln" style="align-items:baseline;margin-top:6px"><span>Margin (before GST)</span><span class="mg ${c.margin<0?'neg':''}">${esc(R(c.margin))}</span></div><div class="cap" style="text-align:right">${c.mPct.toFixed(1)}% of sale value</div>`;
+  (c.ogl.length?`<div class="ln tot"><span>Old gold exchange</span><span></span></div><div class="ln sub"><span>Received ${esc(G(c.ogNet))} net · ${esc(G(c.ogFine))} fine</span><span>credited ${esc(R(c.ogCredit))}</span></div><div class="ln"><span>Wastage kept ${esc(G(c.ogDed))}</span><span>${esc(R(c.ogGain))}</span></div><div class="ln sub"><span>Sale margin</span><span>${esc(R(c.saleMargin))}</span></div>`:'')+
+  `<div class="ln" style="align-items:baseline;margin-top:6px"><span>${c.ogl.length?'Total margin':'Margin (before GST)'}</span><span class="mg ${c.margin<0?'neg':''}">${esc(R(c.margin))}</span></div><div class="cap" style="text-align:right">${c.mPct.toFixed(1)}% of sale value</div>`;
  $('dMg').textContent=R(c.margin);
+ document.querySelectorAll('#ogList .og').forEach((r,i)=>{const o=calc({...v,og:[(v.og||[])[i]]}).ogl[0];r.querySelector('.odl').firstChild.textContent=r.querySelector('.odm').value==='g'?'Wastage g':'Wastage %';r.querySelector('.pf2').textContent=o?'Net '+G(o.net)+' − wastage '+G(o.dg)+' = '+G(o.cw)+' credited'+(o.r?' × '+R(o.r)+' = '+R(o.credit):'')+' · '+G(o.fine)+' fine received':''});
  document.querySelectorAll('#purList .pr').forEach((r,i)=>{const p=(v.purch||[])[i],t=n(p.t),x=n(p.val),rt=n(p.rate),gr=p.m==='amt'?(rt?x/rt:0):x;r.querySelector('.pvl').firstChild.textContent=p.m==='amt'?'Amount ₹':'Grams';r.querySelector('.pf2').textContent=gr>0?'= '+G(gr)+' × '+t+'% = '+G(gr*t/100)+' fine':''});
  const need=Math.max(c.fine,0),bal=need-c.boughtG,pct=need?Math.min(c.boughtG/need*100,100):0,st=Math.abs(bal)<0.0005?'done':bal<0?'over':'';
  $('pos').className='pos '+st;
@@ -454,7 +473,7 @@ function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of
 /* ---------- bill actions ---------- */
 function newBill(withSample){
  S.editing=null;
- const base={billNo:nextNo(),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:''};
+ const base={billNo:nextNo(),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:''};
  base.rate=$('rate').value||'';
  fill(withSample?Object.assign(base,sample):base);
  $('sampleNote').style.display=withSample?'':'none';render();
@@ -468,7 +487,7 @@ async function save(btn){
  delete btn.dataset.ok;v.cPan=v.cPan.toUpperCase();v.iHuid=v.iHuid.toUpperCase();
  const isNew=!S.editing, id=S.editing||('b'+Date.now());
  const old=S.editing&&S.bills.find(x=>x.id===S.editing);
- const b={id,no:v.billNo,date:v.billDate,cust:v.cName,item:v.iDesc,f:v,t:{total:c.total,bal:c.bal,margin:c.margin,sub:c.sub,gst:c.gst},savedAt:Date.now(),createdAt:old?.createdAt||old?.savedAt||Date.now(),history:old?[...(old.history||[]),{savedAt:old.savedAt,f:old.f,t:old.t}].slice(-20):[]};
+ const b={id,no:v.billNo,date:v.billDate,cust:v.cName,item:v.iDesc,f:v,t:{total:c.total,bal:c.bal,margin:c.margin,og:c.ogCredit,ogGain:c.ogGain,sub:c.sub,gst:c.gst},savedAt:Date.now(),createdAt:old?.createdAt||old?.savedAt||Date.now(),history:old?[...(old.history||[]),{savedAt:old.savedAt,f:old.f,t:old.t}].slice(-20):[]};
  if(old&&JSON.stringify(old.f)===JSON.stringify(v)){flash(btn,'No changes');return true}
  try{await putBill(b);S.editing=id;$('sampleNote').style.display='none';
   if(isNew&&v.billNo===nextNo()){S.prof.pNext=(+S.prof.pNext||1)+1;await saveProf();applyProf()}
@@ -509,12 +528,12 @@ $('list').addEventListener('click',async e=>{
 /* ---------- gold purchases register ---------- */
 function purList(){
  const rows=[];let pend=0;
- for(const b of S.bills){const c=calc(b.f);pend+=c.remW;c.pl.forEach(p=>rows.push({...p,no:b.no,cust:b.cust,sup:b.f.supName||'',jo:b.f.joNo||''}))}
+ let ogF=0,ogG=0;for(const b of S.bills){const c=calc(b.f);pend+=c.remW;ogF+=c.ogFine;ogG+=c.ogGain;c.pl.forEach(p=>rows.push({...p,no:b.no,cust:b.cust,sup:b.f.supName||'',jo:b.f.joNo||''}))}
  rows.sort((a,b)=>String(b.d).localeCompare(a.d));
  const po=S.bills.map(b=>{const c=calc(b.f),need=Math.max(c.fine,0);return{id:b.id,no:b.no,cust:b.cust,sup:b.f.supName||'',need,got:c.boughtG,bal:need-c.boughtG}}).filter(x=>x.need>0&&(!$('pendOnly').checked||Math.abs(x.bal)>0.0005)).sort((a,b)=>b.bal-a.bal);
  $('posList').innerHTML=po.length?`<table class="stack"><thead><tr><th>Bill</th><th>Customer</th><th>Supplier</th><th class="n">Required</th><th class="n">Purchased</th><th class="n">Balance</th><th></th></tr></thead><tbody>`+po.map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.cust)}</td><td>${esc(x.sup)}</td><td class="n">${x.need.toFixed(3)}</td><td class="n">${x.got.toFixed(3)}</td><td class="n" style="font-weight:700;color:${x.bal<-0.0005?'var(--warn)':x.bal>0.0005?'var(--goldb)':'var(--ok)'}">${x.bal<-0.0005?'excess '+(-x.bal).toFixed(3):Math.abs(x.bal)<=0.0005?'✓ done':x.bal.toFixed(3)}</td><td><button class="btn" data-o="${esc(x.id)}">Edit</button></td></tr>`).join('')+`</tbody></table>`:'<div class="empty">Every saved bill is fully purchased.</div>';
  const g=rows.reduce((s,r)=>s+r.g,0),a=rows.reduce((s,r)=>s+r.amt,0);
- $('pTiles').innerHTML=`<div class="tile"><span class="cap">Gold purchased (fine)</span><b>${esc(G(g))}</b></div><div class="tile"><span class="cap">Amount paid</span><b>${esc(R(a))}</b></div><div class="tile"><span class="cap">Average rate per fine g</span><b>${esc(g?R(a/g):'—')}</b></div><div class="tile"><span class="cap">Still to buy (saved bills)</span><b>${esc(G(pend))}</b></div>`;
+ $('pTiles').innerHTML=`<div class="tile"><span class="cap">Gold purchased (fine)</span><b>${esc(G(g))}</b></div><div class="tile"><span class="cap">Amount paid</span><b>${esc(R(a))}</b></div><div class="tile"><span class="cap">Average rate per fine g</span><b>${esc(g?R(a/g):'—')}</b></div><div class="tile"><span class="cap">Old gold received (fine)</span><b>${esc(G(ogF))}</b></div><div class="tile"><span class="cap">Exchange wastage gain</span><b>${esc(R(ogG))}</b></div><div class="tile"><span class="cap">Still to buy (saved bills)</span><b>${esc(G(pend))}</b></div>`;
  $('pList').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Date</th><th>Bill</th><th>Customer</th><th>Supplier / JO</th><th>Gold type</th><th class="n">Grams</th><th class="n">Fine g</th><th class="n">Rate ₹/g</th><th class="n">Amount</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.no)}</td><td>${esc(r.cust)}</td><td>${esc([r.sup,r.jo].filter(Boolean).join(' · '))}</td><td>${esc(r.tn)}</td><td class="n">${r.gr.toFixed(3)}</td><td class="n">${r.g.toFixed(3)}</td><td class="n">${esc(nf.format(r.r))}</td><td class="n">${esc(R(r.amt))}</td></tr>`).join('')+`</tbody></table>`:'<div class="empty">No gold purchases recorded yet. Add them in the costing section of a bill, then save the bill.</div>';
 }
 
@@ -551,21 +570,21 @@ function words(x){x=Math.round(Math.abs(x));if(!x)return'Zero';let s='';const cr
 function invData(v){v=v||read();const c=calc(v),p=S.prof;
  const rows=[['Gold value ('+c.totW.toFixed(3)+' g x '+nf.format(c.rate)+')',c.gold],['Making charges',c.mk]];if(c.st)rows.push(['Stone charges',c.st]);if(c.disc)rows.push([c.discLbl.replace('₹','Rs.'),-c.disc]);rows.push([c.gstOn?'Taxable value':'Subtotal',c.sub]);
  if(c.gstOn)rows.push(['CGST @ '+c.gstR/2+'%',c.gst/2],['SGST @ '+c.gstR/2+'%',c.gst/2]);if(Math.abs(c.ro)>=0.005)rows.push(['Round off',c.ro]);
- rows.push(['Bill total',c.total],['Less: advance received ('+v.advMode+')',-c.adv],[c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal]);
+ rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
  return{v,c,p,rows,title:c.gstOn?'TAX INVOICE':'INVOICE'}}
-function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.slice(0,-2);const nb=inSt?1:3;
+function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));
  return `<div class="r"><div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}</div></div><div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}
  <div class="tw"><table><thead><tr><th>Item</th><th>Purity</th><th>HUID</th><th class="n">Gross</th><th class="n">Stone</th><th class="n">Net</th><th class="n">Wastage</th><th class="n">Total wt</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(v.iPurity)}</td><td>${esc(v.iHuid.toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table></div>
- <table><tbody>${rows.map(([a,b],i)=>`<tr${i>=rows.length-nb?' style="font-weight:700"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table>
+ <table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' style="font-weight:700"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table>
  ${inSt?'<div style="font-size:12px;color:#666">Advance and balance are adjusted on the consolidated statement.</div>':''}<div><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p style="color:#666;font-size:12px;margin-top:12px">${esc(p.pNote)}</p><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
 function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="inv pg">${h}</div>`).join('');window.print()}
 function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
- const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),bal=tot-adv;
+ const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogCredit),ogt=ogs.reduce((s,x)=>s+x.c.ogCredit,0),bal=tot-adv-ogt;
  return `<div class="r"><div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}</div></div><div style="text-align:right"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v0.cName)}${v0.cPhone?' · '+esc(v0.cPhone):''}</div>${v0.cPan?`<div>PAN: ${esc(v0.cPan.toUpperCase())}</div>`:''}
  <table><thead><tr><th>Invoice no.</th><th>Date</th><th>Item</th><th class="n">Net wt (g)</th><th class="n">Amount</th></tr></thead><tbody>${C.map(({b,c})=>`<tr><td>${esc(b.f.billNo)}</td><td>${esc(b.f.billDate)}</td><td>${esc(b.f.iDesc)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${esc(R(c.total))}</td></tr>`).join('')}</tbody></table>
- <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
+ <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogCredit))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
  <div style="font-size:12px;color:#666">This statement summarises the invoices attached and is not a separate invoice.</div><div><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
 function openInv(){$('inv').innerHTML=invHTML();$('modal').classList.add('on')}
 $('invBtn').onclick=openInv;
@@ -584,13 +603,13 @@ function pdfFoot(doc,p,y,total){const X=15,RX=195;y+=4;doc.setFont('helvetica','
  y+=14;doc.setFontSize(8.5);doc.setTextColor(100);if(p.pNote)doc.text(doc.splitTextToSize(p.pNote,180),X,y);doc.setTextColor(0);doc.setFontSize(9.5);doc.text('Authorised signatory',RX,y+18,{align:'right'})}
 /* one item invoice; inStatement = advance is adjusted on the consolidated statement instead */
 function pdfInv(doc,v,inStatement){
- let {c,p,rows,title}=invData(v);const X=15,RX=195;if(inStatement)rows=rows.slice(0,-2);
+ let {c,p,rows,title}=invData(v);const X=15,RX=195;if(inStatement)rows=rows.filter(r=>!(r[2]||'').includes('p'));
  let y=pdfHead(doc,p,title,['No. '+v.billNo,'Date: '+v.billDate]);y=pdfCust(doc,v,y);
  y+=9;const H=['Item','Purity','HUID','Gross','Stone','Net','Wastage','Total wt'],XS=[X,62,88,112,130,148,166,RX];
  doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>2?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
  [doc.splitTextToSize(v.iDesc||'-',44)[0],v.iPurity,(v.iHuid||'').toUpperCase()||'-',c.gross.toFixed(3),c.sb.toFixed(3),c.net.toFixed(3),c.wG.toFixed(3),c.totW.toFixed(3)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>2?{align:'right'}:undefined));
- y+=4;doc.line(X,y,RX,y);y+=8;const nb=inStatement?1:3;
- rows.forEach(([a,b],i)=>{doc.setFont('helvetica',i>=rows.length-nb?'bold':'normal');doc.text(a,90,y);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
+ y+=4;doc.line(X,y,RX,y);y+=8;
+ rows.forEach(([a,b,k])=>{doc.setFont('helvetica',(k||'').includes('b')?'bold':'normal');doc.setFontSize(a.length>52?8:9.5);doc.text(a,a.length>52?60:90,y);doc.setFontSize(9.5);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
  if(inStatement){doc.setFontSize(8.5);doc.setTextColor(100);doc.text('Advance and balance are adjusted on the consolidated statement.',90,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4}
  pdfFoot(doc,p,y,c.total)}
 function newPdf(){return window.jspdf?new window.jspdf.jsPDF({unit:'mm',format:'a4'}):null}
@@ -604,8 +623,8 @@ function pdfStatement(bills,m){
  doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>2?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
  C.forEach(({b,c})=>{[b.f.billNo,b.f.billDate,doc.splitTextToSize(b.f.iDesc||'-',70)[0],c.net.toFixed(3),Rs(c.total)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>2?{align:'right'}:undefined));y+=6;if(y>260){doc.addPage();y=20}});
  doc.line(X,y-2,RX,y-2);y+=4;
- const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),bal=tot-adv;
- const L=[['Total of invoices',tot,1]];advs.forEach(x=>L.push(['Less: advance received ('+x.b.f.advMode+', against '+x.b.f.billNo+')',-x.c.adv]));
+ const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogCredit),ogt=ogs.reduce((s,x)=>s+x.c.ogCredit,0),bal=tot-adv-ogt;
+ const L=[['Total of invoices',tot,1]];advs.forEach(x=>L.push(['Less: advance received ('+x.b.f.advMode+', against '+x.b.f.billNo+')',-x.c.adv]));ogs.forEach(x=>L.push(['Less: old gold exchange (against '+x.b.f.billNo+')',-x.c.ogCredit]));
  L.push([bal<0?'Refund due':'Balance payable',bal,1]);
  L.forEach(([a,b,bo])=>{doc.setFont('helvetica',bo?'bold':'normal');doc.text(a,75,y);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
  y+=2;doc.setFontSize(8.5);doc.setTextColor(100);doc.text('This statement summarises the invoices attached and is not a separate invoice.',X,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4;
@@ -613,7 +632,7 @@ function pdfStatement(bills,m){
  C.forEach(({b})=>{doc.addPage();pdfInv(doc,b.f,true)});
  dl('Statement-'+(v0.cName||'customer').replace(/[^A-Za-z0-9]+/g,'-')+'-'+today()+'.pdf',doc.output('blob'),m);
 }
-$('cp').onclick=async e=>{const {v,c,p}=invData();const t=`${p.pShop||''}\nInvoice ${v.billNo} · ${v.billDate}\n${v.cName}\n${v.iDesc} (${v.iPurity})\nNet ${c.net.toFixed(3)} g + wastage ${c.wG.toFixed(3)} g = ${c.totW.toFixed(3)} g\nGold value ${R(c.gold)}\nMaking ${R(c.mk)}${c.disc?'\n'+c.discLbl+' -'+R(c.disc):''}${c.gstOn?'\nGST '+R(c.gst):''}\nTotal ${R(c.total)}\nAdvance ${R(c.adv)}\nBalance ${R(c.bal)}`;
+$('cp').onclick=async e=>{const {v,c,p}=invData();const t=`${p.pShop||''}\nInvoice ${v.billNo} · ${v.billDate}\n${v.cName}\n${v.iDesc} (${v.iPurity})\nNet ${c.net.toFixed(3)} g + wastage ${c.wG.toFixed(3)} g = ${c.totW.toFixed(3)} g\nGold value ${R(c.gold)}\nMaking ${R(c.mk)}${c.disc?'\n'+c.discLbl+' -'+R(c.disc):''}${c.gstOn?'\nGST '+R(c.gst):''}\nTotal ${R(c.total)}\nAdvance ${R(c.adv)}${c.ogCredit?'\nOld gold exchange '+R(c.ogCredit):''}\nBalance ${R(c.bal)}`;
  try{await navigator.clipboard.writeText(t);flash(e.currentTarget,'Copied ✓')}catch{flash(e.currentTarget,'Copy blocked')}};
 
 /* ---------- nav & costing toggle ---------- */
