@@ -466,7 +466,10 @@ setInterval(()=>{if(SY.cfg&&!SY.busy)showSync();else if(!SY.cfg)bkStatus()},6000
 setInterval(()=>{if(SY.cfg&&document.visibilityState==='visible'&&navigator.onLine&&!SY.busy)sync()},120000);
 async function boot(){
  Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
- applyProf();newBill(true);list();bkStatus();
+ applyProf();
+ const dr=LS.get('jb_draft',null);newBill(false);
+ if(dr&&dr.v){fill(dr.v);S.editing=dr.editing&&S.bills.some(b=>b.id===dr.editing)?dr.editing:null;render()}
+ list();bkStatus();
  if(SY.cfg)sync();
  try{navigator.storage?.persist?.()}catch{}
 }
@@ -478,7 +481,7 @@ function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
- S.editing=null;
+ S.editing=null;try{localStorage.removeItem('jb_draft')}catch{}
  const base={billNo:nextNo(),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:''};
  base.rate=$('rate').value||'';
  fill(withSample?Object.assign(base,sample):base);
@@ -497,13 +500,15 @@ async function save(btn){
  if(old&&JSON.stringify(old.f)===JSON.stringify(v)){flash(btn,'No changes');return true}
  try{await putBill(b);S.editing=id;$('sampleNote').style.display='none';
   if(isNew&&v.billNo===nextNo()){S.prof.pNext=(+S.prof.pNext||1)+1;await saveProf();applyProf()}
-  flash(btn,isNew?'Saved ✓':'Updated ✓');render();return true}catch(e){flash(btn,e?.code==='quota_exceeded'?'Storage full':'Not saved — retry');return false}
+  flash(btn,isNew?'Saved ✓':'Updated ✓');render();LS.set('jb_draft',{editing:S.editing,v:read(),at:Date.now()});return true}catch(e){flash(btn,e?.code==='quota_exceeded'?'Storage full':'Not saved — retry');return false}
 }
 $('save').onclick=e=>save(e.currentTarget);$('dSave').onclick=e=>save(e.currentTarget);
 $('newB').onclick=()=>newBill(false);
 $('cancelE').onclick=()=>newBill(false);
-$('addI').onclick=async e=>{const v=read();if(!await save(e.currentTarget))return;newBill(false);fill({cName:v.cName,cPhone:v.cPhone,cPan:v.cPan,cAddr:v.cAddr,rate:v.rate,buyRate:v.buyRate,advMode:v.advMode,balMode:v.balMode});render();window.scrollTo({top:0})};
-$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+$('addI').onclick=async e=>{const v=read();if(!await save(e.currentTarget))return;newBill(false);fill({cName:v.cName,cPhone:v.cPhone,cPan:v.cPan,cAddr:v.cAddr,rate:v.rate,buyRate:v.buyRate,advMode:v.advMode,balMode:v.balMode});render();window.scrollTo({top:0});saveDraft()};
+let draftT=null;function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>LS.set('jb_draft',{editing:S.editing,v:read(),at:Date.now()}),400)}
+$('f').addEventListener('input',()=>{render();saveDraft()});$('f').addEventListener('change',()=>{render();saveDraft()});
+$('purList').addEventListener('click',saveDraft);$('ogList').addEventListener('click',saveDraft);$('addP').addEventListener('click',saveDraft);$('addOg').addEventListener('click',saveDraft);$('fillP').addEventListener('click',saveDraft);
 
 /* ---------- saved bills ---------- */
 function list(){
@@ -527,7 +532,7 @@ $('consB').onclick=()=>{const x=pickStmt();if(x)printPages([stmtHTML(x.bs),...x.
 $('consP').onclick=()=>{const x=pickStmt();if(x)pdfStatement(x.bs,x.lm)};
 $('list').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const id=t.dataset.o||t.dataset.i||t.dataset.d,b=S.bills.find(x=>x.id===id);if(!b)return;
- if(t.dataset.o||t.dataset.i){fill(b.f);S.editing=b.id;$('sampleNote').style.display='none';render();if(t.dataset.i)openInv();else go('bill')}
+ if(t.dataset.o||t.dataset.i){fill(b.f);S.editing=b.id;LS.set('jb_draft',{editing:b.id,v:b.f,at:Date.now()});$('sampleNote').style.display='none';render();if(t.dataset.i)openInv();else go('bill')}
  if(t.dataset.d){if(t.dataset.arm){try{await delBill(id);S.sel.delete(id);selUI()}catch{flash(t,'Failed')}}else{t.dataset.arm=1;t.textContent='Tap again to delete';setTimeout(()=>{delete t.dataset.arm;t.textContent='Delete'},3000)}}
 });
 
