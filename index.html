@@ -432,6 +432,7 @@ $('syOff').onclick=e=>{const t=e.currentTarget;if(!t.dataset.arm){t.dataset.arm=
 addEventListener('online',()=>scheduleSync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync()});
 setInterval(()=>{if(SY.cfg&&!SY.busy)showSync();else if(!SY.cfg)bkStatus()},60000);
+setInterval(()=>{if(SY.cfg&&document.visibilityState==='visible'&&navigator.onLine&&!SY.busy)sync()},120000);
 async function boot(){
  Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
  applyProf();newBill(true);list();bkStatus();
