@@ -68,7 +68,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .pur{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}.pt{font-size:14px;font-weight:600;margin-bottom:6px}.pt small{font-weight:400;color:var(--mute)}
 .pos{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 12px;background:var(--bg)}
 .pos .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
-.pos .nums b{display:block;font-size:18px}.pos .meter{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.pos .nums b{display:block;font-size:18px;overflow-wrap:anywhere}.pos .meter{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
 .pos .meter i{display:block;height:100%;background:var(--gold)}.pos.done .meter i{background:var(--ok)}.pos.over .meter i{background:var(--warn)}
 .pos .msg{font-size:13px;margin-top:6px;color:var(--mute)}.pos.over .msg{color:var(--warn);font-weight:600}.pos.done .msg{color:var(--ok)}
 .pr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
@@ -331,7 +331,8 @@ $('ogList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.
 function fillPur(list){$('purList').innerHTML='';(list||[]).forEach(purRow)}
 $('addP').onclick=()=>{purRow({});render()};
 $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if(bal<=0.0005)return;const t=n(defFine());const br=n($('buyRate').value);purRow({t:String(t),m:'g',val:+(bal*100/t).toFixed(3),rate:br?+(br*t/100).toFixed(2):''});render()};
-$('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render()}});
+$('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render();return}
+ const f=e.target.closest('.pfix');if(f){const r=f.closest('.pr'),amt=n(r.querySelector('.pv').value),g=n(r.querySelector('.prt').value);if(amt>0&&g>0){r.querySelector('.pm').value='g';r.querySelector('.pv').value=+g.toFixed(3);r.querySelector('.prt').value=+(amt/g).toFixed(2);render();saveDraft()}}});
 function fill(v){if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
  if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
 function shopSnap(){const p=S.prof;return{pTag:p.pTag,pLegal:p.pLegal,pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
@@ -394,6 +395,8 @@ function render(){
  if(S.prof.pFy&&String(v.billNo).length>16)W.push('Bill number is longer than 16 characters. Shorten the prefix.');
  if(v._cancelled)W.push('This bill was cancelled on '+v._cancelled+'. It cannot be changed.');
  if(c.ogl.some(o=>!o.r))W.push('Enter the rate for each old gold line.');
+ if(c.rate>0&&(c.rate<500||c.rate>50000))W.push('Gold rate '+R(c.rate)+'/g looks wrong. Check the rate per gram.');
+ if(c.ogl.some(o=>o.r>0&&(o.r<500||o.r>50000)))W.push('An old gold rate looks wrong. Check the rate per gram.');
  $('warns').innerHTML=W.map(w=>`<div class="w">${esc(w)}</div>`).join('');
  $('sLbl').firstChild.textContent=v.sMode==='g'?'Supplier charge (g)':'Supplier charge (%)';
  const C=[['Net wt (actual stone)',G(c.netC)],['Pure gold @ '+n(v.cPur)+'%',G(c.pureW),'sub'],['Supplier charge'+(v.sMode==='g'?'':' @ '+n(v.sVal)+'%'),G(c.supW)+' ≈ '+R(c.supW*(c.avgR||c.br)),'sub'],['Gold payable to supplier ('+c.touchPct.toFixed(2)+'% touch)',G(c.fine)]];
@@ -415,7 +418,10 @@ function render(){
   `<div class="ln" style="align-items:baseline;margin-top:6px"><span>${c.ogl.length?'Total margin':'Margin (before GST)'}</span><span class="mg ${c.margin<0?'neg':''}">${esc(R(c.margin))}</span></div><div class="cap" style="text-align:right">${c.mPct.toFixed(1)}% of sale value</div>`;
  $('dMg').textContent=R(c.margin);
  document.querySelectorAll('#ogList .og').forEach((r,i)=>{const o=calc({...v,og:[(v.og||[])[i]]}).ogl[0];r.querySelector('.odl').firstChild.textContent=r.querySelector('.odm').value==='g'?'Wastage g':'Wastage %';r.querySelector('.pf2').textContent=o?'Net '+G(o.net)+' − wastage '+G(o.dg)+' = '+G(o.cw)+' credited'+(o.r?' × '+R(o.r)+' = '+R(o.credit):'')+' · '+G(o.fine)+' fine received'+(o.u==='sup'?', counted in gold purchased for this item':', kept as stock'):''});
- document.querySelectorAll('#purList .pr').forEach((r,i)=>{const p=(v.purch||[])[i],t=n(p.t),x=n(p.val),rt=n(p.rate),gr=p.m==='amt'?(rt?x/rt:0):x;r.querySelector('.pvl').firstChild.textContent=p.m==='amt'?'Amount ₹':'Grams';r.querySelector('.pf2').textContent=gr>0?'= '+G(gr)+' × '+t+'% = '+G(gr*t/100)+' fine':''});
+ document.querySelectorAll('#purList .pr').forEach((r,i)=>{const p=(v.purch||[])[i],t=n(p.t),x=n(p.val),rt=n(p.rate),gr=p.m==='amt'?(rt?x/rt:0):x;r.querySelector('.pvl').firstChild.textContent=p.m==='amt'?'Amount ₹':'Grams';const bad=x>0&&rt>0&&(rt<1000||rt>50000),pf=r.querySelector('.pf2');
+  if(bad&&p.m==='amt'&&rt<1000){pf.innerHTML='<span style="color:var(--warn);font-weight:600">Rate '+esc(R(rt))+'/g looks wrong. Did you mean '+esc(G(rt))+' bought for '+esc(R(x))+' (rate '+esc(R(x/rt))+'/g)?</span> <button type="button" class="btn pfix" style="min-height:36px;padding:6px 12px;margin-left:6px">Fix</button>'}
+  else if(bad){pf.innerHTML='<span style="color:var(--warn);font-weight:600">Rate '+esc(R(rt))+'/g looks wrong. Gold rates are usually ₹1,000 to ₹50,000 per gram.</span>'}
+  else pf.textContent=gr>0?'= '+G(gr)+' × '+t+'% = '+G(gr*t/100)+' fine':''});
  const need=Math.max(c.fine,0),bal=need-c.boughtG,pct=need?Math.min(c.boughtG/need*100,100):0,st=Math.abs(bal)<0.0005?'done':bal<0?'over':'';
  $('pos').className='pos '+st;
  $('pos').innerHTML=`<div class="nums"><div><span class="cap">Required (fine)</span><b>${esc(G(need))}</b></div><div><span class="cap">Purchased</span><b>${esc(G(c.boughtG))}</b></div><div><span class="cap">${bal<-0.0005?'Excess':'Balance to buy'}</span><b>${esc(G(Math.abs(bal)))}</b></div></div><div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div><div class="msg">${st==='done'?'Fully purchased: margin is final.':st==='over'?'Purchased more than this item needs. Check the lines, or the excess is treated as stock.':need?'Balance is costed at the estimate rate until you buy it.':'Enter weights and purity to see the gold required.'}</div>`;
@@ -537,6 +543,9 @@ async function save(btn){
  if(v._cancelled){flash(btn,'Cancelled bills cannot be changed');return false}
  if(!S.editing&&S.bills.some(b=>b.no===v.billNo)&&!btn.dataset.dup){btn.dataset.dup=1;const o=btn.textContent;btn.textContent=v.billNo+' already used. Tap again to save';setTimeout(()=>{delete btn.dataset.dup;btn.textContent=o},4000);return false}
  delete btn.dataset.dup;
+ const badRate=(v.purch||[]).some(p=>n(p.val)>0&&n(p.rate)>0&&(n(p.rate)<1000||n(p.rate)>50000))||c.ogl.some(o=>o.r>0&&(o.r<500||o.r>50000))||(c.rate>0&&(c.rate<500||c.rate>50000));
+ if(badRate&&!btn.dataset.rt){btn.dataset.rt=1;const o=btn.textContent;btn.textContent='A rate looks wrong. Tap again to save';setTimeout(()=>{delete btn.dataset.rt;btn.textContent=o},4000);return false}
+ delete btn.dataset.rt;
  if(c.excessG>0.0005&&!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Excess '+G(c.excessG)+' gold. Tap again to save';setTimeout(()=>{delete btn.dataset.ok;btn.textContent=o},4000);return false}
  delete btn.dataset.ok;v.cPan=v.cPan.toUpperCase();v.iHuid=v.iHuid.toUpperCase();
  const isNew=!S.editing, id=S.editing||('b'+Date.now());
