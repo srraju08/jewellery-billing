@@ -25,7 +25,7 @@ h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-heigh
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
 .brand{align-items:center}.bt{display:flex;flex-direction:column;gap:2px}
 .ctog{background:none;border:1px solid #c9a24a;color:#f2d68f;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
-.tabs .sm{display:none}.logo{display:flex;gap:12px;align-items:center}.logo svg{flex:none}#status{cursor:pointer}
+.tabs .sm{display:none}.tag{font:italic 15px Marcellus,Georgia,serif;color:#e9c97a;letter-spacing:.02em}.logo{display:flex;gap:12px;align-items:center}.logo svg{flex:none}#status{cursor:pointer}
 .brand h1{font-size:clamp(24px,4vw,34px);color:#f2d68f}
 .st{font-size:13px;color:#ecd3cf}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
@@ -101,7 +101,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.onbill .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--plum);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;justify-content:space-between}
 .dock #dSum{cursor:pointer}.dock small{color:#ecd3cf!important}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
 @media(max-width:600px){
-.top{padding-top:10px}.logo svg{width:38px;height:38px}.logo{gap:9px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
+.top{padding-top:10px}.tag{font-size:13px}.logo svg{width:38px;height:38px}.logo{gap:9px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
 .tabs{gap:0;margin-top:8px;overflow:visible}.tabs button{flex:1 1 0;padding:10px 4px;font-size:14px;text-align:center}.tabs .lg{display:none}.tabs .sm{display:inline}
 .wrap{padding:14px 12px 110px}fieldset{padding:12px 12px 14px;margin-bottom:12px}
 .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -128,7 +128,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width=".8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="22" fill="#f2d68f">MJ</text></svg><div class="bt"><h1 id="shopName">Jewellery Billing</h1><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
+ <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width=".8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="22" fill="#f2d68f">MJ</text></svg><div class="bt"><h1 id="shopName">Jewellery Billing</h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
  <nav class="tabs">
   <button class="on" data-p="bill">Bill</button><button data-p="bills"><span class="lg">Saved bills</span><span class="sm">Bills</span></button><button data-p="purch"><span class="lg">Gold purchases</span><span class="sm">Gold</span></button><button data-p="prof"><span class="lg">Shop profile</span><span class="sm">Profile</span></button>
  </nav>
@@ -223,7 +223,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="pane" id="p-prof">
 <form id="pf" autocomplete="off">
  <fieldset><legend>Shop details (printed on invoice)</legend><div class="row">
-  <label>Shop name<input id="pShop"></label><label>Phone<input id="pPhone"></label>
+  <label>Shop name<input id="pShop"></label><label>Tagline<input id="pTag" placeholder="Your Vision, Crafted in Gold"></label><label>Phone<input id="pPhone"></label>
   <label>Address<input id="pAddr"></label><label>GSTIN <small>if registered</small><input id="pGstin" style="text-transform:uppercase"></label>
   <label>State &amp; code <small>place of supply</small><input id="pState" placeholder="Karnataka (29)"></label><label>HSN code<input id="pHsn" placeholder="7113"></label>
  </div></fieldset>
@@ -292,8 +292,8 @@ const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const nf=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fz=v=>Math.abs(v)<0.005?0:v, R=v=>(fz(v)<0?'−₹':'₹')+nf.format(Math.abs(fz(v))), Rs=v=>(fz(v)<0?'-Rs. ':'Rs. ')+nf.format(Math.abs(fz(v))), G=v=>(+v).toFixed(3)+' g';
 const F=['billNo','billDate','cName','cPhone','cPan','cAddr','iDesc','iPurity','iHuid','gross','stoneB','wMode','wVal','rate','mMode','mVal','stoneAmt','dMode','dVal','gstOn','gstRate','advance','advMode','balMode','joNo','supName','stoneA','cPur','sMode','sVal','buyRate','mkCost','otherCost','pgst','mgst'];
-const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pPrefix','pFy','pNext','pHsn','pState','pOgGst','pPurGst','pMkGst','pCPur','pSMode','pSVal','pWMode','pNote'];
-const S={meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
+const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pTag','pPrefix','pFy','pNext','pHsn','pState','pOgGst','pPurGst','pMkGst','pCPur','pSMode','pSVal','pWMode','pNote'];
+const S={meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pTag:'Your Vision, Crafted in Gold',pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
 const DEF=JSON.parse(JSON.stringify(S.prof));
 const today=()=>new Date().toISOString().slice(0,10);
 const sample={cName:'Sample customer',iDesc:'Gold necklace',iPurity:'22K (916)',gross:26.74,stoneB:1.26,wMode:'g',wVal:2.2,rate:13248,mMode:'fixed',mVal:1500,stoneAmt:'',advance:200000,advMode:'UPI',balMode:'UPI',joNo:'JO-001',supName:'Sample supplier',stoneA:1.36,iPurity:'22K (920)',purch:[{d:today(),t:'100',tn:'Fine',m:'amt',val:200000,rate:12900}],cPur:92,sMode:'pct',sVal:4,buyRate:13000,mkCost:1500,otherCost:''};
@@ -334,7 +334,7 @@ $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render()}});
 function fill(v){if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
  if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
-function shopSnap(){const p=S.prof;return{pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
+function shopSnap(){const p=S.prof;return{pTag:p.pTag,pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
 function shopOf(v){return v&&v._shop?{...S.prof,...v._shop}:S.prof}
 function fyOf(d){d=String(d||today());const y=+d.slice(0,4),m=+d.slice(5,7),st=m>=4?y:y-1;return String(st%100).padStart(2,'0')+'-'+String((st+1)%100).padStart(2,'0')}
 function devPre(){try{return localStorage.getItem('jb_devPrefix')||''}catch{return''}}
@@ -519,7 +519,7 @@ function bkStatus(){const kb=storeKB(),mt=$('stMeter');if(mt){mt.textContent='St
 const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
-function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}$('shopName').textContent=S.prof.pShop||'Jewellery Billing';render()}
+function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}$('shopName').textContent=S.prof.pShop||'Jewellery Billing';$('tagLine').textContent=S.prof.pTag||'';render()}
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
@@ -634,7 +634,7 @@ function invData(v){v=v||read();const c=calc(v),p=shopOf(v);
  rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);if(!c.ogBefore)c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
  return{v,c,p,rows,title:(c.gstOn?'TAX INVOICE':'INVOICE')+(v._cancelled?' — CANCELLED':'')}}
 const MJ='<svg class="mj" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width="0.8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="22" fill="#c9a24a" letter-spacing="0.5">MJ</text></svg>';
-function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
+function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2>${esc(p.pShop||'Your shop name')}</h2>${p.pTag?`<div style="font-style:italic;color:#8a6418;font-family:Marcellus,Georgia,serif">${esc(p.pTag)}</div>`:''}<div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
 function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));
  return `${v._cancelled?'<div style="border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:10px">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
@@ -657,7 +657,7 @@ async function dl(filename,data,m=msg){try{const blob=data instanceof Blob?data:
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);m('Saved '+filename+'.')}catch{m('Could not save the file.')}}
 function pdfLogo(doc,x,y){doc.setDrawColor(201,162,74);doc.setLineWidth(0.6);doc.circle(x,y,7.5);doc.setLineWidth(0.2);doc.circle(x,y,6.3);doc.setTextColor(170,130,40);doc.setFont('times','bold');doc.setFontSize(11);doc.text('MJ',x,y+1.4,{align:'center'});doc.setTextColor(0);doc.setDrawColor(0)}
 function pdfHead(doc,p,title,right){let y=18;const X=33,RX=195;pdfLogo(doc,22,y+1);
- doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(p.pShop||'Your shop name',X,y);doc.setFontSize(11);doc.text(title,RX,y,{align:'right'});
+ doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(p.pShop||'Your shop name',X,y);doc.setFontSize(11);doc.text(title,RX,y,{align:'right'});if(p.pTag){y+=5;doc.setFont('times','italic');doc.setFontSize(10);doc.setTextColor(138,100,24);doc.text(p.pTag,X,y);doc.setTextColor(0)}
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);y+=6;if(p.pAddr)doc.text(doc.splitTextToSize(p.pAddr,110),X,y);if(right[0])doc.text(right[0],RX,y,{align:'right'});y+=5;
  const ph=[p.pPhone&&'Ph: '+p.pPhone,p.pGstin&&'GSTIN: '+p.pGstin.toUpperCase(),p.pState&&'State: '+p.pState].filter(Boolean).join('   ');if(ph)doc.text(ph,X,y);if(right[1])doc.text(right[1],RX,y,{align:'right'});
  y+=5;doc.line(15,y,RX,y);return y+7}
