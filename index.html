@@ -41,9 +41,9 @@ label small{color:var(--goldb);font-size:12px}
 input,select{width:100%;font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;margin-top:4px}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);min-height:44px}
-.chk input,.sel{width:22px;min-height:22px;margin:0}
+.chk input,.sel{width:22px;height:22px;min-height:22px;margin:0;flex:none;accent-color:var(--gold)}
 .btn{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn.pri{background:#141414;color:#f0d48a;border-color:#141414}
+.btn.pri{background:light-dark(#141414,#d1a84a);color:light-dark(#f0d48a,#16130d);border-color:light-dark(#141414,#d1a84a)}
 .btn.gold{background:linear-gradient(180deg,#e2bd62,#c79a3e);color:#16130d;border-color:#b8913c}
 .btn.del{color:var(--warn)}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
@@ -254,7 +254,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <label>Data repo<input id="syRepo" placeholder="srraju08/jewellery-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
    <label>GitHub token<input id="syTok" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false"></label>
    <label>Passphrase <small>min 8 characters</small><input id="syPass" type="password" autocomplete="new-password"></label>
-   <label class="chk"><input type="checkbox" id="syRem"> Remember passphrase on this device <small>(anyone with this unlocked phone could then sync)</small></label>
+   <div><label class="chk"><input type="checkbox" id="syRem"> Remember passphrase on this device</label><p class="note" style="margin:0">If ticked, anyone with this unlocked phone could sync.</p></div>
   </div>
   <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="syOn">Connect &amp; sync</button><button class="btn" type="button" id="syNow">Sync now</button><button class="btn del" type="button" id="syOff">Disconnect</button></div>
   <p class="st" id="syMsg" style="color:var(--mute);margin-top:8px"></p>
@@ -472,7 +472,7 @@ function merge(r){if(!r)return;const tomb={...LS.get('jb_tomb',{})};
  LS.set('jb_tomb',tomb);LS.set('jb_bills',S.bills);LS.set('jb_prof',S.prof)}
 function refreshAfterSync(){const ed=S.editing;applyProf();if(!ed)$('billNo').value=nextNo($('billDate').value);else if(!S.bills.some(b=>b.id===ed))S.editing=null;list();purList();render()}
 async function sync(){
- if(!SY.cfg)return;if(!SY.pass||!SY.token){if(SY.pass&&await unlock()){}else{setSync('Sync locked: tap here and enter your passphrase',true);return}}
+ if(!SY.cfg)return;if(!SY.pass||!SY.token){if(SY.pass&&await unlock()){}else{setSync('Sync locked: enter your passphrase in Profile and tap Update & sync',true);return}}
  if(!navigator.onLine){setSync('Offline · will sync when back online');return}
  if(SY.busy){SY.again=true;return}SY.busy=true;setSync('Syncing…');
  try{let done=false;
