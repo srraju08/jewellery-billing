@@ -373,7 +373,10 @@ $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x
 function fill(v){if('billNo' in v){S.photo=v.photo||null;setTimeout(showPhoto)}if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
  if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
 function shopSnap(){const p=S.prof;return{pTag:p.pTag,pLegal:p.pLegal,pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
-function shopOf(v){return v&&v._shop?{...S.prof,...v._shop}:S.prof}
+/* the brand is always written WeYes, however it was typed (legal name left as typed) */
+const brand=t=>String(t??'').replace(/\bwe\s?yes\b/gi,'WeYes');
+function fixBrand(p){return{...p,pShop:brand(p.pShop),pTag:brand(p.pTag),pNote:brand(p.pNote)}}
+function shopOf(v){return fixBrand(v&&v._shop?{...S.prof,...v._shop}:S.prof)}
 function fyOf(d){d=String(d||today());const y=+d.slice(0,4),m=+d.slice(5,7),st=m>=4?y:y-1;return String(st%100).padStart(2,'0')+'-'+String((st+1)%100).padStart(2,'0')}
 function devPre(){try{return localStorage.getItem('jb_devPrefix')||''}catch{return''}}
 function nextNo(date){const pre=devPre()||S.prof.pPrefix||'';
@@ -559,6 +562,7 @@ setInterval(()=>{if(SY.cfg&&document.visibilityState==='visible'&&navigator.onLi
 async function boot(){
  Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
  if(!S.prof._brandWY){if(/^\s*muneshwara jewell?ery\s*$/i.test(S.prof.pShop||'')){if(!S.prof.pLegal)S.prof.pLegal=S.prof.pShop.trim();S.prof.pShop='WeYes Jewellery'}else if(!(S.prof.pShop||'').trim())S.prof.pShop='WeYes Jewellery';S.prof._brandWY=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}
+ if(!S.prof._brandWY3){for(const k of ['pShop','pTag','pNote'])if(S.prof[k])S.prof[k]=brand(S.prof[k]);S.prof._brandWY3=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}
  if(!S.prof._brandWY2){if(/^\s*weyes( jewell?ery)?\s*$/i.test(S.prof.pShop||''))S.prof.pShop='WeYes Jewellery and Bullion';S.prof._brandWY2=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}if(/^INV-$/.test(S.prof.pPrefix||'')&&!S.bills.length)S.prof.pPrefix='INV';migrate();
  applyProf();
  const dr=LS.get('jb_draft',null);newBill(false);
@@ -572,7 +576,7 @@ function bkStatus(){const kb=storeKB(),mt=$('stMeter');if(mt){mt.textContent='St
 const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
-function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}{const nm=(S.prof.pShop||'WeYes Jewellery and Bullion').trim(),sp=nm.indexOf(' ');$('shopName').innerHTML='<span class="wm">'+esc(sp>0?nm.slice(0,sp):nm)+'</span>'+(sp>0?'<span class="wsub">'+esc(nm.slice(sp+1))+'</span>':'')}$('tagLine').textContent=S.prof.pTag||'';render()}
+function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}{const nm=brand(S.prof.pShop||'WeYes Jewellery and Bullion').trim(),sp=nm.indexOf(' ');$('shopName').innerHTML='<span class="wm">'+esc(sp>0?nm.slice(0,sp):nm)+'</span>'+(sp>0?'<span class="wsub">'+esc(nm.slice(sp+1))+'</span>':'')}$('tagLine').textContent=S.prof.pTag||'';render()}
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
@@ -679,7 +683,7 @@ $('eraseB').onclick=async()=>{if($('eraseTxt').value.trim()!=='ERASE')return;
  $('eraseTxt').value='';$('eraseB').disabled=true;applyProf();newBill(false);list();purList();
  if(SY.cfg){await sync();$('rMsg').textContent='Erased on this device and in GitHub. Other devices erase on their next sync. Older encrypted copies remain in the repo history.'}else $('rMsg').textContent='Erased on this device.'};
 /* ---------- profile ---------- */
-$('pf').addEventListener('submit',async e=>{e.preventDefault();try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
+$('pf').addEventListener('submit',async e=>{e.preventDefault();for(const k of ['pShop','pTag','pNote'])$(k).value=brand($(k).value);try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
  try{await saveProf();applyProf();if(!S.editing){$('billNo').value=nextNo($('billDate').value);$('gstOn').checked=S.prof.pGstReg;$('gstRate').value=S.prof.pGstRate;render()}$('pMsg').textContent='Saved ✓'}catch{$('pMsg').textContent='Not saved — retry'}setTimeout(()=>$('pMsg').textContent='',2000)});
 
 /* ---------- invoice ---------- */
@@ -700,7 +704,7 @@ function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.f
  <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Product photo"></div>`:''}<table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' class="b"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table></div>
  ${inSt?'<div class="note2">Advance and balance are adjusted on the consolidated statement.</div>':''}<div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p class="note2" style="margin-top:14px">${esc(p.pNote)}</p><div class="sig">Authorised signatory</div>`}
 async function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="page">${h}</div>`).join('');await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));window.print()}
-function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
+function stmtHTML(bills){const p=fixBrand(S.prof),v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
  const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogAfter),ogt=ogs.reduce((s,x)=>s+x.c.ogAfter,0),bal=tot-adv-ogt;
  return `<div class="hd">${shopHead(p)}<div class="meta"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
  <hr><div><b>Billed to:</b> ${esc(v0.cName)}${v0.cPhone?' · '+esc(v0.cPhone):''}</div>${v0.cPan?`<div>PAN: ${esc(v0.cPan.toUpperCase())}</div>`:''}
@@ -750,7 +754,7 @@ $('pdf').onclick=async()=>{await loadPhoto(S.photo);const v0=read();return pages
 /* consolidated statement + item invoices in one PDF */
 function pdfStatement(bills,m){
  const doc=newPdf();if(!doc){m('PDF tool did not load.');return}
- const p=S.prof,v0=bills[0].f,X=15,RX=195,C=bills.map(b=>({b,c:calc(b.f)}));
+ const p=fixBrand(S.prof),v0=bills[0].f,X=15,RX=195,C=bills.map(b=>({b,c:calc(b.f)}));
  let y=pdfHead(doc,p,'CONSOLIDATED STATEMENT',['Date: '+today(),bills.length+' invoice'+(bills.length>1?'s':'')+' attached']);y=pdfCust(doc,v0,y);
  y+=10;const H=['Invoice no.','Date','Item','Net wt (g)','Amount'],XS=[X,48,75,160,RX];
  doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>2?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
