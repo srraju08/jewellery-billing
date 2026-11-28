@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION on every release so phones pick up the update.
-const VERSION = 'jb-v14';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/jspdf.umd.min.js', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/emblem.png', 'assets/logo-print.png'];
+const VERSION = 'jb-v15';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest?v=weyes1', 'vendor/jspdf.umd.min.js', 'icons/weyes-192.png', 'icons/weyes-512.png', 'assets/emblem.png', 'assets/logo-print.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
