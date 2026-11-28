@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WeYes Jewellery · Billing</title>
+<title>WeYes Jewellery and Bullion · Billing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a jeweller's counter — calm, exact, trustworthy with money and weights.
    IDEA: the weighing slip + estimate card the karigar hands across the counter.
    PICTURE: the live bill itself — balance payable large, costing slip beneath.
-   COLOUR and TYPE: temple-maroon band, burnished gold, ivory page; Marcellus titles, Figtree text; MJ monogram.
+   COLOUR and TYPE: black band and gold from the WeYes logo, ivory page; Cinzel wordmark, Marcellus titles, Figtree text.
    LAYOUT: form left, sticky live bill right; on phones the form stacks with a docked total bar. */
 :root{color-scheme:light dark;
---bg:light-dark(#fbf6ec,#16090b);--card:light-dark(#fffdf8,#221013);--line:light-dark(#e7d8bf,#46252a);
---ink:light-dark(#2a1215,#f6ece4);--mute:light-dark(#77605a,#bfaaa3);
---plum:#7a1222;--gold:#c9a24a;--goldb:light-dark(#8a6418,#e3bd63);--warn:light-dark(#9a2a1a,#ff9b85);--ok:light-dark(#1f6a3a,#7fd6a0)}
+--bg:light-dark(#f8f5ee,#0b0b0b);--card:light-dark(#fffdf8,#161513);--line:light-dark(#e6dcc6,#34302a);
+--ink:light-dark(#191714,#f3ede2);--mute:light-dark(#6f685c,#b3aa98);
+--plum:#141414;--gold:#d1a84a;--goldb:light-dark(#8a6418,#e6c06a);--warn:light-dark(#9a2a1a,#ff9b85);--ok:light-dark(#1f6a3a,#7fd6a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
-.top{background:linear-gradient(180deg,#86172a,#6a0f1d);color:#f7e7c4;border-bottom:2px solid var(--gold);padding:14px max(4vw,16px) 0}
+.top{background:linear-gradient(180deg,#141414,#000);color:#f3e3bd;border-bottom:1px solid #8a6a28;box-shadow:inset 0 -1px 0 #d1a84a33;padding:14px max(4vw,16px) 0}
 .top .in{max-width:1240px;margin:auto}
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
 .brand{align-items:center}.bt{display:flex;flex-direction:column;gap:2px}
-.ctog{background:none;border:1px solid #c9a24a;color:#f2d68f;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
-.tabs .sm{display:none}.tag{font:italic 15px Marcellus,Georgia,serif;color:#e9c97a;letter-spacing:.02em}.logo{display:flex;gap:12px;align-items:center}.logo svg{flex:none}#status{cursor:pointer}
-.brand h1{font-size:clamp(24px,4vw,34px);color:#f2d68f}
-.st{font-size:13px;color:#ecd3cf}
+.ctog{background:none;border:1px solid #a3823a;color:#f0d48a;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
+.tabs .sm{display:none}.tag{font:italic 14px Marcellus,Georgia,serif;color:#d9bd7a;letter-spacing:.02em}.wm{font:600 clamp(24px,4vw,32px)/1 Cinzel,Marcellus,Georgia,serif;letter-spacing:.12em;color:#e9c46a;background:linear-gradient(180deg,#f6dc8e,#c99a3c);-webkit-background-clip:text;background-clip:text;color:transparent}.wsub{display:block;font:500 10px Cinzel,Georgia,serif;letter-spacing:.32em;color:#cfa955;margin-top:4px}.logo{display:flex;gap:12px;align-items:center}.logo img{flex:none}#status{cursor:pointer}
+.brand h1{font-size:inherit;line-height:1}
+.st{font-size:13px;color:#b9ad93}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
-.tabs button{background:none;border:0;color:#ecd3cf;font:600 15px Figtree,system-ui,sans-serif;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;flex:none}
+.tabs button{background:none;border:0;color:#bdb29a;font:600 15px Figtree,system-ui,sans-serif;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;flex:none}
 .tabs button.on{color:#fff;border-color:var(--gold)}
 .wrap{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 120px}
 .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -43,8 +43,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);min-height:44px}
 .chk input,.sel{width:22px;min-height:22px;margin:0}
 .btn{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--plum);color:#fff;border-color:var(--plum)}
-.btn.gold{background:var(--gold);color:#1d1420;border-color:var(--gold)}
+.btn.pri{background:#141414;color:#f0d48a;border-color:#141414}
+.btn.gold{background:linear-gradient(180deg,#e2bd62,#c79a3e);color:#16130d;border-color:#b8913c}
 .btn.del{color:var(--warn)}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
 .slip{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
@@ -56,12 +56,12 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .ln span:first-child{min-width:0;overflow-wrap:anywhere}.ln span:last-child{white-space:nowrap;text-align:right;flex:none}
 .ln.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:9px;font-weight:700}
 .ln.sub{color:var(--mute);font-size:14px}
-.cost{background:light-dark(#f8efdf,#1e0d10);border-top:1px dashed var(--line);padding:12px 18px}
+.cost{background:light-dark(#f6efe0,#14120f);border-top:1px dashed var(--line);padding:12px 18px}
 .cost h3{font-size:18px;margin-bottom:6px}
 .mg{font:700 26px Figtree,system-ui,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums}
 .mg.neg{color:var(--warn)}
 .warns{padding:0 18px}
-.w{border-left:3px solid var(--warn);padding:8px 10px;margin:8px 0;font-size:14px;background:light-dark(#fff2ee,#2e1317)}
+.w{border-left:3px solid var(--warn);padding:8px 10px;margin:8px 0;font-size:14px;background:light-dark(#fff3ee,#2a1513)}
 .slip .bar{padding:12px 18px 16px}
 .hidecost .costing{display:none!important}
 .eb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--gold);color:#1d1420;padding:8px 18px;font-weight:600}.eb[hidden]{display:none}.hist{font-size:13px;color:var(--mute);padding:0 18px 8px}
@@ -88,20 +88,20 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
-.modal{position:fixed;inset:0;background:rgba(40,6,12,.6);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
 .modal.on{display:flex}
 .sheet{background:#fff;color:#1d1420;max-width:760px;width:100%;border-radius:12px;padding:20px}
 .tw{overflow-x:auto}.tw table{min-width:520px}@media print{.tw table{min-width:0}}
 .inv{font:14px/1.45 Figtree,sans-serif;color:#1d1420}
-.inv h2{font-size:24px;color:#7a1222}.inv .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inv h2{font-size:22px;color:#1a1712;font-family:Cinzel,Marcellus,Georgia,serif}.inv .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .inv table{font-size:13px;margin:12px 0}.inv th{color:#555}.inv td,.inv th{border-color:#ddd;padding:6px}
 .inv .ttl{font-size:12px;letter-spacing:.04em;color:#8a6418;font-weight:700}
 .pane{display:none}.pane.on{display:block}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.slip{position:static;scroll-margin-top:8px}
 body.onbill .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--plum);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;justify-content:space-between}
-.dock #dSum{cursor:pointer}.dock small{color:#ecd3cf!important}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
+.dock #dSum{cursor:pointer}.dock small{color:#bdb29a!important}.dock{border-top:1px solid #8a6a28}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
 @media(max-width:600px){
-.top{padding-top:10px}.tag{font-size:13px}.logo svg{width:38px;height:38px}.logo{gap:9px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
+.top{padding-top:10px}.tag{font-size:13px}.logo img{height:40px!important}.logo{gap:10px}.wm{font-size:24px}.wsub{font-size:8px;letter-spacing:.2em;white-space:nowrap}.top .tag{display:none}#status{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;font-size:11.5px;margin-top:5px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
 .tabs{gap:0;margin-top:8px;overflow:visible}.tabs button{flex:1 1 0;padding:10px 4px;font-size:14px;text-align:center}.tabs .lg{display:none}.tabs .sm{display:inline}
 .wrap{padding:14px 12px 110px}fieldset{padding:12px 12px 14px;margin-bottom:12px}
 .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -121,14 +121,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#7a1222">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width=".8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="19" fill="#f2d68f">WY</text></svg><div class="bt"><h1 id="shopName">WeYes Jewellery</h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
+ <div class="brand"><div class="logo"><img src="assets/emblem.png" alt="" width="66" height="46" style="height:46px;width:auto"><div class="bt"><h1 id="shopName"><span class="wm">WEYES</span><span class="wsub">JEWELLERY AND BULLION</span></h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
  <nav class="tabs">
   <button class="on" data-p="bill">Bill</button><button data-p="bills"><span class="lg">Saved bills</span><span class="sm">Bills</span></button><button data-p="purch"><span class="lg">Gold purchases</span><span class="sm">Gold</span></button><button data-p="prof"><span class="lg">Shop profile</span><span class="sm">Profile</span></button>
  </nav>
@@ -507,7 +507,8 @@ setInterval(()=>{if(SY.cfg&&!SY.busy)showSync();else if(!SY.cfg)bkStatus()},6000
 setInterval(()=>{if(SY.cfg&&document.visibilityState==='visible'&&navigator.onLine&&!SY.busy)sync()},120000);
 async function boot(){
  Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
- if(!S.prof._brandWY){if(/^\s*muneshwara jewell?ery\s*$/i.test(S.prof.pShop||'')){if(!S.prof.pLegal)S.prof.pLegal=S.prof.pShop.trim();S.prof.pShop='WeYes Jewellery'}else if(!(S.prof.pShop||'').trim())S.prof.pShop='WeYes Jewellery';S.prof._brandWY=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}if(/^INV-$/.test(S.prof.pPrefix||'')&&!S.bills.length)S.prof.pPrefix='INV';migrate();
+ if(!S.prof._brandWY){if(/^\s*muneshwara jewell?ery\s*$/i.test(S.prof.pShop||'')){if(!S.prof.pLegal)S.prof.pLegal=S.prof.pShop.trim();S.prof.pShop='WeYes Jewellery'}else if(!(S.prof.pShop||'').trim())S.prof.pShop='WeYes Jewellery';S.prof._brandWY=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}
+ if(!S.prof._brandWY2){if(/^\s*weyes( jewell?ery)?\s*$/i.test(S.prof.pShop||''))S.prof.pShop='WeYes Jewellery and Bullion';S.prof._brandWY2=1;S.prof._at=Date.now();LS.set('jb_prof',S.prof)}if(/^INV-$/.test(S.prof.pPrefix||'')&&!S.bills.length)S.prof.pPrefix='INV';migrate();
  applyProf();
  const dr=LS.get('jb_draft',null);newBill(false);
  if(dr&&dr.v){fill(dr.v);S.editing=dr.editing&&S.bills.some(b=>b.id===dr.editing)?dr.editing:null;render()}
@@ -520,7 +521,7 @@ function bkStatus(){const kb=storeKB(),mt=$('stMeter');if(mt){mt.textContent='St
 const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
-function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}$('shopName').textContent=S.prof.pShop||'WeYes Jewellery';$('tagLine').textContent=S.prof.pTag||'';render()}
+function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}{const nm=(S.prof.pShop||'WeYes Jewellery and Bullion').trim(),sp=nm.indexOf(' ');$('shopName').innerHTML='<span class="wm">'+esc((sp>0?nm.slice(0,sp):nm).toUpperCase())+'</span>'+(sp>0?'<span class="wsub">'+esc(nm.slice(sp+1).toUpperCase())+'</span>':'')}$('tagLine').textContent=S.prof.pTag||'';render()}
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
@@ -634,8 +635,8 @@ function invData(v){v=v||read();const c=calc(v),p=shopOf(v);
  if(c.gstOn)rows.push(['CGST @ '+c.gstR/2+'%',c.gst/2],['SGST @ '+c.gstR/2+'%',c.gst/2]);if(Math.abs(c.ro)>=0.005)rows.push(['Round off',c.ro]);
  rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);if(!c.ogBefore)c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
  return{v,c,p,rows,title:(c.gstOn?'TAX INVOICE':'INVOICE')+(v._cancelled?' — CANCELLED':'')}}
-const MJ='<svg class="mj" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width="0.8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="19" fill="#c9a24a" letter-spacing="0.5">WY</text></svg>';
-function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2>${esc(p.pShop||'Your shop name')}</h2>${p.pTag?`<div style="font-style:italic;color:#8a6418;font-family:Marcellus,Georgia,serif">${esc(p.pTag)}</div>`:''}${p.pLegal&&p.pLegal.trim().toLowerCase()!==(p.pShop||'').trim().toLowerCase()?`<div style="font-size:12px">${esc(p.pLegal)}</div>`:''}<div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
+const MJ='<img class="mj" src="assets/logo-print.png" alt="WeYes Jewellery and Bullion" style="height:78px;width:auto">';
+function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2 style="font-size:18px">${esc(p.pShop||'Your shop name')}</h2>${p.pTag?`<div style="font-style:italic;color:#8a6418;font-family:Marcellus,Georgia,serif">${esc(p.pTag)}</div>`:''}${p.pLegal&&p.pLegal.trim().toLowerCase()!==(p.pShop||'').trim().toLowerCase()?`<div style="font-size:12px">${esc(p.pLegal)}</div>`:''}<div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
 function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));
  return `${v._cancelled?'<div style="border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:10px">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
@@ -656,8 +657,9 @@ $('prt').onclick=()=>printPages([invHTML()]);$('cls').onclick=()=>$('modal').cla
 function msg(t){$('dMsg').textContent=t}
 async function dl(filename,data,m=msg){try{const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/plain'});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);m('Saved '+filename+'.')}catch{m('Could not save the file.')}}
-function pdfLogo(doc,x,y){doc.setDrawColor(201,162,74);doc.setLineWidth(0.6);doc.circle(x,y,7.5);doc.setLineWidth(0.2);doc.circle(x,y,6.3);doc.setTextColor(170,130,40);doc.setFont('times','bold');doc.setFontSize(11);doc.text('WY',x,y+1.4,{align:'center'});doc.setTextColor(0);doc.setDrawColor(0)}
-function pdfHead(doc,p,title,right){let y=18;const X=33,RX=195;pdfLogo(doc,22,y+1);
+let LOGO_DATA=null;try{fetch('assets/logo-print.png').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const fr=new FileReader();fr.onload=()=>{LOGO_DATA=fr.result};fr.readAsDataURL(b)}).catch(()=>{})}catch{}
+function pdfLogo(doc,x,y){if(LOGO_DATA){try{doc.addImage(LOGO_DATA,'PNG',x-8,y-9,24,15.8);return}catch{}}doc.setDrawColor(201,162,74);doc.setLineWidth(0.6);doc.circle(x,y,7.5);doc.setLineWidth(0.2);doc.circle(x,y,6.3);doc.setTextColor(170,130,40);doc.setFont('times','bold');doc.setFontSize(11);doc.text('W',x,y+1.4,{align:'center'});doc.setTextColor(0);doc.setDrawColor(0)}
+function pdfHead(doc,p,title,right){let y=18;const X=LOGO_DATA?44:33,RX=195;pdfLogo(doc,22,y+1);
  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(p.pShop||'Your shop name',X,y);doc.setFontSize(11);doc.text(title,RX,y,{align:'right'});if(p.pTag){y+=5;doc.setFont('times','italic');doc.setFontSize(10);doc.setTextColor(138,100,24);doc.text(p.pTag,X,y);doc.setTextColor(0)}if(p.pLegal&&p.pLegal.trim().toLowerCase()!==(p.pShop||'').trim().toLowerCase()){y+=4.5;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(p.pLegal,X,y)}
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);y+=6;if(p.pAddr)doc.text(doc.splitTextToSize(p.pAddr,110),X,y);if(right[0])doc.text(right[0],RX,y,{align:'right'});y+=5;
  const ph=[p.pPhone&&'Ph: '+p.pPhone,p.pGstin&&'GSTIN: '+p.pGstin.toUpperCase(),p.pState&&'State: '+p.pState].filter(Boolean).join('   ');if(ph)doc.text(ph,X,y);if(right[1])doc.text(right[1],RX,y,{align:'right'});
