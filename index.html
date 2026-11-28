@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jewellery Billing & Costing</title>
+<title>Muneshwara Jewellery · Billing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a jeweller's counter — calm, exact, trustworthy with money and weights.
    IDEA: the weighing slip + estimate card the karigar hands across the counter.
    PICTURE: the live bill itself — balance payable large, costing slip beneath.
-   COLOUR and TYPE: aubergine band, burnished gold accent, white ground; Marcellus titles, Figtree text.
+   COLOUR and TYPE: temple-maroon band, burnished gold, ivory page; Marcellus titles, Figtree text; MJ monogram.
    LAYOUT: form left, sticky live bill right; on phones the form stacks with a docked total bar. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#150c16);--card:light-dark(#faf7f2,#211523);--line:light-dark(#e6ded3,#3a2a3c);
---ink:light-dark(#1d1420,#f3ecef);--mute:light-dark(#6d6070,#b5a8b8);
---plum:#3a1838;--gold:#b8892b;--goldb:light-dark(#8a6418,#e0b65a);--warn:light-dark(#9a2a1a,#ff9b85);--ok:light-dark(#1f6a3a,#7fd6a0)}
+--bg:light-dark(#fbf6ec,#16090b);--card:light-dark(#fffdf8,#221013);--line:light-dark(#e7d8bf,#46252a);
+--ink:light-dark(#2a1215,#f6ece4);--mute:light-dark(#77605a,#bfaaa3);
+--plum:#7a1222;--gold:#c9a24a;--goldb:light-dark(#8a6418,#e3bd63);--warn:light-dark(#9a2a1a,#ff9b85);--ok:light-dark(#1f6a3a,#7fd6a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
-.top{background:var(--plum);color:#f6ead2;padding:14px max(4vw,16px) 0}
+.top{background:linear-gradient(180deg,#86172a,#6a0f1d);color:#f7e7c4;border-bottom:2px solid var(--gold);padding:14px max(4vw,16px) 0}
 .top .in{max-width:1240px;margin:auto}
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
 .brand{align-items:center}.bt{display:flex;flex-direction:column;gap:2px}
-.ctog{background:none;border:1px solid #8c6a8a;color:#f2d68f;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
-.tabs .sm{display:none}
+.ctog{background:none;border:1px solid #c9a24a;color:#f2d68f;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
+.tabs .sm{display:none}.logo{display:flex;gap:12px;align-items:center}.logo svg{flex:none}#status{cursor:pointer}
 .brand h1{font-size:clamp(24px,4vw,34px);color:#f2d68f}
-.st{font-size:13px;color:#d9c7d6}
+.st{font-size:13px;color:#ecd3cf}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
-.tabs button{background:none;border:0;color:#d9c7d6;font:600 15px Figtree,system-ui,sans-serif;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;flex:none}
+.tabs button{background:none;border:0;color:#ecd3cf;font:600 15px Figtree,system-ui,sans-serif;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;flex:none}
 .tabs button.on{color:#fff;border-color:var(--gold)}
 .wrap{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 120px}
 .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -56,12 +56,12 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .ln span:first-child{min-width:0;overflow-wrap:anywhere}.ln span:last-child{white-space:nowrap;text-align:right;flex:none}
 .ln.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:9px;font-weight:700}
 .ln.sub{color:var(--mute);font-size:14px}
-.cost{background:light-dark(#f4efe6,#1c1220);border-top:1px dashed var(--line);padding:12px 18px}
+.cost{background:light-dark(#f8efdf,#1e0d10);border-top:1px dashed var(--line);padding:12px 18px}
 .cost h3{font-size:18px;margin-bottom:6px}
 .mg{font:700 26px Figtree,system-ui,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums}
 .mg.neg{color:var(--warn)}
 .warns{padding:0 18px}
-.w{border-left:3px solid var(--warn);padding:8px 10px;margin:8px 0;font-size:14px;background:light-dark(#fff4f1,#2a1517)}
+.w{border-left:3px solid var(--warn);padding:8px 10px;margin:8px 0;font-size:14px;background:light-dark(#fff2ee,#2e1317)}
 .slip .bar{padding:12px 18px 16px}
 .hidecost .costing{display:none!important}
 .eb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--gold);color:#1d1420;padding:8px 18px;font-weight:600}.eb[hidden]{display:none}.hist{font-size:13px;color:var(--mute);padding:0 18px 8px}
@@ -88,20 +88,20 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
-.modal{position:fixed;inset:0;background:rgba(20,8,20,.6);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(40,6,12,.6);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
 .modal.on{display:flex}
 .sheet{background:#fff;color:#1d1420;max-width:760px;width:100%;border-radius:12px;padding:20px}
 .tw{overflow-x:auto}.tw table{min-width:520px}@media print{.tw table{min-width:0}}
 .inv{font:14px/1.45 Figtree,sans-serif;color:#1d1420}
-.inv h2{font-size:24px;color:#3a1838}.inv .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inv h2{font-size:24px;color:#7a1222}.inv .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .inv table{font-size:13px;margin:12px 0}.inv th{color:#555}.inv td,.inv th{border-color:#ddd;padding:6px}
 .inv .ttl{font-size:12px;letter-spacing:.04em;color:#8a6418;font-weight:700}
 .pane{display:none}.pane.on{display:block}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.slip{position:static;scroll-margin-top:8px}
 body.onbill .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--plum);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;justify-content:space-between}
-.dock #dSum{cursor:pointer}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
+.dock #dSum{cursor:pointer}.dock small{color:#ecd3cf!important}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
 @media(max-width:600px){
-.top{padding-top:10px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
+.top{padding-top:10px}.logo svg{width:38px;height:38px}.logo{gap:9px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
 .tabs{gap:0;margin-top:8px;overflow:visible}.tabs button{flex:1 1 0;padding:10px 4px;font-size:14px;text-align:center}.tabs .lg{display:none}.tabs .sm{display:inline}
 .wrap{padding:14px 12px 110px}fieldset{padding:12px 12px 14px;margin-bottom:12px}
 .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -121,14 +121,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3a1838">
+<meta name="theme-color" content="#7a1222">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="brand"><div class="bt"><h1 id="shopName">Jewellery Billing</h1><span class="st" id="status">Starting…</span></div><button id="costTog" class="ctog">Hide costing</button></div>
+ <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width=".8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="22" fill="#f2d68f">MJ</text></svg><div class="bt"><h1 id="shopName">Jewellery Billing</h1><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
  <nav class="tabs">
   <button class="on" data-p="bill">Bill</button><button data-p="bills"><span class="lg">Saved bills</span><span class="sm">Bills</span></button><button data-p="purch"><span class="lg">Gold purchases</span><span class="sm">Gold</span></button><button data-p="prof"><span class="lg">Shop profile</span><span class="sm">Profile</span></button>
  </nav>
@@ -183,6 +183,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Fine gold rate for balance ₹/g<input id="buyRate" type="number" step="any" inputmode="decimal"></label>
   <label>Making cost ₹<input id="mkCost" type="number" step="any" inputmode="decimal"></label>
   <label>Other cost ₹<input id="otherCost" type="number" step="any" inputmode="decimal"></label>
+  <label>GST paid on gold purchases %<input id="pgst" type="number" step="any" inputmode="decimal"></label>
+  <label>GST paid on making cost %<input id="mgst" type="number" step="any" inputmode="decimal"></label>
  </div>
  <div class="pur"><div class="pt">Gold purchased for this item <small>— enter grams, or the amount paid (e.g. the advance), with the rate</small></div>
   <div class="pos" id="pos"></div>
@@ -223,17 +225,22 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  <fieldset><legend>Shop details (printed on invoice)</legend><div class="row">
   <label>Shop name<input id="pShop"></label><label>Phone<input id="pPhone"></label>
   <label>Address<input id="pAddr"></label><label>GSTIN <small>if registered</small><input id="pGstin" style="text-transform:uppercase"></label>
+  <label>State &amp; code <small>place of supply</small><input id="pState" placeholder="Karnataka (29)"></label><label>HSN code<input id="pHsn" placeholder="7113"></label>
  </div></fieldset>
  <fieldset><legend>Tax</legend><div class="row">
   <label class="chk"><input type="checkbox" id="pGstReg"> GST registered — show GST on bills</label>
   <label>Default GST %<input id="pGstRate" type="number" step="any"></label>
- </div><p class="note" style="margin:8px 0 0">Leave unticked while below the GST turnover threshold; bills then print as "Invoice" with no tax lines.</p></fieldset>
+  <label>GST with old gold exchange<select id="pOgGst"><option value="full">On full value of new jewellery</option><option value="net">On value after old gold</option></select></label>
+  <label>GST paid on gold purchases % <small>cost while no input credit</small><input id="pPurGst" type="number" step="any"></label>
+  <label>GST paid on making cost % <small>cost while no input credit</small><input id="pMkGst" type="number" step="any"></label>
+ </div><p class="note" style="margin:8px 0 0">Leave unticked while below the GST turnover threshold; bills then print as "Invoice" with no tax lines. Set the two "GST paid" fields to 0 once you are registered and claim input credit. Saved bills keep the tax settings they were issued with.</p></fieldset>
  <fieldset><legend>Gold purity master</legend>
   <p class="note">Your list of gold types. It is used for item purity, job order purity and the type of gold you buy.</p>
   <div id="mList"></div><button class="btn" type="button" id="addM">+ Add purity</button>
  </fieldset>
  <fieldset><legend>Defaults</legend><div class="row">
-  <label>Bill prefix<input id="pPrefix"></label><label>Prefix on this device <small>optional</small><input id="pDevPre" placeholder="e.g. P- for phone"></label><label>Next bill number<input id="pNext" type="number"></label>
+  <label>Bill prefix<input id="pPrefix" placeholder="INV"></label><label>Prefix on this device <small>optional</small><input id="pDevPre" placeholder="e.g. P for phone"></label>
+  <label class="chk"><input type="checkbox" id="pFy"> Restart numbering each financial year (INV/26-27/001)</label><label>Next bill number <small>only without yearly numbering</small><input id="pNext" type="number"></label>
   <label>Default item purity (costing)<select id="pCPur"></select></label>
   <label>Supplier charge in<select id="pSMode"><option value="pct">%</option><option value="g">Grams</option></select></label>
   <label>Supplier charge<input id="pSVal" type="number" step="any"></label>
@@ -247,7 +254,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
    <label>Data repo<input id="syRepo" placeholder="srraju08/jewellery-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
    <label>GitHub token<input id="syTok" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false"></label>
    <label>Passphrase <small>min 8 characters</small><input id="syPass" type="password" autocomplete="new-password"></label>
-   <label class="chk"><input type="checkbox" id="syRem" checked> Remember passphrase on this device</label>
+   <label class="chk"><input type="checkbox" id="syRem"> Remember passphrase on this device <small>(anyone with this unlocked phone could then sync)</small></label>
   </div>
   <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="syOn">Connect &amp; sync</button><button class="btn" type="button" id="syNow">Sync now</button><button class="btn del" type="button" id="syOff">Disconnect</button></div>
   <p class="st" id="syMsg" style="color:var(--mute);margin-top:8px"></p>
@@ -256,10 +263,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="note">Your bills live only on this device. Export a backup regularly and keep it in Google Drive or WhatsApp to yourself. Restore it on a new phone or PC.</p>
   <div class="bar"><button class="btn pri" type="button" id="bkE">Export backup</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink)">Restore from file<input type="file" id="bkI" accept=".json,application/json" hidden></label><button class="btn del" type="button" id="bkGo" hidden></button></div>
   <p class="st" id="bkMsg" style="color:var(--mute)"></p>
+  <p class="st" id="stMeter" style="color:var(--mute)"></p>
  </fieldset>
  <fieldset style="margin-top:24px;border-color:var(--warn)"><legend style="color:var(--warn)">Reset</legend>
-  <p class="note">Deletes every saved bill, all gold purchases and your shop profile, including the purity master. This cannot be undone.</p>
-  <div class="bar"><button class="btn del" type="button" id="resetB">Reset all data</button><span class="st" id="rMsg" style="align-self:center"></span></div>
+  <p class="note"><b>Clear this device</b> removes bills from this phone or PC only. Your GitHub copy and other devices are not touched; connect sync again to bring them back.</p>
+  <div class="bar"><button class="btn del" type="button" id="resetB">Clear this device</button></div>
+  <p class="note" style="margin-top:14px"><b>Erase everywhere</b> deletes every bill on all synced devices and in the GitHub copy. Type ERASE to enable it.</p>
+  <div class="bar"><input id="eraseTxt" placeholder="Type ERASE" style="max-width:160px;margin:0" autocapitalize="characters"><button class="btn del" type="button" id="eraseB" disabled>Erase everywhere</button></div>
+  <p class="st" id="rMsg"></p>
  </fieldset>
 </form>
 </section>
@@ -279,15 +290,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const nf=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const R=v=>'₹'+nf.format(v), Rs=v=>'Rs. '+nf.format(v), G=v=>(+v).toFixed(3)+' g';
-const F=['billNo','billDate','cName','cPhone','cPan','cAddr','iDesc','iPurity','iHuid','gross','stoneB','wMode','wVal','rate','mMode','mVal','stoneAmt','dMode','dVal','gstOn','gstRate','advance','advMode','balMode','joNo','supName','stoneA','cPur','sMode','sVal','buyRate','mkCost','otherCost'];
-const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pPrefix','pNext','pCPur','pSMode','pSVal','pWMode','pNote'];
-const S={sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pPrefix:'INV-',pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
+const fz=v=>Math.abs(v)<0.005?0:v, R=v=>(fz(v)<0?'−₹':'₹')+nf.format(Math.abs(fz(v))), Rs=v=>(fz(v)<0?'-Rs. ':'Rs. ')+nf.format(Math.abs(fz(v))), G=v=>(+v).toFixed(3)+' g';
+const F=['billNo','billDate','cName','cPhone','cPan','cAddr','iDesc','iPurity','iHuid','gross','stoneB','wMode','wVal','rate','mMode','mVal','stoneAmt','dMode','dVal','gstOn','gstRate','advance','advMode','balMode','joNo','supName','stoneA','cPur','sMode','sVal','buyRate','mkCost','otherCost','pgst','mgst'];
+const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pPrefix','pFy','pNext','pHsn','pState','pOgGst','pPurGst','pMkGst','pCPur','pSMode','pSVal','pWMode','pNote'];
+const S={meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
 const DEF=JSON.parse(JSON.stringify(S.prof));
 const today=()=>new Date().toISOString().slice(0,10);
 const sample={cName:'Sample customer',iDesc:'Gold necklace',iPurity:'22K (916)',gross:26.74,stoneB:1.26,wMode:'g',wVal:2.2,rate:13248,mMode:'fixed',mVal:1500,stoneAmt:'',advance:200000,advMode:'UPI',balMode:'UPI',joNo:'JO-001',supName:'Sample supplier',stoneA:1.36,iPurity:'22K (920)',purch:[{d:today(),t:'100',tn:'Fine',m:'amt',val:200000,rate:12900}],cPur:92,sMode:'pct',sVal:4,buyRate:13000,mkCost:1500,otherCost:''};
 
 function read(){const v={};for(const k of F){const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value}
+ if(S.meta){v._gstReg=S.meta.gstReg;v._shop=S.meta.shop;if(S.meta.cancelled)v._cancelled=S.meta.cancelled}
  v.og=[...document.querySelectorAll('#ogList .og')].map(r=>{const q=c=>r.querySelector(c);return{d:q('.od').value,t:q('.ot').value,tn:q('.ot').selectedOptions[0]?.dataset.n||'',g:q('.og1').value,s:q('.os').value,dm:q('.odm').value,dv:q('.odv').value,r:q('.or').value,u:q('.ou').value}});
  v.purch=[...document.querySelectorAll('#purList .pr')].map(r=>({t:r.querySelector('.pty').value,tn:r.querySelector('.pty').selectedOptions[0]?.dataset.n||'',d:r.querySelector('.pd').value,m:r.querySelector('.pm').value,val:r.querySelector('.pv').value,rate:r.querySelector('.prt').value}));return v}
 const M=()=>(S.prof.purities||[]).filter(x=>x&&x.n&&n(x.p)>0);
@@ -320,10 +332,15 @@ function fillPur(list){$('purList').innerHTML='';(list||[]).forEach(purRow)}
 $('addP').onclick=()=>{purRow({});render()};
 $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if(bal<=0.0005)return;const t=n(defFine());const br=n($('buyRate').value);purRow({t:String(t),m:'g',val:+(bal*100/t).toFixed(3),rate:br?+(br*t/100).toFixed(2):''});render()};
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render()}});
-function fill(v){if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
- if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v))continue;if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
+function fill(v){if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
+ if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
+function shopSnap(){const p=S.prof;return{pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
+function shopOf(v){return v&&v._shop?{...S.prof,...v._shop}:S.prof}
+function fyOf(d){d=String(d||today());const y=+d.slice(0,4),m=+d.slice(5,7),st=m>=4?y:y-1;return String(st%100).padStart(2,'0')+'-'+String((st+1)%100).padStart(2,'0')}
 function devPre(){try{return localStorage.getItem('jb_devPrefix')||''}catch{return''}}
-function nextNo(){const pre=devPre()||S.prof.pPrefix||'';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length),10);if(k>hi)hi=k}}
+function nextNo(date){const pre=devPre()||S.prof.pPrefix||'';
+ if(S.prof.pFy){const ser=pre+'/'+fyOf(date)+'/';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(ser)){const k=parseInt(x.slice(ser.length),10);if(k>hi)hi=k}}return ser+String(hi+1).padStart(3,'0')}
+ let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length).replace(/^-/,''),10);if(k>hi)hi=k}}
  const base=pre===S.prof.pPrefix?(+S.prof.pNext||1):1;return pre+Math.max(base,hi+1)}
 
 function calc(v){
@@ -332,42 +349,50 @@ function calc(v){
  const mk=v.mMode==='perg'?n(v.mVal)*net:v.mMode==='pct'?gold*n(v.mVal)/100:n(v.mVal), st=n(v.stoneAmt), sub0=gold+mk+st, dv=n(v.dVal), dm=v.dMode||'none';
  const discRaw=dm==='mkpct'?mk*Math.min(dv,100)/100:dm==='rateg'?totW*dv:dm==='flat'?dv:dm==='subpct'?sub0*Math.min(dv,100)/100:0, disc=Math.max(0,Math.min(discRaw,sub0)), sub=sub0-disc;
  const discLbl=dm==='mkpct'?'Discount ('+dv+'% on making)':dm==='rateg'?'Discount (₹'+nf.format(dv)+'/g on '+totW.toFixed(3)+' g)':dm==='subpct'?'Discount ('+dv+'% on bill)':'Discount';
- const gstOn=S.prof.pGstReg&&v.gstOn, gst=gstOn?sub*n(v.gstRate)/100:0, raw=sub+gst, total=Math.round(raw), ro=total-raw;
+ const gstReg=v._gstReg!=null?!!v._gstReg:!!S.prof.pGstReg, gstOn=gstReg&&!!v.gstOn, ogMode=shopOf(v).pOgGst||'full';
  const ogl=(v.og||[]).map(o=>{const g=n(o.g),st=n(o.s),net=Math.max(g-st,0),dg=Math.min(o.dm==='g'?n(o.dv):net*n(o.dv)/100,net),cw=net-dg,r=n(o.r),t=o.t===''||o.t==null?100:n(o.t);return{d:o.d,tn:o.tn||(t+'%'),t,net,dg,cw,r,credit:cw*r,gain:dg*r,fine:net*t/100,cfine:cw*t/100,dm:o.dm,dv:n(o.dv),u:o.u==='sup'?'sup':'stock'}}).filter(o=>o.net>0);
  const ogCredit=ogl.reduce((s,o)=>s+o.credit,0),ogGain=ogl.reduce((s,o)=>s+o.gain,0),ogNet=ogl.reduce((s,o)=>s+o.net,0),ogDed=ogl.reduce((s,o)=>s+o.dg,0),ogFine=ogl.reduce((s,o)=>s+o.fine,0),ogGainStock=ogl.filter(o=>o.u==='stock').reduce((s,o)=>s+o.gain,0),ogSup=ogl.filter(o=>o.u==='sup');
- const adv=n(v.advance), bal=total-adv-ogCredit, cash=(v.advMode==='Cash'?adv:0)+(v.balMode==='Cash'?Math.max(bal,0):0);
+ const ogBefore=gstOn&&ogMode==='net'&&ogCredit>0, taxable=ogBefore?Math.max(sub-ogCredit,0):sub, gst=gstOn?taxable*n(v.gstRate)/100:0, raw=(ogBefore?sub-ogCredit:sub)+gst, total=Math.round(raw), ro=total-raw, ogAfter=ogBefore?0:ogCredit;
+ const adv=n(v.advance), bal=total-adv-ogAfter, cash=(v.advMode==='Cash'?adv:0)+(v.balMode==='Cash'?Math.max(bal,0):0);
  const sa=v.stoneA===''?sb:n(v.stoneA), netC=gross-sa, pureW=netC*n(v.cPur)/100, supW=v.sMode==='g'?n(v.sVal):netC*n(v.sVal)/100, fine=pureW+supW, touchPct=netC?fine/netC*100:0, br=n(v.buyRate);
  const pl=(v.purch||(n(v.lockRate)>0?[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]:[])).map(p=>{const r=n(p.rate),x=n(p.val),t=p.t==null||p.t===''?100:n(p.t),gr=p.m==='amt'?(r?x/r:0):x;return{d:p.d,gr,t,tn:p.tn||(t===100?'Fine':t+'%'),g:gr*t/100,r,amt:p.m==='amt'?x:x*r}}).filter(p=>p.g>0).concat(ogSup.filter(o=>o.r>0).map(o=>({d:v.billDate,gr:o.net,t:o.t,tn:'old gold '+o.tn,g:o.fine,r:o.credit/o.net,amt:o.credit,og:1})));
  const boughtG=pl.reduce((s,p)=>s+p.g,0), boughtAmt=pl.reduce((s,p)=>s+p.amt,0), avgR=boughtG?boughtAmt/boughtG:0, fineP=Math.max(fine,0);
  const usedAmt=boughtG>fineP?avgR*fineP:boughtAmt, excessG=Math.max(boughtG-fineP,0), remW=Math.max(fineP-boughtG,0), remAmt=remW*br;
- const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost), saleMargin=sub-cost, fineRate=br||avgR, ogStock=ogl.filter(o=>o.u==='stock'), ogStockGain=fineRate?ogStock.reduce((s,o)=>s+o.fine*fineRate-o.credit,0):ogGainStock, margin=saleMargin+ogStockGain, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
- return {fineRate,ogStock,ogStockGain,saleMargin,ogGainStock,ogSup,ogl,ogCredit,ogGain,ogNet,ogDed,ogFine,gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
+ const ogAmt=pl.filter(p=>p.og).reduce((s,p)=>s+p.amt,0), supShare=boughtAmt?(boughtAmt-ogAmt)/boughtAmt:0, gstGold=(usedAmt*supShare+remAmt)*n(v.pgst)/100, gstMk=n(v.mkCost)*n(v.mgst)/100, gstCost=gstGold+gstMk;
+ const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost)+gstCost, saleMargin=sub-cost, fineRate=br||avgR, ogStock=ogl.filter(o=>o.u==='stock'), ogStockGain=fineRate?ogStock.reduce((s,o)=>s+o.fine*fineRate-o.credit,0):ogGainStock, margin=saleMargin+ogStockGain, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
+ return {gstReg,ogBefore,taxable,ogAfter,gstGold,gstMk,gstCost,fineRate,ogStock,ogStockGain,saleMargin,ogGainStock,ogSup,ogl,ogCredit,ogGain,ogNet,ogDed,ogFine,gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
 }
 
 function editUI(){const b=S.editing&&S.bills.find(x=>x.id===S.editing);
  $('editBan').hidden=!S.editing;$('editTxt').textContent=S.editing?'Editing saved bill '+(b?.no||''):'';
- $('save').textContent=S.editing?'Update bill':'Save bill';
- const h=b?.history||[];$('hist').innerHTML=h.length?'<b>Changed '+h.length+' time'+(h.length>1?'s':'')+'.</b> '+h.slice().reverse().map(x=>esc(new Date(x.savedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))+': total was '+esc(R(n(x.t?.total)))).join(' · '):''}
+ $('save').textContent=S.meta?.cancelled?'Cancelled':S.editing?'Update bill':'Save bill';$('save').disabled=!!S.meta?.cancelled;
+ const h=b?.history||[];$('hist').innerHTML=h.length?'<b>Changed '+h.length+' time'+(h.length>1?'s':'')+'.</b> '+h.slice().reverse().map(x=>esc(new Date(x.savedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))+(x.note==='cancelled'?': cancelled (total was '+esc(R(n(x.t?.total)))+')':x.conflict?': <b>edit from another device was replaced</b> (total was '+esc(R(n(x.t?.total)))+')':': total was '+esc(R(n(x.t?.total))))).join(' · '):''}
 function render(){
  const v=read(), c=calc(v);editUI();
  $('wLbl').firstChild.textContent=v.wMode==='pct'?'Wastage (%)':'Wastage (g)';
  $('dVal').disabled=(v.dMode||'none')==='none';$('dLbl').firstChild.textContent=({mkpct:'Discount %',rateg:'₹ off per gram',flat:'Discount ₹',subpct:'Discount %'})[v.dMode]||'Discount value';
- $('gstBox').style.display=S.prof.pGstReg?'':'none';
+ $('gstBox').style.display=c.gstReg?'':'none';
  $('bal').textContent=R(c.bal); $('dBal').textContent=R(c.bal);
  $('balCap').textContent=c.bal<0?'Refund due to customer':'Balance payable';
- $('totCap').textContent='Bill total '+R(c.total)+(c.adv?' · less advance '+R(c.adv):'')+(c.ogCredit?' · less old gold '+R(c.ogCredit):'');
+ $('totCap').textContent='Bill total '+R(c.total)+(c.adv?' · less advance '+R(c.adv):'')+(c.ogAfter?' · less old gold '+R(c.ogAfter):'');
  const L=[['Net wt',G(c.net),'sub'],['Wastage',G(c.wG)+' ('+c.wPct.toFixed(2)+'%)','sub'],['Total wt',G(c.totW)],['Gold value @ '+R(c.rate)+'/g',R(c.gold)],['Making charges',R(c.mk)]];
  if(c.st)L.push(['Stone charges',R(c.st)]);
  if(c.disc)L.push([c.discLbl,'− '+R(c.disc)]);
- L.push([c.gstOn?'Taxable value':'Subtotal',R(c.sub),'tot']);
+ L.push([c.gstOn&&!c.ogBefore?'Taxable value':'Subtotal',R(c.sub),'tot']);
+ if(c.ogBefore){c.ogl.forEach(o=>L.push(['Less old gold'+(o.d?' · '+o.d:'')+' '+G(o.cw)+' @ '+R(o.r),'− '+R(o.credit)]));L.push(['Taxable value',R(c.taxable),'tot'])}
  if(c.gstOn)L.push(['CGST '+(c.gstR/2)+'%',R(c.gst/2),'sub'],['SGST '+(c.gstR/2)+'%',R(c.gst/2),'sub']);
  if(Math.abs(c.ro)>=0.005)L.push(['Round off',(c.ro>0?'+':'')+nf.format(c.ro),'sub']);
  L.push(['Bill total',R(c.total),'tot'],['Advance ('+v.advMode+')','− '+R(c.adv)]);
- c.ogl.forEach(o=>L.push(['Old gold'+(o.d?' · '+o.d:'')+' '+G(o.cw)+' @ '+R(o.r),'− '+R(o.credit)]));
+ if(!c.ogBefore)c.ogl.forEach(o=>L.push(['Old gold'+(o.d?' · '+o.d:'')+' '+G(o.cw)+' @ '+R(o.r),'− '+R(o.credit)]));
  $('lines').innerHTML=L.map(([a,b,k])=>`<div class="ln ${k||''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
  const W=[];
  if(c.gross&&c.net<=0)W.push('Stone weight is more than gross weight.');
- if(c.cash>=200000)W.push('Cash of '+R(c.cash)+' on this bill. Receiving ₹2,00,000 or more in cash from one person is barred under Section 269ST (penalty equals the amount).');
+ const ck=(v.cName||'').trim().toLowerCase()+'|'+(v.cPhone||'').trim();let cashOther=0,nOther=0;
+ if((v.cName||'').trim())for(const b of S.bills){if(b.id===S.editing||b.f._cancelled||b.f.billDate!==v.billDate)continue;if(((b.f.cName||'').trim().toLowerCase()+'|'+(b.f.cPhone||'').trim())!==ck)continue;const x=calc(b.f).cash;if(x){cashOther+=x;nOther++}}
+ const cashDay=c.cash+cashOther;
+ if(cashDay>=200000)W.push('Cash of '+R(cashDay)+' from this customer on '+v.billDate+(nOther?' (this bill '+R(c.cash)+' + '+nOther+' other bill'+(nOther>1?'s':'')+' '+R(cashOther)+')':'')+'. Receiving ₹2,00,000 or more in cash from one person in a day is barred under Section 269ST (penalty equals the amount).');
+ if(S.prof.pFy&&String(v.billNo).length>16)W.push('Bill number is longer than 16 characters. Shorten the prefix.');
+ if(v._cancelled)W.push('This bill was cancelled on '+v._cancelled+'. It cannot be changed.');
  if(c.ogl.some(o=>!o.r))W.push('Enter the rate for each old gold line.');
  $('warns').innerHTML=W.map(w=>`<div class="w">${esc(w)}</div>`).join('');
  $('sLbl').firstChild.textContent=v.sMode==='g'?'Supplier charge (g)':'Supplier charge (%)';
@@ -376,7 +401,7 @@ function render(){
  if(c.pl.length)C.push(['Purchased '+G(c.boughtG)+' fine · avg '+R(c.avgR)+'/g fine',R(c.boughtAmt)]);
  if(c.excessG>0.0005)C.push(['Excess '+G(c.excessG)+' goes to stock (not costed here)','− '+R(c.boughtAmt-c.usedAmt),'sub']);
  if(c.remW>1e-6)C.push(['Yet to buy '+G(c.remW)+' @ '+R(c.br)+' (estimate)',R(c.remAmt)]);
- C.push(['Making + other cost',R(n(v.mkCost)+n(v.otherCost))],['Total cost',R(c.cost),'tot']);
+ C.push(['Making + other cost',R(n(v.mkCost)+n(v.otherCost))]);if(c.gstCost)C.push(['GST paid, no credit ('+(n(v.pgst)?n(v.pgst)+'% on gold':'')+(n(v.pgst)&&n(v.mgst)?', ':'')+(n(v.mgst)?n(v.mgst)+'% on making':'')+')',R(c.gstCost),'sub']);C.push(['Total cost',R(c.cost),'tot']);
  if(Math.abs(c.sDiff)>1e-9)C.push(['Stone wt difference '+G(c.sDiff),'≈ '+R(c.sDiff*c.rate),'sub']);
  const miss=[[v.cPur,'item purity'],[v.sVal,'supplier charge'],[c.remW>1e-6?v.buyRate:'x','fine gold rate for balance'],[(v.purch||[]).some(p=>n(p.val)>0&&!n(p.rate))?'':'x','rate on every purchase line']].filter(([x])=>x==='').map(([,l])=>l);
  $('cost').innerHTML=`<h3>Costing${v.joNo?' · JO '+esc(v.joNo):''}${v.supName?' · '+esc(v.supName):''}</h3>`+(c.disc&&c.margin<0?`<div class="w">After this discount the bill is below cost.</div>`:'')+(c.disc?`<div class="ln sub"><span>Discount given</span><span>${esc(R(c.disc))}</span></div>`:'')+ (()=>{const k=[];
@@ -402,10 +427,15 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 function setStatus(t){$('status').textContent=t}
 async function saveProf(){S.prof.pNext=+S.prof.pNext||1;S.prof._at=Date.now();LS.set('jb_prof',S.prof);scheduleSync()}
 async function putBill(b){const nb=S.bills.filter(x=>x.id!==b.id).concat(b);try{localStorage.setItem('jb_bills',JSON.stringify(nb))}catch(e){throw{code:'quota_exceeded'}}S.bills=nb;list();bkStatus();scheduleSync()}
-async function delBill(id){S.bills=S.bills.filter(x=>x.id!==id);LS.set('jb_bills',S.bills);const t=LS.get('jb_tomb',{});t[id]=Date.now();LS.set('jb_tomb',t);list();scheduleSync()}
+async function cancelBill(id){const b=S.bills.find(x=>x.id===id);if(!b||b.f._cancelled)return;const now=Date.now(),d=today();
+ const nb={...b,f:{...b.f,_cancelled:d},status:'cancelled',savedAt:now,history:[...(b.history||[]),{savedAt:b.savedAt,t:b.t,note:'cancelled'}].slice(-20)};
+ await putBill(nb);if(S.editing===id){fill(nb.f);S.editing=id;render()}}
+function migrate(){let ch=0;for(const b of S.bills){if(b.f&&!('_gstReg' in b.f)){b.f._gstReg=n(b.t?.gst)>0||(!!S.prof.pGstReg&&!!b.f.gstOn);b.f._shop=shopSnap();ch=1}}if(ch)LS.set('jb_bills',S.bills);return ch}
+function diffF(a,b){const o={};for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){if(JSON.stringify(a?.[k])!==JSON.stringify(b?.[k]))o[k]=a?.[k]??null}return o}
+function storeKB(){let t=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);t+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch{}return t/1024}
 
 /* ---------- cloud sync: encrypted file in a private GitHub repo ---------- */
-const SY={cfg:LS.get('jb_sync',null),pass:null,busy:false,again:false,timer:null,last:LS.get('jb_syncAt',0),msg:'',err:false};
+const SY={token:null,cfg:LS.get('jb_sync',null),pass:null,busy:false,again:false,timer:null,last:LS.get('jb_syncAt',0),msg:'',err:false};
 if(SY.cfg&&SY.cfg.pass)SY.pass=SY.cfg.pass;
 const TE=new TextEncoder(),TD=new TextDecoder(),FILE='data.enc.json';
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -415,25 +445,34 @@ async function kdf(pass,salt){const k=await crypto.subtle.importKey('raw',TE.enc
 async function seal(obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await kdf(SY.pass,salt);
  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(obj))));
  return JSON.stringify({app:'jewellery-billing',v:1,kdf:'PBKDF2-SHA256-250000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
+async function encTok(tok,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await kdf(pass,salt);return{salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(tok))))}}
+async function decTok(e,pass){const key=await kdf(pass,ub64(e.salt));return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},key,ub64(e.ct)))}
+async function unlock(){if(!SY.cfg||!SY.pass)return false;try{if(SY.cfg.tokenEnc)SY.token=await decTok(SY.cfg.tokenEnc,SY.pass);else if(SY.cfg.token){SY.token=SY.cfg.token;SY.cfg.tokenEnc=await encTok(SY.token,SY.pass);delete SY.cfg.token;LS.set('jb_sync',SY.cfg)}return !!SY.token}catch{SY.token=null;return false}}
 async function unseal(txt){const d=JSON.parse(txt);const key=await kdf(SY.pass,ub64(d.salt));return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},key,ub64(d.ct))))}
-function gh(opt={},raw){return fetch('https://api.github.com/repos/'+SY.cfg.repo+'/contents/'+FILE+(opt.method?'':'?t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.cfg.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+function gh(opt={},raw){return fetch('https://api.github.com/repos/'+SY.cfg.repo+'/contents/'+FILE+(opt.method?'':'?t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
 async function pull(){const r=await gh();if(r.status===404)return{sha:null,data:null};if(r.status===401||r.status===403)throw{code:'auth'};if(!r.ok)throw{code:'net',status:r.status};
  const j=await r.json();let txt=j.content?TD.decode(ub64(j.content.replace(/\s/g,''))):'';if(!txt){const r2=await gh({},true);if(!r2.ok)throw{code:'net',status:r2.status};txt=await r2.text()}
  try{return{sha:j.sha,data:await unseal(txt)}}catch{throw{code:'pass'}}}
 function snapshot(){return{prof:S.prof,bills:[...S.bills].sort((a,b)=>a.id<b.id?-1:1),tomb:LS.get('jb_tomb',{})}}
 function merge(r){if(!r)return;const tomb={...LS.get('jb_tomb',{})};
  for(const [id,t] of Object.entries(r.tomb||{}))if(!tomb[id]||tomb[id]<t)tomb[id]=t;
- const m=new Map(S.bills.map(b=>[b.id,b]));for(const b of r.bills||[]){if(!b||!b.id)continue;const l=m.get(b.id);if(!l||n(b.savedAt)>n(l.savedAt))m.set(b.id,b)}
+ const m=new Map(S.bills.map(b=>[b.id,b]));
+ for(const b of r.bills||[]){if(!b||!b.id)continue;const l=m.get(b.id);if(!l){m.set(b.id,b);continue}
+  if(n(b.savedAt)===n(l.savedAt))continue;const [nw,ol]=n(b.savedAt)>n(l.savedAt)?[b,l]:[l,b];
+  const linear=(nw.history||[]).some(h=>n(h.savedAt)===n(ol.savedAt));
+  if(linear)m.set(nw.id,nw);
+  else{const keep=JSON.parse(JSON.stringify(nw));keep.history=[...(keep.history||[]),{savedAt:ol.savedAt,t:ol.t,f:ol.f,conflict:1}].slice(-20);keep.conflict=1;m.set(keep.id,keep)}}
  for(const [id,t] of Object.entries(tomb)){const b=m.get(id);if(b&&n(b.savedAt)<=t)m.delete(id)}
  S.bills=[...m.values()];
  if(r.prof&&n(r.prof._at)>n(S.prof._at))S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),r.prof);
  /* never reuse an invoice number another device already used */
+ migrate();
  const pre=S.prof.pPrefix||'';let hi=0;for(const b of S.bills){const x=String(b.no||'');if(x.startsWith(pre)){const k=parseInt(x.slice(pre.length),10);if(k>hi)hi=k}}
  if(hi>=(+S.prof.pNext||1))S.prof.pNext=hi+1;
  LS.set('jb_tomb',tomb);LS.set('jb_bills',S.bills);LS.set('jb_prof',S.prof)}
-function refreshAfterSync(){const ed=S.editing;applyProf();if(!ed)$('billNo').value=nextNo();else if(!S.bills.some(b=>b.id===ed))S.editing=null;list();purList();render()}
+function refreshAfterSync(){const ed=S.editing;applyProf();if(!ed)$('billNo').value=nextNo($('billDate').value);else if(!S.bills.some(b=>b.id===ed))S.editing=null;list();purList();render()}
 async function sync(){
- if(!SY.cfg)return;if(!SY.pass){setSync('Enter your passphrase in Profile to sync',true);return}
+ if(!SY.cfg)return;if(!SY.pass||!SY.token){if(SY.pass&&await unlock()){}else{setSync('Sync locked: tap here and enter your passphrase',true);return}}
  if(!navigator.onLine){setSync('Offline · will sync when back online');return}
  if(SY.busy){SY.again=true;return}SY.busy=true;setSync('Syncing…');
  try{let done=false;
@@ -453,27 +492,30 @@ function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<6
 function setSync(msg,err){SY.msg=msg;SY.err=!!err;showSync()}
 function showSync(){const t=SY.msg||(SY.last?'Synced to GitHub · '+ago(SY.last):'Connected to GitHub');setStatus(t);$('status').style.color=SY.err?'#ffb3a3':'';const m=$('syMsg');if(m){m.textContent=SY.cfg?t+' · repo '+SY.cfg.repo:'Not connected. Bills are only on this device.';m.style.color=SY.err?'var(--warn)':'var(--mute)'}syUI()}
 function syUI(){const on=!!SY.cfg;$('syNow').hidden=!on;$('syOff').hidden=!on;$('syOn').textContent=on?'Update & sync':'Connect & sync';if(on){if(!$('syRepo').value)$('syRepo').value=SY.cfg.repo;$('syTok').placeholder='saved on this device (leave blank to keep)'}}
-$('syOn').onclick=async()=>{const repo=($('syRepo').value.trim()||'srraju08/jewellery-data').replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),tok=$('syTok').value.trim()||SY.cfg?.token,pass=$('syPass').value||SY.pass,m=$('syMsg');
+$('syOn').onclick=async()=>{const repo=($('syRepo').value.trim()||'srraju08/jewellery-data').replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),pass=$('syPass').value||SY.pass,m=$('syMsg');
+ let tok=$('syTok').value.trim();if(!tok&&SY.cfg&&pass){try{tok=SY.cfg.tokenEnc?await decTok(SY.cfg.tokenEnc,pass):SY.cfg.token}catch{m.textContent='Wrong passphrase for the token saved on this device.';return}}
  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Repo should look like owner/name, e.g. srraju08/jewellery-data';return}
  if(!tok){m.textContent='Paste your GitHub token first.';return}if(!pass||pass.length<8){m.textContent='Passphrase must be at least 8 characters.';return}
- SY.cfg={repo,token:tok};if($('syRem').checked)SY.cfg.pass=pass;SY.pass=pass;LS.set('jb_sync',SY.cfg);$('syTok').value='';$('syPass').value='';SY.last=0;await sync()};
+ SY.cfg={repo,tokenEnc:await encTok(tok,pass)};if($('syRem').checked)SY.cfg.pass=pass;SY.pass=pass;SY.token=tok;LS.set('jb_sync',SY.cfg);$('syTok').value='';$('syPass').value='';SY.last=0;await sync()};
 $('syNow').onclick=()=>sync();
+$('status').addEventListener('click',()=>{if(SY.cfg&&!SY.token){go('prof');$('syPass').scrollIntoView({block:'center'});$('syPass').focus()}});
 $('syOff').onclick=e=>{const t=e.currentTarget;if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to disconnect';setTimeout(()=>{delete t.dataset.arm;t.textContent='Disconnect'},3000);return}
- delete t.dataset.arm;t.textContent='Disconnect';try{localStorage.removeItem('jb_sync')}catch{}SY.cfg=null;SY.pass=null;SY.msg='';SY.err=false;$('syRepo').value='';$('syTok').placeholder='github_pat_…';bkStatus();$('syMsg').textContent='Disconnected. Bills stay on this device; the GitHub copy is untouched.';syUI()};
+ delete t.dataset.arm;t.textContent='Disconnect';try{localStorage.removeItem('jb_sync')}catch{}SY.cfg=null;SY.pass=null;SY.token=null;SY.msg='';SY.err=false;$('syRepo').value='';$('syTok').placeholder='github_pat_…';bkStatus();$('syMsg').textContent='Disconnected. Bills stay on this device; the GitHub copy is untouched.';syUI()};
 addEventListener('online',()=>scheduleSync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync()});
 setInterval(()=>{if(SY.cfg&&!SY.busy)showSync();else if(!SY.cfg)bkStatus()},60000);
 setInterval(()=>{if(SY.cfg&&document.visibilityState==='visible'&&navigator.onLine&&!SY.busy)sync()},120000);
 async function boot(){
- Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);
+ Object.assign(S.prof,LS.get('jb_prof',{}));S.bills=LS.get('jb_bills',[]);if(/^INV-$/.test(S.prof.pPrefix||'')&&!S.bills.length)S.prof.pPrefix='INV';migrate();
  applyProf();
  const dr=LS.get('jb_draft',null);newBill(false);
  if(dr&&dr.v){fill(dr.v);S.editing=dr.editing&&S.bills.some(b=>b.id===dr.editing)?dr.editing:null;render()}
  list();bkStatus();
- if(SY.cfg)sync();
+ if(SY.cfg){await unlock();sync()}
  try{navigator.storage?.persist?.()}catch{}
 }
-function bkStatus(){if(SY.cfg){showSync();return}
+function bkStatus(){const kb=storeKB(),mt=$('stMeter');if(mt){mt.textContent='Storage used on this device: '+Math.round(kb)+' KB of about 5,000 KB'+(kb>3500?'. Nearly full: export a backup and connect sync.':'.');mt.style.color=kb>3500?'var(--warn)':'var(--mute)'}
+ if(SY.cfg){showSync();return}
 const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
@@ -482,7 +524,7 @@ function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of
 /* ---------- bill actions ---------- */
 function newBill(withSample){
  S.editing=null;try{localStorage.removeItem('jb_draft')}catch{}
- const base={billNo:nextNo(),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:''};
+ const base={billNo:nextNo(today()),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:'',pgst:S.prof.pGstReg?0:S.prof.pPurGst,mgst:S.prof.pGstReg?0:S.prof.pMkGst};
  base.rate=$('rate').value||'';
  fill(withSample?Object.assign(base,sample):base);
  $('sampleNote').style.display=withSample?'':'none';render();
@@ -490,16 +532,19 @@ function newBill(withSample){
 function flash(btn,t){const o=btn.textContent;btn.textContent=t;setTimeout(()=>btn.textContent=o,1600)}
 async function save(btn){
  const v=read(),c=calc(v);
+ if(v._cancelled){flash(btn,'Cancelled bills cannot be changed');return false}
  if(!S.editing&&S.bills.some(b=>b.no===v.billNo)&&!btn.dataset.dup){btn.dataset.dup=1;const o=btn.textContent;btn.textContent=v.billNo+' already used. Tap again to save';setTimeout(()=>{delete btn.dataset.dup;btn.textContent=o},4000);return false}
  delete btn.dataset.dup;
  if(c.excessG>0.0005&&!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Excess '+G(c.excessG)+' gold. Tap again to save';setTimeout(()=>{delete btn.dataset.ok;btn.textContent=o},4000);return false}
  delete btn.dataset.ok;v.cPan=v.cPan.toUpperCase();v.iHuid=v.iHuid.toUpperCase();
  const isNew=!S.editing, id=S.editing||('b'+Date.now());
+ if(!S.meta){v._gstReg=!!S.prof.pGstReg;v._shop=shopSnap()}
  const old=S.editing&&S.bills.find(x=>x.id===S.editing);
- const b={id,no:v.billNo,date:v.billDate,cust:v.cName,item:v.iDesc,f:v,t:{total:c.total,bal:c.bal,margin:c.margin,og:c.ogCredit,ogGain:c.ogGain,sub:c.sub,gst:c.gst},savedAt:Date.now(),createdAt:old?.createdAt||old?.savedAt||Date.now(),history:old?[...(old.history||[]),{savedAt:old.savedAt,f:old.f,t:old.t}].slice(-20):[]};
+ const b={id,no:v.billNo,date:v.billDate,cust:v.cName,item:v.iDesc,f:v,t:{total:c.total,bal:c.bal,margin:c.margin,og:c.ogCredit,cash:c.cash,ogGain:c.ogGain,sub:c.sub,gst:c.gst},savedAt:Date.now(),createdAt:old?.createdAt||old?.savedAt||Date.now(),history:old?[...(old.history||[]),{savedAt:old.savedAt,t:old.t,ch:diffF(old.f,v)}].slice(-20):[]};
  if(old&&JSON.stringify(old.f)===JSON.stringify(v)){flash(btn,'No changes');return true}
  try{await putBill(b);S.editing=id;$('sampleNote').style.display='none';
-  if(isNew&&v.billNo===nextNo()){S.prof.pNext=(+S.prof.pNext||1)+1;await saveProf();applyProf()}
+  if(isNew&&!S.meta)S.meta={gstReg:v._gstReg,shop:v._shop};
+  if(isNew&&!S.prof.pFy&&v.billNo===nextNo(v.billDate)){S.prof.pNext=(+S.prof.pNext||1)+1;await saveProf();applyProf()}
   flash(btn,isNew?'Saved ✓':'Updated ✓');render();LS.set('jb_draft',{editing:S.editing,v:read(),at:Date.now()});return true}catch(e){flash(btn,e?.code==='quota_exceeded'?'Storage full':'Not saved — retry');return false}
 }
 $('save').onclick=e=>save(e.currentTarget);$('dSave').onclick=e=>save(e.currentTarget);
@@ -507,6 +552,7 @@ $('newB').onclick=()=>newBill(false);
 $('cancelE').onclick=()=>newBill(false);
 $('addI').onclick=async e=>{const v=read();if(!await save(e.currentTarget))return;newBill(false);fill({cName:v.cName,cPhone:v.cPhone,cPan:v.cPan,cAddr:v.cAddr,rate:v.rate,buyRate:v.buyRate,advMode:v.advMode,balMode:v.balMode});render();window.scrollTo({top:0});saveDraft()};
 let draftT=null;function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>LS.set('jb_draft',{editing:S.editing,v:read(),at:Date.now()}),400)}
+$('billDate').addEventListener('change',()=>{if(!S.editing&&S.prof.pFy){const nn=nextNo($('billDate').value);if($('billNo').value!==nn&&/\/\d\d-\d\d\//.test($('billNo').value))$('billNo').value=nn}});
 $('f').addEventListener('input',()=>{render();saveDraft()});$('f').addEventListener('change',()=>{render();saveDraft()});
 $('purList').addEventListener('click',saveDraft);$('ogList').addEventListener('click',saveDraft);$('addP').addEventListener('click',saveDraft);$('addOg').addEventListener('click',saveDraft);$('fillP').addEventListener('click',saveDraft);
 
@@ -514,17 +560,17 @@ $('purList').addEventListener('click',saveDraft);$('ogList').addEventListener('c
 function list(){
  const q=$('q').value.trim().toLowerCase();
  const B=[...S.bills].sort((a,b)=>b.savedAt-a.savedAt).filter(b=>!q||[b.no,b.cust,b.item,b.f?.joNo,b.f?.supName].join(' ').toLowerCase().includes(q));
- const sum=(k)=>S.bills.reduce((s,b)=>s+n(b.t?.[k]),0);
- $('tiles').innerHTML=`<div class="tile"><span class="cap">Bills</span><b>${S.bills.length}</b></div><div class="tile"><span class="cap">Total billed</span><b>${esc(R(sum('total')))}</b></div><div class="tile"><span class="cap">Balance outstanding</span><b>${esc(R(S.bills.reduce((s,b)=>s+Math.max(n(b.t?.bal),0),0)))}</b></div><div class="tile costing"><span class="cap">Total margin</span><b>${esc(R(sum('margin')))}</b></div>`;
+ const live=S.bills.filter(b=>!b.f?._cancelled),sum=(k)=>live.reduce((s,b)=>s+n(b.t?.[k]),0);
+ $('tiles').innerHTML=`<div class="tile"><span class="cap">Bills</span><b>${live.length}${live.length<S.bills.length?' <small style="font-size:13px;color:var(--mute)">+'+(S.bills.length-live.length)+' cancelled</small>':''}</b></div><div class="tile"><span class="cap">Total billed</span><b>${esc(R(sum('total')))}</b></div><div class="tile"><span class="cap">Balance outstanding</span><b>${esc(R(live.reduce((s,b)=>s+Math.max(n(b.t?.bal),0),0)))}</b></div><div class="tile costing"><span class="cap">Total margin</span><b>${esc(R(sum('margin')))}</b></div>`;
  if(!B.length){$('list').innerHTML=`<div class="empty">${S.bills.length?'No bills match that search.':'No saved bills yet. Fill a bill and tap Save bill.'}</div>`;return}
  $('list').innerHTML=`<table class="stack"><thead><tr><th></th><th>Bill</th><th>Date</th><th>Customer</th><th>Item</th><th class="n">Total</th><th class="n">Balance</th><th class="n costing">Margin</th><th class="n costing">Gold to buy</th><th></th></tr></thead><tbody>`+
- (()=>{const cnt={};S.bills.forEach(b=>cnt[b.no]=(cnt[b.no]||0)+1);S.dup=cnt;return B})().map(b=>`<tr><td><input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select"></td><td>${esc(b.no)}${S.dup[b.no]>1?' <small style="color:var(--warn)">duplicate no.</small>':''}${b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">Edit</button><button class="btn" data-i="${esc(b.id)}">Print</button><button class="btn del" data-d="${esc(b.id)}">Delete</button></div></td></tr>`).join('')+`</tbody></table>`;
+ (()=>{const cnt={};S.bills.forEach(b=>cnt[b.no]=(cnt[b.no]||0)+1);S.dup=cnt;return B})().map(b=>`<tr><td>${b.f?._cancelled?'':`<input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select">`}</td><td>${esc(b.no)}${S.dup[b.no]>1?' <small style="color:var(--warn)">duplicate no.</small>':''}${b.f?._cancelled?' <small style="color:var(--warn);font-weight:700">CANCELLED</small>':''}${b.conflict?' <small style="color:var(--warn)">edited on 2 devices: check history</small>':b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${b.f?._cancelled?'—':(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">${b.f?._cancelled?'View':'Edit'}</button><button class="btn" data-i="${esc(b.id)}">Print</button>${b.f?._cancelled?'':`<button class="btn del" data-d="${esc(b.id)}">Cancel bill</button>`}</div></td></tr>`).join('')+`</tbody></table>`;
 }
 $('q').addEventListener('input',list);
 function selUI(){const n=S.sel.size;$('consB').disabled=!n;$('consP').disabled=!n;$('consB').textContent=n?'Consolidated print ('+n+')':'Consolidated print'}
 $('list').addEventListener('change',e=>{const t=e.target.closest('.sel');if(!t)return;t.checked?S.sel.add(t.dataset.s):S.sel.delete(t.dataset.s);selUI()});
 $('clrB').onclick=()=>{S.sel.clear();list();selUI()};
-function pickStmt(){const lm=t=>$('lMsg').textContent=t;const bs=S.bills.filter(b=>S.sel.has(b.id)).sort((a,b)=>String(a.f.billDate).localeCompare(b.f.billDate)||String(a.no).localeCompare(b.no));
+function pickStmt(){const lm=t=>$('lMsg').textContent=t;const bs=S.bills.filter(b=>S.sel.has(b.id)&&!b.f._cancelled).sort((a,b)=>String(a.f.billDate).localeCompare(b.f.billDate)||String(a.no).localeCompare(b.no));
  if(!bs.length)return;const key=b=>(b.f.cName||'').trim().toLowerCase()+'|'+(b.f.cPhone||'').trim();
  if(new Set(bs.map(key)).size>1){lm('The ticked bills are for different customers. Tick one customer\'s bills only.');return}
  return{bs,lm}}
@@ -533,15 +579,15 @@ $('consP').onclick=()=>{const x=pickStmt();if(x)pdfStatement(x.bs,x.lm)};
 $('list').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const id=t.dataset.o||t.dataset.i||t.dataset.d,b=S.bills.find(x=>x.id===id);if(!b)return;
  if(t.dataset.o||t.dataset.i){fill(b.f);S.editing=b.id;LS.set('jb_draft',{editing:b.id,v:b.f,at:Date.now()});$('sampleNote').style.display='none';render();if(t.dataset.i)openInv();else go('bill')}
- if(t.dataset.d){if(t.dataset.arm){try{await delBill(id);S.sel.delete(id);selUI()}catch{flash(t,'Failed')}}else{t.dataset.arm=1;t.textContent='Tap again to delete';setTimeout(()=>{delete t.dataset.arm;t.textContent='Delete'},3000)}}
+ if(t.dataset.d){if(t.dataset.arm){try{await cancelBill(id);S.sel.delete(id);selUI()}catch{flash(t,'Failed')}}else{t.dataset.arm=1;t.textContent='Tap again: cancel '+b.no;setTimeout(()=>{delete t.dataset.arm;t.textContent='Cancel bill'},3000)}}
 });
 
 /* ---------- gold purchases register ---------- */
 function purList(){
  const rows=[];let pend=0;
- let ogF=0,ogG=0;for(const b of S.bills){const c=calc(b.f);pend+=c.remW;ogF+=c.ogFine;ogG+=c.ogStockGain;c.pl.forEach(p=>rows.push({...p,no:b.no,cust:b.cust,sup:b.f.supName||'',jo:b.f.joNo||''}))}
+ let ogF=0,ogG=0;for(const b of S.bills.filter(b=>!b.f._cancelled)){const c=calc(b.f);pend+=c.remW;ogF+=c.ogFine;ogG+=c.ogStockGain;c.pl.forEach(p=>rows.push({...p,no:b.no,cust:b.cust,sup:b.f.supName||'',jo:b.f.joNo||''}))}
  rows.sort((a,b)=>String(b.d).localeCompare(a.d));
- const po=S.bills.map(b=>{const c=calc(b.f),need=Math.max(c.fine,0);return{id:b.id,no:b.no,cust:b.cust,sup:b.f.supName||'',need,got:c.boughtG,bal:need-c.boughtG}}).filter(x=>x.need>0&&(!$('pendOnly').checked||Math.abs(x.bal)>0.0005)).sort((a,b)=>b.bal-a.bal);
+ const po=S.bills.filter(b=>!b.f._cancelled).map(b=>{const c=calc(b.f),need=Math.max(c.fine,0);return{id:b.id,no:b.no,cust:b.cust,sup:b.f.supName||'',need,got:c.boughtG,bal:need-c.boughtG}}).filter(x=>x.need>0&&(!$('pendOnly').checked||Math.abs(x.bal)>0.0005)).sort((a,b)=>b.bal-a.bal);
  $('posList').innerHTML=po.length?`<table class="stack"><thead><tr><th>Bill</th><th>Customer</th><th>Supplier</th><th class="n">Required</th><th class="n">Purchased</th><th class="n">Balance</th><th></th></tr></thead><tbody>`+po.map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.cust)}</td><td>${esc(x.sup)}</td><td class="n">${x.need.toFixed(3)}</td><td class="n">${x.got.toFixed(3)}</td><td class="n" style="font-weight:700;color:${x.bal<-0.0005?'var(--warn)':x.bal>0.0005?'var(--goldb)':'var(--ok)'}">${x.bal<-0.0005?'excess '+(-x.bal).toFixed(3):Math.abs(x.bal)<=0.0005?'✓ done':x.bal.toFixed(3)}</td><td><button class="btn" data-o="${esc(x.id)}">Edit</button></td></tr>`).join('')+`</tbody></table>`:'<div class="empty">Every saved bill is fully purchased.</div>';
  const g=rows.reduce((s,r)=>s+r.g,0),a=rows.reduce((s,r)=>s+r.amt,0);
  $('pTiles').innerHTML=`<div class="tile"><span class="cap">Gold purchased (fine)</span><b>${esc(G(g))}</b></div><div class="tile"><span class="cap">Amount paid</span><b>${esc(R(a))}</b></div><div class="tile"><span class="cap">Average rate per fine g</span><b>${esc(g?R(a/g):'—')}</b></div><div class="tile"><span class="cap">Old gold received (fine)</span><b>${esc(G(ogF))}</b></div><div class="tile"><span class="cap">Exchange gain (stock gold)</span><b>${esc(R(ogG))}</b></div><div class="tile"><span class="cap">Still to buy (saved bills)</span><b>${esc(G(pend))}</b></div>`;
@@ -561,41 +607,47 @@ $('bkI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 $('bkGo').onclick=()=>{if(!pending)return;S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),pending.prof||{});S.bills=pending.bills.filter(b=>b&&b.id&&b.f);
  S.prof._at=Date.now();LS.set('jb_prof',S.prof);LS.set('jb_bills',S.bills);pending=null;scheduleSync();$('bkGo').hidden=true;applyProf();newBill(false);list();purList();bkStatus();$('bkMsg').textContent='Restored '+S.bills.length+' bills.'};
 /* ---------- reset ---------- */
-$('resetB').onclick=async e=>{const t=e.currentTarget;
- if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to delete everything';setTimeout(()=>{delete t.dataset.arm;t.textContent='Reset all data'},4000);return}
- delete t.dataset.arm;t.disabled=true;t.textContent='Deleting…';let fail=0;
- try{if(S.col){const snap=await S.col.get();for(const d of snap.docs){try{await S.col.doc(d.id).delete()}catch{fail++}}await S.ref.delete()}}catch{fail++}
- const tb=LS.get('jb_tomb',{}),now=Date.now();S.bills.forEach(b=>tb[b.id]=now);LS.set('jb_tomb',tb);
- try{['jb_prof','jb_bills','jb_lastBackup'].forEach(k=>localStorage.removeItem(k))}catch{}
- S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));S.prof._at=Date.now();LS.set('jb_prof',S.prof);scheduleSync();applyProf();newBill(false);list();purList();
- t.disabled=false;t.textContent='Reset all data';$('rMsg').textContent=fail?'Some items could not be deleted. Try again.':'All data deleted. Bill numbers restart at '+nextNo()+'.';
-};
+function clearLocal(keepSync){try{['jb_prof','jb_bills','jb_lastBackup','jb_draft','jb_tomb','jb_syncAt'].concat(keepSync?[]:['jb_sync']).forEach(k=>localStorage.removeItem(k))}catch{}
+ S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));if(!keepSync){SY.cfg=null;SY.pass=null;SY.token=null;SY.msg='';SY.err=false}applyProf();newBill(false);list();purList();bkStatus()}
+$('resetB').onclick=e=>{const t=e.currentTarget;
+ if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to clear this device';setTimeout(()=>{delete t.dataset.arm;t.textContent='Clear this device'},4000);return}
+ delete t.dataset.arm;t.textContent='Clear this device';const had=!!SY.cfg;clearLocal(false);
+ $('rMsg').textContent='This device is cleared.'+(had?' Sync is disconnected; your GitHub copy is untouched. Connect again to bring bills back.':'')};
+$('eraseTxt').addEventListener('input',()=>{$('eraseB').disabled=$('eraseTxt').value.trim()!=='ERASE'});
+$('eraseB').onclick=async()=>{if($('eraseTxt').value.trim()!=='ERASE')return;
+ const tb=LS.get('jb_tomb',{}),now=Date.now();S.bills.forEach(b=>tb[b.id]=now);
+ try{['jb_prof','jb_bills','jb_lastBackup','jb_draft'].forEach(k=>localStorage.removeItem(k))}catch{}
+ LS.set('jb_tomb',tb);S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));S.prof._at=now;LS.set('jb_prof',S.prof);
+ $('eraseTxt').value='';$('eraseB').disabled=true;applyProf();newBill(false);list();purList();
+ if(SY.cfg){await sync();$('rMsg').textContent='Erased on this device and in GitHub. Other devices erase on their next sync. Older encrypted copies remain in the repo history.'}else $('rMsg').textContent='Erased on this device.'};
 /* ---------- profile ---------- */
 $('pf').addEventListener('submit',async e=>{e.preventDefault();try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
- try{await saveProf();applyProf();if(!S.editing){$('billNo').value=nextNo();$('gstOn').checked=S.prof.pGstReg;$('gstRate').value=S.prof.pGstRate;render()}$('pMsg').textContent='Saved ✓'}catch{$('pMsg').textContent='Not saved — retry'}setTimeout(()=>$('pMsg').textContent='',2000)});
+ try{await saveProf();applyProf();if(!S.editing){$('billNo').value=nextNo($('billDate').value);$('gstOn').checked=S.prof.pGstReg;$('gstRate').value=S.prof.pGstRate;render()}$('pMsg').textContent='Saved ✓'}catch{$('pMsg').textContent='Not saved — retry'}setTimeout(()=>$('pMsg').textContent='',2000)});
 
 /* ---------- invoice ---------- */
 const A=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],T=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
 const w2=x=>x<20?A[x]:T[Math.floor(x/10)]+(x%10?' '+A[x%10]:''), w3=x=>(x>=100?A[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?w2(x%100):'');
 function words(x){x=Math.round(Math.abs(x));if(!x)return'Zero';let s='';const cr=Math.floor(x/1e7);x%=1e7;const l=Math.floor(x/1e5);x%=1e5;const t=Math.floor(x/1e3);x%=1e3;if(cr)s+=words(cr)+' Crore ';if(l)s+=w2(l)+' Lakh ';if(t)s+=w2(t)+' Thousand ';if(x)s+=w3(x);return s.trim()}
-function invData(v){v=v||read();const c=calc(v),p=S.prof;
- const rows=[['Gold value ('+c.totW.toFixed(3)+' g x '+nf.format(c.rate)+')',c.gold],['Making charges',c.mk]];if(c.st)rows.push(['Stone charges',c.st]);if(c.disc)rows.push([c.discLbl.replace('₹','Rs.'),-c.disc]);rows.push([c.gstOn?'Taxable value':'Subtotal',c.sub]);
+function invData(v){v=v||read();const c=calc(v),p=shopOf(v);
+ const rows=[['Gold value ('+c.totW.toFixed(3)+' g x '+nf.format(c.rate)+')',c.gold],['Making charges',c.mk]];if(c.st)rows.push(['Stone charges',c.st]);if(c.disc)rows.push([c.discLbl.replace('₹','Rs.'),-c.disc]);rows.push([c.gstOn&&!c.ogBefore?'Taxable value':'Subtotal',c.sub]);if(c.ogBefore){c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit]));rows.push(['Taxable value',c.taxable])}
  if(c.gstOn)rows.push(['CGST @ '+c.gstR/2+'%',c.gst/2],['SGST @ '+c.gstR/2+'%',c.gst/2]);if(Math.abs(c.ro)>=0.005)rows.push(['Round off',c.ro]);
- rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
- return{v,c,p,rows,title:c.gstOn?'TAX INVOICE':'INVOICE'}}
+ rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);if(!c.ogBefore)c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
+ return{v,c,p,rows,title:(c.gstOn?'TAX INVOICE':'INVOICE')+(v._cancelled?' — CANCELLED':'')}}
+const MJ='<svg class="mj" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c9a24a" stroke-width="2.5"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9a24a" stroke-width="0.8"/><text x="32" y="40.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="22" fill="#c9a24a" letter-spacing="0.5">MJ</text></svg>';
+function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
 function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));
- return `<div class="r"><div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}</div></div><div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
- <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}
- <div class="tw"><table><thead><tr><th>Item</th><th>Purity</th><th>HUID</th><th class="n">Gross</th><th class="n">Stone</th><th class="n">Net</th><th class="n">Wastage</th><th class="n">Total wt</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(v.iPurity)}</td><td>${esc(v.iHuid.toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table></div>
+ return `${v._cancelled?'<div style="border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:10px">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
+ <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
+ <div class="tw"><table><thead><tr><th>Item</th><th>HSN</th><th>Purity</th><th>HUID</th><th class="n">Gross</th><th class="n">Stone</th><th class="n">Net</th><th class="n">Wastage</th><th class="n">Total wt</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(p.pHsn||'7113')}</td><td>${esc(v.iPurity)}</td><td>${esc(v.iHuid.toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table></div>
  <table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' style="font-weight:700"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table>
  ${inSt?'<div style="font-size:12px;color:#666">Advance and balance are adjusted on the consolidated statement.</div>':''}<div><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p style="color:#666;font-size:12px;margin-top:12px">${esc(p.pNote)}</p><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
 function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="inv pg">${h}</div>`).join('');window.print()}
 function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
- const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogCredit),ogt=ogs.reduce((s,x)=>s+x.c.ogCredit,0),bal=tot-adv-ogt;
- return `<div class="r"><div><h2>${esc(p.pShop||'Your shop name')}</h2><div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}</div></div><div style="text-align:right"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
+ const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogAfter),ogt=ogs.reduce((s,x)=>s+x.c.ogAfter,0),bal=tot-adv-ogt;
+ return `<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v0.cName)}${v0.cPhone?' · '+esc(v0.cPhone):''}</div>${v0.cPan?`<div>PAN: ${esc(v0.cPan.toUpperCase())}</div>`:''}
  <table><thead><tr><th>Invoice no.</th><th>Date</th><th>Item</th><th class="n">Net wt (g)</th><th class="n">Amount</th></tr></thead><tbody>${C.map(({b,c})=>`<tr><td>${esc(b.f.billNo)}</td><td>${esc(b.f.billDate)}</td><td>${esc(b.f.iDesc)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${esc(R(c.total))}</td></tr>`).join('')}</tbody></table>
- <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogCredit))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
+ <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogAfter))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
  <div style="font-size:12px;color:#666">This statement summarises the invoices attached and is not a separate invoice.</div><div><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
 function openInv(){$('inv').innerHTML=invHTML();$('modal').classList.add('on')}
 $('invBtn').onclick=openInv;
@@ -603,11 +655,12 @@ $('prt').onclick=()=>printPages([invHTML()]);$('cls').onclick=()=>$('modal').cla
 function msg(t){$('dMsg').textContent=t}
 async function dl(filename,data,m=msg){try{const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/plain'});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);m('Saved '+filename+'.')}catch{m('Could not save the file.')}}
-function pdfHead(doc,p,title,right){let y=18;const X=15,RX=195;
+function pdfLogo(doc,x,y){doc.setDrawColor(201,162,74);doc.setLineWidth(0.6);doc.circle(x,y,7.5);doc.setLineWidth(0.2);doc.circle(x,y,6.3);doc.setTextColor(170,130,40);doc.setFont('times','bold');doc.setFontSize(11);doc.text('MJ',x,y+1.4,{align:'center'});doc.setTextColor(0);doc.setDrawColor(0)}
+function pdfHead(doc,p,title,right){let y=18;const X=33,RX=195;pdfLogo(doc,22,y+1);
  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(p.pShop||'Your shop name',X,y);doc.setFontSize(11);doc.text(title,RX,y,{align:'right'});
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);y+=6;if(p.pAddr)doc.text(doc.splitTextToSize(p.pAddr,110),X,y);if(right[0])doc.text(right[0],RX,y,{align:'right'});y+=5;
- const ph=[p.pPhone&&'Ph: '+p.pPhone,p.pGstin&&'GSTIN: '+p.pGstin.toUpperCase()].filter(Boolean).join('   ');if(ph)doc.text(ph,X,y);if(right[1])doc.text(right[1],RX,y,{align:'right'});
- y+=5;doc.line(X,y,RX,y);return y+7}
+ const ph=[p.pPhone&&'Ph: '+p.pPhone,p.pGstin&&'GSTIN: '+p.pGstin.toUpperCase(),p.pState&&'State: '+p.pState].filter(Boolean).join('   ');if(ph)doc.text(ph,X,y);if(right[1])doc.text(right[1],RX,y,{align:'right'});
+ y+=5;doc.line(15,y,RX,y);return y+7}
 function pdfCust(doc,v,y){const X=15;doc.setFont('helvetica','bold');doc.text('Billed to: ',X,y);doc.setFont('helvetica','normal');doc.text([v.cName,v.cPhone].filter(Boolean).join('  ·  '),X+18,y);
  if(v.cAddr){y+=5;doc.text(v.cAddr,X,y)}if(v.cPan){y+=5;doc.text('PAN: '+v.cPan.toUpperCase(),X,y)}return y}
 function pdfFoot(doc,p,y,total){const X=15,RX=195;y+=4;doc.setFont('helvetica','bold');doc.text('Amount in words:',X,y);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize('Rupees '+words(total)+' only',140),X+32,y);
@@ -615,16 +668,16 @@ function pdfFoot(doc,p,y,total){const X=15,RX=195;y+=4;doc.setFont('helvetica','
 /* one item invoice; inStatement = advance is adjusted on the consolidated statement instead */
 function pdfInv(doc,v,inStatement){
  let {c,p,rows,title}=invData(v);const X=15,RX=195;if(inStatement)rows=rows.filter(r=>!(r[2]||'').includes('p'));
- let y=pdfHead(doc,p,title,['No. '+v.billNo,'Date: '+v.billDate]);y=pdfCust(doc,v,y);
- y+=9;const H=['Item','Purity','HUID','Gross','Stone','Net','Wastage','Total wt'],XS=[X,62,88,112,130,148,166,RX];
- doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>2?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
- [doc.splitTextToSize(v.iDesc||'-',44)[0],v.iPurity,(v.iHuid||'').toUpperCase()||'-',c.gross.toFixed(3),c.sb.toFixed(3),c.net.toFixed(3),c.wG.toFixed(3),c.totW.toFixed(3)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>2?{align:'right'}:undefined));
+ let y=pdfHead(doc,p,title,['No. '+v.billNo,'Date: '+v.billDate]);if(v._cancelled){doc.setTextColor(154,42,26);doc.setFont('helvetica','bold');doc.text('CANCELLED on '+v._cancelled+' - not valid for payment',105,y,{align:'center'});doc.setTextColor(0);y+=7}y=pdfCust(doc,v,y);if(c.gstOn&&p.pState){y+=5;doc.setFont('helvetica','normal');doc.text('Place of supply: '+p.pState,X,y)}
+ y+=9;const H=['Item','HSN','Purity','HUID','Gross','Stone','Net','Wastage','Total wt'],XS=[X,55,70,96,118,135,152,170,RX];
+ doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>3?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
+ [doc.splitTextToSize(v.iDesc||'-',38)[0],p.pHsn||'7113',v.iPurity,(v.iHuid||'').toUpperCase()||'-',c.gross.toFixed(3),c.sb.toFixed(3),c.net.toFixed(3),c.wG.toFixed(3),c.totW.toFixed(3)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>3?{align:'right'}:undefined));
  y+=4;doc.line(X,y,RX,y);y+=8;
  rows.forEach(([a,b,k])=>{doc.setFont('helvetica',(k||'').includes('b')?'bold':'normal');doc.setFontSize(a.length>52?8:9.5);doc.text(a,a.length>52?60:90,y);doc.setFontSize(9.5);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
  if(inStatement){doc.setFontSize(8.5);doc.setTextColor(100);doc.text('Advance and balance are adjusted on the consolidated statement.',90,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4}
  pdfFoot(doc,p,y,c.total)}
 function newPdf(){return window.jspdf?new window.jspdf.jsPDF({unit:'mm',format:'a4'}):null}
-$('pdf').onclick=()=>{const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+v.billNo+'.pdf',doc.output('blob'))};
+$('pdf').onclick=()=>{const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',doc.output('blob'))};
 /* consolidated statement + item invoices in one PDF */
 function pdfStatement(bills,m){
  const doc=newPdf();if(!doc){m('PDF tool did not load.');return}
@@ -634,8 +687,8 @@ function pdfStatement(bills,m){
  doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>2?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
  C.forEach(({b,c})=>{[b.f.billNo,b.f.billDate,doc.splitTextToSize(b.f.iDesc||'-',70)[0],c.net.toFixed(3),Rs(c.total)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>2?{align:'right'}:undefined));y+=6;if(y>260){doc.addPage();y=20}});
  doc.line(X,y-2,RX,y-2);y+=4;
- const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogCredit),ogt=ogs.reduce((s,x)=>s+x.c.ogCredit,0),bal=tot-adv-ogt;
- const L=[['Total of invoices',tot,1]];advs.forEach(x=>L.push(['Less: advance received ('+x.b.f.advMode+', against '+x.b.f.billNo+')',-x.c.adv]));ogs.forEach(x=>L.push(['Less: old gold exchange (against '+x.b.f.billNo+')',-x.c.ogCredit]));
+ const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogAfter),ogt=ogs.reduce((s,x)=>s+x.c.ogAfter,0),bal=tot-adv-ogt;
+ const L=[['Total of invoices',tot,1]];advs.forEach(x=>L.push(['Less: advance received ('+x.b.f.advMode+', against '+x.b.f.billNo+')',-x.c.adv]));ogs.forEach(x=>L.push(['Less: old gold exchange (against '+x.b.f.billNo+')',-x.c.ogAfter]));
  L.push([bal<0?'Refund due':'Balance payable',bal,1]);
  L.forEach(([a,b,bo])=>{doc.setFont('helvetica',bo?'bold':'normal');doc.text(a,75,y);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
  y+=2;doc.setFontSize(8.5);doc.setTextColor(100);doc.text('This statement summarises the invoices attached and is not a separate invoice.',X,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4;
@@ -643,7 +696,7 @@ function pdfStatement(bills,m){
  C.forEach(({b})=>{doc.addPage();pdfInv(doc,b.f,true)});
  dl('Statement-'+(v0.cName||'customer').replace(/[^A-Za-z0-9]+/g,'-')+'-'+today()+'.pdf',doc.output('blob'),m);
 }
-$('cp').onclick=async e=>{const {v,c,p}=invData();const t=`${p.pShop||''}\nInvoice ${v.billNo} · ${v.billDate}\n${v.cName}\n${v.iDesc} (${v.iPurity})\nNet ${c.net.toFixed(3)} g + wastage ${c.wG.toFixed(3)} g = ${c.totW.toFixed(3)} g\nGold value ${R(c.gold)}\nMaking ${R(c.mk)}${c.disc?'\n'+c.discLbl+' -'+R(c.disc):''}${c.gstOn?'\nGST '+R(c.gst):''}\nTotal ${R(c.total)}\nAdvance ${R(c.adv)}${c.ogCredit?'\nOld gold exchange '+R(c.ogCredit):''}\nBalance ${R(c.bal)}`;
+$('cp').onclick=async e=>{const {v,c,p}=invData();const t=`${p.pShop||''}\nInvoice ${v.billNo} · ${v.billDate}\n${v.cName}\n${v.iDesc} (${v.iPurity})\nNet ${c.net.toFixed(3)} g + wastage ${c.wG.toFixed(3)} g = ${c.totW.toFixed(3)} g\nGold value ${R(c.gold)}\nMaking ${R(c.mk)}${c.disc?'\n'+c.discLbl+' -'+R(c.disc):''}${c.ogBefore?'\nOld gold exchange '+R(c.ogCredit):''}${c.gstOn?'\nGST '+R(c.gst):''}\nTotal ${R(c.total)}\nAdvance ${R(c.adv)}${c.ogAfter?'\nOld gold exchange '+R(c.ogAfter):''}\nBalance ${R(c.bal)}`;
  try{await navigator.clipboard.writeText(t);flash(e.currentTarget,'Copied ✓')}catch{flash(e.currentTarget,'Copy blocked')}};
 
 /* ---------- nav & costing toggle ---------- */
