@@ -76,6 +76,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 @media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:8px;border-bottom:1px solid var(--line)}}
 .og{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:8px;align-items:end;margin-bottom:8px}.og .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
 @media(max-width:600px){.og{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid var(--line)}.og .x{grid-column:2;justify-self:end;width:44px}}
+.phwrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.phbox{position:relative;width:120px;height:120px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}.phbox img{width:100%;height:100%;object-fit:cover}.phbox .x{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:0;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
+td .th{width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px}
 .pf2{font-size:12px;color:var(--mute);grid-column:1/-1;margin-top:-4px}
 .mr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}.mr .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -153,7 +155,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>HUID <small>optional</small><input id="iHuid" maxlength="6" style="text-transform:uppercase"></label>
   <label>Gross wt (g)<input id="gross" type="number" step="any" inputmode="decimal"></label>
   <label>Stone wt billed (g)<input id="stoneB" type="number" step="any" inputmode="decimal"></label>
- </div></fieldset>
+ </div>
+ <div class="pur"><div class="pt">Product photo <small>— prints on the invoice</small></div>
+  <div class="phwrap"><div id="phBox" class="phbox" hidden><img id="phImg" alt="Product photo"><button type="button" class="x" id="phDel" aria-label="Remove photo">×</button></div>
+  <div class="bar"><label class="btn">Take photo<input type="file" id="phCam" accept="image/*" capture="environment" hidden></label><label class="btn">Choose from gallery<input type="file" id="phGal" accept="image/*" hidden></label></div></div>
+  <p class="st" id="phMsg" style="color:var(--mute)"></p></div>
+ </fieldset>
  <fieldset><legend>Sale pricing</legend><div class="row">
   <label>Wastage in<select id="wMode"><option value="g">Grams</option><option value="pct">% of net wt</option></select></label>
   <label id="wLbl">Wastage (g)<input id="wVal" type="number" step="any" inputmode="decimal"></label>
@@ -293,13 +300,27 @@ const nf=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionD
 const fz=v=>Math.abs(v)<0.005?0:v, R=v=>(fz(v)<0?'−₹':'₹')+nf.format(Math.abs(fz(v))), Rs=v=>(fz(v)<0?'-Rs. ':'Rs. ')+nf.format(Math.abs(fz(v))), G=v=>(+v).toFixed(3)+' g';
 const F=['billNo','billDate','cName','cPhone','cPan','cAddr','iDesc','iPurity','iHuid','gross','stoneB','wMode','wVal','rate','mMode','mVal','stoneAmt','dMode','dVal','gstOn','gstRate','advance','advMode','balMode','joNo','supName','stoneA','cPur','sMode','sVal','buyRate','mkCost','otherCost','pgst','mgst'];
 const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pTag','pLegal','pPrefix','pFy','pNext','pHsn','pState','pOgGst','pPurGst','pMkGst','pCPur','pSMode','pSVal','pWMode','pNote'];
-const S={meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pTag:'Your Vision, Crafted in Gold',pLegal:'',pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
+const S={photo:null,meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pTag:'Your Vision, Crafted in Gold',pLegal:'',pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
 const DEF=JSON.parse(JSON.stringify(S.prof));
 const today=()=>new Date().toISOString().slice(0,10);
 const sample={cName:'Sample customer',iDesc:'Gold necklace',iPurity:'22K (916)',gross:26.74,stoneB:1.26,wMode:'g',wVal:2.2,rate:13248,mMode:'fixed',mVal:1500,stoneAmt:'',advance:200000,advMode:'UPI',balMode:'UPI',joNo:'JO-001',supName:'Sample supplier',stoneA:1.36,iPurity:'22K (920)',purch:[{d:today(),t:'100',tn:'Fine',m:'amt',val:200000,rate:12900}],cPur:92,sMode:'pct',sVal:4,buyRate:13000,mkCost:1500,otherCost:''};
 
+/* ---------- product photos: IndexedDB, compressed JPEG ---------- */
+const PHOTO={};
+const IDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('jb',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.p},
+ async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('photos',mode),st=tx.objectStore('photos'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})},
+ get(k){return this.run('readonly',st=>st.get(k)).catch(()=>null)},set(k,v){return this.run('readwrite',st=>st.put(v,k))},keys(){return this.run('readonly',st=>st.getAllKeys()).catch(()=>[])},clear(){return this.run('readwrite',st=>st.clear()).catch(()=>{})}};
+const okPhoto=o=>o&&typeof o.u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.u);
+async function loadPhoto(pid){if(!pid)return null;if(PHOTO[pid])return PHOTO[pid];const o=await IDB.get(pid);if(okPhoto(o)){PHOTO[pid]=o;return o}return null}
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(url);let q=.75,u=cv.toDataURL('image/jpeg',q);while(u.length>180000&&q>.4){q-=.1;u=cv.toDataURL('image/jpeg',q)}res({u,w,h})};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+function showPhoto(){const pid=S.photo;$('phBox').hidden=!pid;if(!pid){$('phImg').removeAttribute('src');return}loadPhoto(pid).then(o=>{if(S.photo!==pid)return;if(o)$('phImg').src=o.u;else{$('phImg').removeAttribute('src');$('phMsg').textContent='Photo not on this device yet. It will download on the next sync.'}})}
+async function takePhoto(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$('phMsg').textContent='Saving photo…';
+ try{const o=await shrink(f),pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await IDB.set(pid,o);PHOTO[pid]=o;S.photo=pid;showPhoto();render();saveDraft();$('phMsg').textContent='Photo added ('+Math.round(o.u.length*0.75/1024)+' KB). Save the bill to keep it.'}
+ catch{$('phMsg').textContent='Could not read that photo. Try another one.'}}
+$('phCam').addEventListener('change',takePhoto);$('phGal').addEventListener('change',takePhoto);
+$('phDel').onclick=()=>{S.photo=null;showPhoto();render();saveDraft();$('phMsg').textContent='Photo removed from this bill.'};
 function read(){const v={};for(const k of F){const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value}
- if(S.meta){v._gstReg=S.meta.gstReg;v._shop=S.meta.shop;if(S.meta.cancelled)v._cancelled=S.meta.cancelled}
+ if(S.photo)v.photo=S.photo;if(S.meta){v._gstReg=S.meta.gstReg;v._shop=S.meta.shop;if(S.meta.cancelled)v._cancelled=S.meta.cancelled}
  v.og=[...document.querySelectorAll('#ogList .og')].map(r=>{const q=c=>r.querySelector(c);return{d:q('.od').value,t:q('.ot').value,tn:q('.ot').selectedOptions[0]?.dataset.n||'',g:q('.og1').value,s:q('.os').value,dm:q('.odm').value,dv:q('.odv').value,r:q('.or').value,u:q('.ou').value}});
  v.purch=[...document.querySelectorAll('#purList .pr')].map(r=>({t:r.querySelector('.pty').value,tn:r.querySelector('.pty').selectedOptions[0]?.dataset.n||'',d:r.querySelector('.pd').value,m:r.querySelector('.pm').value,val:r.querySelector('.pv').value,rate:r.querySelector('.prt').value}));return v}
 const M=()=>(S.prof.purities||[]).filter(x=>x&&x.n&&n(x.p)>0);
@@ -333,7 +354,7 @@ $('addP').onclick=()=>{purRow({});render()};
 $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if(bal<=0.0005)return;const t=n(defFine());const br=n($('buyRate').value);purRow({t:String(t),m:'g',val:+(bal*100/t).toFixed(3),rate:br?+(br*t/100).toFixed(2):''});render()};
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render();return}
  const f=e.target.closest('.pfix');if(f){const r=f.closest('.pr'),amt=n(r.querySelector('.pv').value),g=n(r.querySelector('.prt').value);if(amt>0&&g>0){r.querySelector('.pm').value='g';r.querySelector('.pv').value=+g.toFixed(3);r.querySelector('.prt').value=+(amt/g).toFixed(2);render();saveDraft()}}});
-function fill(v){if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
+function fill(v){if('billNo' in v){S.photo=v.photo||null;setTimeout(showPhoto)}if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
  if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
 function shopSnap(){const p=S.prof;return{pTag:p.pTag,pLegal:p.pLegal,pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
 function shopOf(v){return v&&v._shop?{...S.prof,...v._shop}:S.prof}
@@ -455,7 +476,7 @@ async function encTok(tok,pass){const salt=crypto.getRandomValues(new Uint8Array
 async function decTok(e,pass){const key=await kdf(pass,ub64(e.salt));return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},key,ub64(e.ct)))}
 async function unlock(){if(!SY.cfg||!SY.pass)return false;try{if(SY.cfg.tokenEnc)SY.token=await decTok(SY.cfg.tokenEnc,SY.pass);else if(SY.cfg.token){SY.token=SY.cfg.token;SY.cfg.tokenEnc=await encTok(SY.token,SY.pass);delete SY.cfg.token;LS.set('jb_sync',SY.cfg)}return !!SY.token}catch{SY.token=null;return false}}
 async function unseal(txt){const d=JSON.parse(txt);const key=await kdf(SY.pass,ub64(d.salt));return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},key,ub64(d.ct))))}
-function gh(opt={},raw){return fetch('https://api.github.com/repos/'+SY.cfg.repo+'/contents/'+FILE+(opt.method?'':'?t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+function gh(opt={},raw,path){return fetch('https://api.github.com/repos/'+SY.cfg.repo+'/contents/'+(path||FILE)+(opt.method?'':'?t='+Date.now()),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
 async function pull(){const r=await gh();if(r.status===404)return{sha:null,data:null};if(r.status===401||r.status===403)throw{code:'auth'};if(!r.ok)throw{code:'net',status:r.status};
  const j=await r.json();let txt=j.content?TD.decode(ub64(j.content.replace(/\s/g,''))):'';if(!txt){const r2=await gh({},true);if(!r2.ok)throw{code:'net',status:r2.status};txt=await r2.text()}
  try{return{sha:j.sha,data:await unseal(txt)}}catch{throw{code:'pass'}}}
@@ -489,10 +510,18 @@ async function sync(){
    const w=await gh({method:'PUT',body:JSON.stringify(body)});
    if(w.ok){done=true;break}if(w.status===409||w.status===422)continue;if(w.status===401||w.status===403||w.status===404)throw{code:'auth'};throw{code:'net',status:w.status}}
   if(!done)throw{code:'busy'};
+  try{await syncPhotos()}catch{}
   SY.last=Date.now();LS.set('jb_syncAt',SY.last);setSync('');
  }catch(e){setSync(e.code==='pass'?'Wrong passphrase: it does not match the data already on GitHub':e.code==='auth'?'GitHub refused the token. Check it is for '+SY.cfg.repo+' with Contents read & write':e.code==='busy'?'Another device was saving. Will retry':'Sync failed'+(e.status?' ('+e.status+')':'')+'. Will retry',true);
   if(e.code==='net'||e.code==='busy'||e.code===undefined)setTimeout(scheduleSync,30000)}
  finally{SY.busy=false;if(SY.again){SY.again=false;scheduleSync()}}}
+async function syncPhotos(){const want=new Set(S.bills.map(b=>b.f&&b.f.photo).filter(Boolean));if(!want.size)return;
+ const r=await gh({},false,'photos');let remote=new Set();if(r.ok){const j=await r.json();if(Array.isArray(j))remote=new Set(j.map(x=>String(x.name).replace(/\.enc$/,'')))}else if(r.status!==404)return;
+ const local=new Set(await IDB.keys());let up=0,down=0;
+ for(const pid of want){if(!/^p[a-z0-9]+$/.test(pid))continue;
+  if(local.has(pid)&&!remote.has(pid)){const o=await IDB.get(pid);if(!okPhoto(o))continue;const w=await gh({method:'PUT',body:JSON.stringify({message:'photo '+pid,content:btoa(await seal(o))})},false,'photos/'+pid+'.enc');if(w.ok)up++}
+  else if(!local.has(pid)&&remote.has(pid)){const g=await gh({},true,'photos/'+pid+'.enc');if(!g.ok)continue;try{const o=await unseal(await g.text());if(okPhoto(o)){await IDB.set(pid,o);PHOTO[pid]=o;down++}}catch{}}}
+ if(down){list();if(S.photo)showPhoto()}}
 function scheduleSync(){if(!SY.cfg)return;clearTimeout(SY.timer);SY.timer=setTimeout(sync,1500)}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 function setSync(msg,err){SY.msg=msg;SY.err=!!err;showSync()}
@@ -574,8 +603,9 @@ function list(){
  const live=S.bills.filter(b=>!b.f?._cancelled),sum=(k)=>live.reduce((s,b)=>s+n(b.t?.[k]),0);
  $('tiles').innerHTML=`<div class="tile"><span class="cap">Bills</span><b>${live.length}${live.length<S.bills.length?' <small style="font-size:13px;color:var(--mute)">+'+(S.bills.length-live.length)+' cancelled</small>':''}</b></div><div class="tile"><span class="cap">Total billed</span><b>${esc(R(sum('total')))}</b></div><div class="tile"><span class="cap">Balance outstanding</span><b>${esc(R(live.reduce((s,b)=>s+Math.max(n(b.t?.bal),0),0)))}</b></div><div class="tile costing"><span class="cap">Total margin</span><b>${esc(R(sum('margin')))}</b></div>`;
  if(!B.length){$('list').innerHTML=`<div class="empty">${S.bills.length?'No bills match that search.':'No saved bills yet. Fill a bill and tap Save bill.'}</div>`;return}
+ setTimeout(()=>document.querySelectorAll('#list img[data-ph]').forEach(im=>loadPhoto(im.dataset.ph).then(o=>{if(o)im.src=o.u;else im.remove()})));
  $('list').innerHTML=`<table class="stack"><thead><tr><th></th><th>Bill</th><th>Date</th><th>Customer</th><th>Item</th><th class="n">Total</th><th class="n">Balance</th><th class="n costing">Margin</th><th class="n costing">Gold to buy</th><th></th></tr></thead><tbody>`+
- (()=>{const cnt={};S.bills.forEach(b=>cnt[b.no]=(cnt[b.no]||0)+1);S.dup=cnt;return B})().map(b=>`<tr><td>${b.f?._cancelled?'':`<input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select">`}</td><td>${esc(b.no)}${S.dup[b.no]>1?' <small style="color:var(--warn)">duplicate no.</small>':''}${b.f?._cancelled?' <small style="color:var(--warn);font-weight:700">CANCELLED</small>':''}${b.conflict?' <small style="color:var(--warn)">edited on 2 devices: check history</small>':b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${b.f?._cancelled?'—':(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">${b.f?._cancelled?'View':'Edit'}</button><button class="btn" data-i="${esc(b.id)}">Print</button>${b.f?._cancelled?'':`<button class="btn del" data-d="${esc(b.id)}">Cancel bill</button>`}</div></td></tr>`).join('')+`</tbody></table>`;
+ (()=>{const cnt={};S.bills.forEach(b=>cnt[b.no]=(cnt[b.no]||0)+1);S.dup=cnt;return B})().map(b=>`<tr><td>${b.f?._cancelled?'':`<input type="checkbox" class="sel" data-s="${esc(b.id)}" ${S.sel.has(b.id)?'checked':''} aria-label="Select">`}</td><td>${b.f?.photo?`<img class="th" data-ph="${esc(b.f.photo)}" alt="">`:''}${esc(b.no)}${S.dup[b.no]>1?' <small style="color:var(--warn)">duplicate no.</small>':''}${b.f?._cancelled?' <small style="color:var(--warn);font-weight:700">CANCELLED</small>':''}${b.conflict?' <small style="color:var(--warn)">edited on 2 devices: check history</small>':b.history?.length?' <small style="color:var(--goldb)">edited</small>':''}</td><td>${esc(b.date)}</td><td>${esc(b.cust)}</td><td>${esc(b.item)}</td><td class="n">${esc(R(n(b.t?.total)))}</td><td class="n">${esc(R(n(b.t?.bal)))}</td><td class="n costing">${esc(R(n(b.t?.margin)))}</td><td class="n costing">${b.f?._cancelled?'—':(()=>{const c=calc(b.f),x=Math.max(c.fine,0)-c.boughtG;return x>0.0005?esc(G(x)):x<-0.0005?'excess '+esc(G(-x)):'✓'})()}</td><td><div class="bar"><button class="btn" data-o="${esc(b.id)}">${b.f?._cancelled?'View':'Edit'}</button><button class="btn" data-i="${esc(b.id)}">Print</button>${b.f?._cancelled?'':`<button class="btn del" data-d="${esc(b.id)}">Cancel bill</button>`}</div></td></tr>`).join('')+`</tbody></table>`;
 }
 $('q').addEventListener('input',list);
 function selUI(){const n=S.sel.size;$('consB').disabled=!n;$('consP').disabled=!n;$('consB').textContent=n?'Consolidated print ('+n+')':'Consolidated print'}
@@ -585,8 +615,8 @@ function pickStmt(){const lm=t=>$('lMsg').textContent=t;const bs=S.bills.filter(
  if(!bs.length)return;const key=b=>(b.f.cName||'').trim().toLowerCase()+'|'+(b.f.cPhone||'').trim();
  if(new Set(bs.map(key)).size>1){lm('The ticked bills are for different customers. Tick one customer\'s bills only.');return}
  return{bs,lm}}
-$('consB').onclick=()=>{const x=pickStmt();if(x)printPages([stmtHTML(x.bs),...x.bs.map(b=>invHTML(b.f,true))])};
-$('consP').onclick=()=>{const x=pickStmt();if(x)pdfStatement(x.bs,x.lm)};
+$('consB').onclick=async()=>{const x=pickStmt();if(!x)return;await Promise.all(x.bs.map(b=>loadPhoto(b.f.photo)));printPages([stmtHTML(x.bs),...x.bs.map(b=>invHTML(b.f,true))])};
+$('consP').onclick=async()=>{const x=pickStmt();if(!x)return;await Promise.all(x.bs.map(b=>loadPhoto(b.f.photo)));pdfStatement(x.bs,x.lm)};
 $('list').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const id=t.dataset.o||t.dataset.i||t.dataset.d,b=S.bills.find(x=>x.id===id);if(!b)return;
  if(t.dataset.o||t.dataset.i){fill(b.f);S.editing=b.id;LS.set('jb_draft',{editing:b.id,v:b.f,at:Date.now()});$('sampleNote').style.display='none';render();if(t.dataset.i)openInv();else go('bill')}
@@ -608,17 +638,18 @@ function purList(){
 $('pendOnly').addEventListener('change',purList);
 $('posList').addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(!t)return;const b=S.bills.find(x=>x.id===t.dataset.o);if(b){fill(b.f);S.editing=b.id;$('sampleNote').style.display='none';render();go('bill')}});
 /* ---------- backup ---------- */
-$('bkE').onclick=()=>{const data=JSON.stringify({app:'jewellery-billing',version:1,exportedAt:new Date().toISOString(),prof:S.prof,bills:S.bills});
+$('bkE').onclick=async()=>{const photos={};for(const pid of new Set(S.bills.map(b=>b.f&&b.f.photo).filter(Boolean))){const o=await IDB.get(pid);if(okPhoto(o))photos[pid]=o}
+ const data=JSON.stringify({app:'jewellery-billing',version:2,exportedAt:new Date().toISOString(),prof:S.prof,bills:S.bills,photos});
  dl('jewellery-backup-'+today()+'.json',data,t=>$('bkMsg').textContent=t+' '+S.bills.length+' bills included.');LS.set('jb_lastBackup',Date.now());bkStatus()};
 let pending=null;
 $('bkI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text());if(d.app!=='jewellery-billing'||!Array.isArray(d.bills))throw 0;pending=d;
   $('bkMsg').textContent='Backup from '+String(d.exportedAt||'').slice(0,10)+' has '+d.bills.length+' bills. Restoring replaces everything on this device.';
   $('bkGo').hidden=false;$('bkGo').textContent='Replace with this backup'}catch{$('bkMsg').textContent='That file is not a backup from this app.'}};
-$('bkGo').onclick=()=>{if(!pending)return;S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),pending.prof||{});S.bills=pending.bills.filter(b=>b&&b.id&&b.f);
+$('bkGo').onclick=async()=>{if(!pending)return;for(const [pid,o] of Object.entries(pending.photos||{})){if(/^p[a-z0-9]+$/.test(pid)&&okPhoto(o))await IDB.set(pid,o)}S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),pending.prof||{});S.bills=pending.bills.filter(b=>b&&b.id&&b.f);
  S.prof._at=Date.now();LS.set('jb_prof',S.prof);LS.set('jb_bills',S.bills);pending=null;scheduleSync();$('bkGo').hidden=true;applyProf();newBill(false);list();purList();bkStatus();$('bkMsg').textContent='Restored '+S.bills.length+' bills.'};
 /* ---------- reset ---------- */
-function clearLocal(keepSync){try{['jb_prof','jb_bills','jb_lastBackup','jb_draft','jb_tomb','jb_syncAt'].concat(keepSync?[]:['jb_sync']).forEach(k=>localStorage.removeItem(k))}catch{}
+function clearLocal(keepSync){IDB.clear();for(const k in PHOTO)delete PHOTO[k];try{['jb_prof','jb_bills','jb_lastBackup','jb_draft','jb_tomb','jb_syncAt'].concat(keepSync?[]:['jb_sync']).forEach(k=>localStorage.removeItem(k))}catch{}
  S.bills=[];S.sel.clear();S.prof=JSON.parse(JSON.stringify(DEF));if(!keepSync){SY.cfg=null;SY.pass=null;SY.token=null;SY.msg='';SY.err=false}applyProf();newBill(false);list();purList();bkStatus()}
 $('resetB').onclick=e=>{const t=e.currentTarget;
  if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to clear this device';setTimeout(()=>{delete t.dataset.arm;t.textContent='Clear this device'},4000);return}
@@ -650,9 +681,10 @@ function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.f
  return `${v._cancelled?'<div style="border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:10px">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
  <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
  <div class="tw"><table><thead><tr><th>Item</th><th>HSN</th><th>Purity</th><th>HUID</th><th class="n">Gross</th><th class="n">Stone</th><th class="n">Net</th><th class="n">Wastage</th><th class="n">Total wt</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(p.pHsn||'7113')}</td><td>${esc(v.iPurity)}</td><td>${esc(v.iHuid.toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table></div>
+ ${PHOTO[v.photo]?`<div style="margin:6px 0 4px"><img src="${PHOTO[v.photo].u}" alt="Product photo" style="max-width:220px;max-height:180px;border-radius:6px;border:1px solid #ddd"></div>`:''}
  <table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' style="font-weight:700"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table>
  ${inSt?'<div style="font-size:12px;color:#666">Advance and balance are adjusted on the consolidated statement.</div>':''}<div><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p style="color:#666;font-size:12px;margin-top:12px">${esc(p.pNote)}</p><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
-function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="inv pg">${h}</div>`).join('');window.print()}
+async function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="inv pg">${h}</div>`).join('');await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));window.print()}
 function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
  const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogAfter),ogt=ogs.reduce((s,x)=>s+x.c.ogAfter,0),bal=tot-adv-ogt;
  return `<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
@@ -660,9 +692,9 @@ function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(
  <table><thead><tr><th>Invoice no.</th><th>Date</th><th>Item</th><th class="n">Net wt (g)</th><th class="n">Amount</th></tr></thead><tbody>${C.map(({b,c})=>`<tr><td>${esc(b.f.billNo)}</td><td>${esc(b.f.billDate)}</td><td>${esc(b.f.iDesc)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${esc(R(c.total))}</td></tr>`).join('')}</tbody></table>
  <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogAfter))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
  <div style="font-size:12px;color:#666">This statement summarises the invoices attached and is not a separate invoice.</div><div><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
-function openInv(){$('inv').innerHTML=invHTML();$('modal').classList.add('on')}
+async function openInv(){await loadPhoto(S.photo);$('inv').innerHTML=invHTML();$('modal').classList.add('on')}
 $('invBtn').onclick=openInv;
-$('prt').onclick=()=>printPages([invHTML()]);$('cls').onclick=()=>$('modal').classList.remove('on');
+$('prt').onclick=async()=>{await loadPhoto(S.photo);printPages([invHTML()])};$('cls').onclick=()=>$('modal').classList.remove('on');
 function msg(t){$('dMsg').textContent=t}
 async function dl(filename,data,m=msg){try{const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/plain'});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);m('Saved '+filename+'.')}catch{m('Could not save the file.')}}
@@ -685,11 +717,13 @@ function pdfInv(doc,v,inStatement){
  doc.setFont('helvetica','bold');H.forEach((h,i)=>doc.text(h,XS[i],y,i>3?{align:'right'}:undefined));doc.line(X,y+2,RX,y+2);y+=7;doc.setFont('helvetica','normal');
  [doc.splitTextToSize(v.iDesc||'-',38)[0],p.pHsn||'7113',v.iPurity,(v.iHuid||'').toUpperCase()||'-',c.gross.toFixed(3),c.sb.toFixed(3),c.net.toFixed(3),c.wG.toFixed(3),c.totW.toFixed(3)].forEach((t,i)=>doc.text(String(t),XS[i],y,i>3?{align:'right'}:undefined));
  y+=4;doc.line(X,y,RX,y);y+=8;
+ const ph=PHOTO[v.photo];let phB=0;if(ph){try{const mw=62,mh=48,k=Math.min(mw/ph.w,mh/ph.h);doc.addImage(ph.u,'JPEG',X,y-4,ph.w*k,ph.h*k);phB=y-4+ph.h*k+6}catch{}}
  rows.forEach(([a,b,k])=>{doc.setFont('helvetica',(k||'').includes('b')?'bold':'normal');doc.setFontSize(a.length>52?8:9.5);doc.text(a,a.length>52?60:90,y);doc.setFontSize(9.5);doc.text(Rs(b),RX,y,{align:'right'});y+=6});
+ y=Math.max(y,phB);
  if(inStatement){doc.setFontSize(8.5);doc.setTextColor(100);doc.text('Advance and balance are adjusted on the consolidated statement.',90,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4}
  pdfFoot(doc,p,y,c.total)}
 function newPdf(){return window.jspdf?new window.jspdf.jsPDF({unit:'mm',format:'a4'}):null}
-$('pdf').onclick=()=>{const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',doc.output('blob'))};
+$('pdf').onclick=async()=>{await loadPhoto(S.photo);const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',doc.output('blob'))};
 /* consolidated statement + item invoices in one PDF */
 function pdfStatement(bills,m){
  const doc=newPdf();if(!doc){m('PDF tool did not load.');return}
