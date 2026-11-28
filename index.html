@@ -25,7 +25,7 @@ h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-heigh
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
 .brand{align-items:center}.bt{display:flex;flex-direction:column;gap:2px}
 .ctog{background:none;border:1px solid #a3823a;color:#f0d48a;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
-.tabs .sm{display:none}.tag{font:italic 14px Marcellus,Georgia,serif;color:#d9bd7a;letter-spacing:.02em}.wm{font:600 clamp(24px,4vw,32px)/1 Cinzel,Marcellus,Georgia,serif;letter-spacing:.12em;color:#e9c46a;background:linear-gradient(180deg,#f6dc8e,#c99a3c);-webkit-background-clip:text;background-clip:text;color:transparent}.wsub{display:block;font:500 10px Cinzel,Georgia,serif;letter-spacing:.32em;color:#cfa955;margin-top:4px}.logo{display:flex;gap:12px;align-items:center}.logo img{flex:none}#status{cursor:pointer}
+.tabs .sm{display:none}.tag{font:italic 14px Marcellus,Georgia,serif;color:#d9bd7a;letter-spacing:.02em}.wm{font:400 clamp(26px,4vw,34px)/1 Marcellus,Georgia,serif;letter-spacing:.04em;color:#e9c46a;background:linear-gradient(180deg,#f6dc8e,#c99a3c);-webkit-background-clip:text;background-clip:text;color:transparent}.wsub{display:block;font:400 12px Marcellus,Georgia,serif;letter-spacing:.08em;color:#cfa955;margin-top:5px}.logo{display:flex;gap:12px;align-items:center}.logo img{flex:none}#status{cursor:pointer}
 .brand h1{font-size:inherit;line-height:1}
 .st{font-size:13px;color:#b9ad93}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
@@ -92,18 +92,37 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
 .modal.on{display:flex}
-.sheet{background:#fff;color:#1d1420;max-width:760px;width:100%;border-radius:12px;padding:20px}
-.tw{overflow-x:auto}.tw table{min-width:520px}@media print{.tw table{min-width:0}}
-.inv{font:14px/1.45 Figtree,sans-serif;color:#1d1420}
-.inv h2{font-size:22px;color:#1a1712;font-family:Cinzel,Marcellus,Georgia,serif}.inv .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.inv table{font-size:13px;margin:12px 0}.inv th{color:#555}.inv td,.inv th{border-color:#ddd;padding:6px}
-.inv .ttl{font-size:12px;letter-spacing:.04em;color:#8a6418;font-weight:700}
+.sheet{background:var(--card);color:var(--ink);max-width:880px;width:100%;border-radius:12px;padding:16px}
+.sheet .bar{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:10px}
+#pvWrap{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 4px 24px #0004}
+/* the invoice page: 210 x 297 mm at 96 dpi = 794 x 1123 px */
+.page{box-sizing:border-box;width:794px;min-height:1123px;padding:38px 42px;background:#fff;color:#1a1712;font:13px/1.45 Figtree,Arial,sans-serif;transform-origin:top left}
+#pvWrap .page{position:absolute;top:0;left:0}
+.page h2{margin:0;font:400 26px/1.1 Marcellus,Georgia,serif;color:#1a1712;letter-spacing:.01em}
+.page .hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.page .shop{display:flex;gap:14px;align-items:center}.page .shop img{height:70px;width:auto}
+.page .tg{font:italic 14px Marcellus,Georgia,serif;color:#8a6418}
+.page .sm{font-size:12px;color:#3a352c}
+.page .ttl{font:700 13px Figtree,Arial,sans-serif;letter-spacing:.06em;color:#8a6418;text-align:right}
+.page .meta{text-align:right;font-size:13px}
+.page hr{border:0;border-top:1px solid #d9cfb8;margin:14px 0}
+.page table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px!important}.page td{font-size:13px}.page thead{display:table-header-group!important}.page tr{display:table-row!important}.page td,.page th{display:table-cell!important}.page td::before{content:none!important}
+.page th{font-size:11.5px;color:#5c5446;font-weight:600;text-align:left;border-bottom:1.5px solid #1a1712;padding:6px 6px}
+.page td{border-bottom:1px solid #e4dccb;padding:6px 6px;text-align:left;vertical-align:top}
+.page .n{text-align:right;white-space:nowrap}
+.page .mid{display:flex;gap:20px;align-items:flex-start;margin-top:6px}.page .mid .ph{flex:none;width:230px}.page .mid .ph img{width:230px;max-height:190px;object-fit:cover;border-radius:6px;border:1px solid #ddd}
+.page .mid table{flex:1;margin-top:0}.page tr.b td{font-weight:700;border-bottom:1.5px solid #1a1712}
+.page .cx{border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:12px}
+.page .note2{font-size:12px;color:#6b6457}.page .sig{text-align:right;margin-top:48px}
+#printArea{display:none}#pdfStage{position:fixed;left:-10000px;top:0}
+@page{size:A4;margin:0}
+@media print{body>*{display:none!important}#printArea{display:block!important}#printArea .page{width:210mm;min-height:297mm;padding:10mm 11mm;break-after:page}#printArea .page:last-child{break-after:auto}}
 .pane{display:none}.pane.on{display:block}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.slip{position:static;scroll-margin-top:8px}
 body.onbill .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--plum);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;justify-content:space-between}
 .dock #dSum{cursor:pointer}.dock small{color:#bdb29a!important}.dock{border-top:1px solid #8a6a28}.dock b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.dock small{display:block;color:#d9c7d6;font-size:12px}}
 @media(max-width:600px){
-.top{padding-top:10px}.tag{font-size:13px}.logo img{height:40px!important}.logo{gap:10px}.wm{font-size:24px}.wsub{font-size:8px;letter-spacing:.2em;white-space:nowrap}.top .tag{display:none}#status{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;font-size:11.5px;margin-top:5px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
+.top{padding-top:10px}.tag{font-size:13px}.logo img{height:40px!important}.logo{gap:10px}.wm{font-size:26px}.wsub{font-size:11px;letter-spacing:.05em;white-space:nowrap}.top .tag{display:none}#status{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;font-size:11.5px;margin-top:5px}.brand{flex-wrap:nowrap;gap:10px}.brand h1{font-size:22px}.st{font-size:12px}
 .tabs{gap:0;margin-top:8px;overflow:visible}.tabs button{flex:1 1 0;padding:10px 4px;font-size:14px;text-align:center}.tabs .lg{display:none}.tabs .sm{display:inline}
 .wrap{padding:14px 12px 110px}fieldset{padding:12px 12px 14px;margin-bottom:12px}
 .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -112,16 +131,13 @@ input,select{padding:8px 9px}
 .lines,.cost,.warns{padding-left:14px;padding-right:14px}.slip .hd,.slip .bar{padding-left:14px;padding-right:14px}
 .ln{font-size:15px}.ln.sub{font-size:13px}.mg{font-size:22px}
 .slip .bar .btn{flex:1 1 calc(50% - 8px)}
-.modal{padding:0}.sheet{border-radius:0;min-height:100%;padding:16px 12px}.inv table{font-size:11px}.inv th,.inv td{padding:4px 3px}
+.modal{padding:0}.sheet{border-radius:0;min-height:100%;padding:12px 10px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
-#printArea{display:none}
-@page{size:A4;margin:12mm}
-@media print{body>*{display:none!important}#printArea{display:block!important;color:#000}#printArea .pg{break-after:page}#printArea .pg:last-child{break-after:auto}
- .inv table{width:100%;border-collapse:collapse}.inv td,.inv th{border-bottom:1px solid #ccc;padding:5px;text-align:left}.inv .n{text-align:right}}
 @media(prefers-reduced-motion:no-preference){.big,.mg{transition:color .3s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/html2canvas.min.js"></script>
 <link rel="manifest" href="manifest.webmanifest?v=weyes1">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icons/weyes-192.png">
@@ -130,7 +146,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="brand"><div class="logo"><img src="assets/emblem.png" alt="" width="66" height="46" style="height:46px;width:auto"><div class="bt"><h1 id="shopName"><span class="wm">WEYES</span><span class="wsub">JEWELLERY AND BULLION</span></h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
+ <div class="brand"><div class="logo"><img src="assets/emblem.png" alt="WeYes" width="66" height="46" style="height:46px;width:auto"><div class="bt"><h1 id="shopName"><span class="wm">WeYes</span><span class="wsub">Jewellery and Bullion</span></h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
  <nav class="tabs">
   <button class="on" data-p="bill">Bill</button><button data-p="bills"><span class="lg">Saved bills</span><span class="sm">Bills</span></button><button data-p="purch"><span class="lg">Gold purchases</span><span class="sm">Gold</span></button><button data-p="prof"><span class="lg">Shop profile</span><span class="sm">Profile</span></button>
  </nav>
@@ -286,9 +302,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="dock"><div id="dSum" role="button" tabindex="0" title="Show bill summary"><small>Balance payable</small><b id="dBal">₹0</b></div><div class="costing"><small>Margin</small><b id="dMg">₹0</b></div><button class="btn gold" id="dSave">Save</button></div>
 
 <div class="modal" id="modal"><div class="sheet">
- <div class="inv" id="inv"></div>
- <div class="bar" style="margin-top:16px"><button class="btn pri" id="prt">Print</button><button class="btn" id="pdf">Save PDF</button><button class="btn" id="cp">Copy for WhatsApp</button><button class="btn" id="cls">Close</button></div>
- <p class="note" id="dMsg" style="margin-top:8px">Print opens your printer directly. Save PDF keeps a copy to share on WhatsApp or email.</p>
+ <div class="bar"><button class="btn pri" id="prt">Print</button><button class="btn" id="pdf">Save PDF</button><button class="btn" id="cp">Copy for WhatsApp</button><button class="btn" id="cls">Close</button></div>
+ <p class="note" id="dMsg" style="margin:0 0 10px">This preview is the exact A4 page that prints and goes into the PDF.</p>
+ <div id="pvWrap"><div class="page" id="inv"></div></div>
 </div></div>
 
 <script>
@@ -556,7 +572,7 @@ function bkStatus(){const kb=storeKB(),mt=$('stMeter');if(mt){mt.textContent='St
 const t=LS.get('jb_lastBackup',0),d=t?Math.floor((Date.now()-t)/864e5):null;
  setStatus('Saved on this device · '+(t?'last backup '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):'no backup yet'));
  $('status').style.color=(!t&&S.bills.length)||d>=7?'#ffb3a3':''}
-function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}{const nm=(S.prof.pShop||'WeYes Jewellery and Bullion').trim(),sp=nm.indexOf(' ');$('shopName').innerHTML='<span class="wm">'+esc((sp>0?nm.slice(0,sp):nm).toUpperCase())+'</span>'+(sp>0?'<span class="wsub">'+esc(nm.slice(sp+1).toUpperCase())+'</span>':'')}$('tagLine').textContent=S.prof.pTag||'';render()}
+function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of P){const e=$(k);if(e.type==='checkbox')e.checked=!!S.prof[k];else e.value=S.prof[k]??''}{const nm=(S.prof.pShop||'WeYes Jewellery and Bullion').trim(),sp=nm.indexOf(' ');$('shopName').innerHTML='<span class="wm">'+esc(sp>0?nm.slice(0,sp):nm)+'</span>'+(sp>0?'<span class="wsub">'+esc(nm.slice(sp+1))+'</span>':'')}$('tagLine').textContent=S.prof.pTag||'';render()}
 
 /* ---------- bill actions ---------- */
 function newBill(withSample){
@@ -616,7 +632,7 @@ function pickStmt(){const lm=t=>$('lMsg').textContent=t;const bs=S.bills.filter(
  if(new Set(bs.map(key)).size>1){lm('The ticked bills are for different customers. Tick one customer\'s bills only.');return}
  return{bs,lm}}
 $('consB').onclick=async()=>{const x=pickStmt();if(!x)return;await Promise.all(x.bs.map(b=>loadPhoto(b.f.photo)));printPages([stmtHTML(x.bs),...x.bs.map(b=>invHTML(b.f,true))])};
-$('consP').onclick=async()=>{const x=pickStmt();if(!x)return;await Promise.all(x.bs.map(b=>loadPhoto(b.f.photo)));pdfStatement(x.bs,x.lm)};
+$('consP').onclick=async()=>{const x=pickStmt();if(!x)return;await Promise.all(x.bs.map(b=>loadPhoto(b.f.photo)));pagesPdf([stmtHTML(x.bs),...x.bs.map(b=>invHTML(b.f,true))],'Statement-'+(x.bs[0].f.cName||'customer').replace(/[^A-Za-z0-9]+/g,'-')+'-'+today()+'.pdf',x.lm)};
 $('list').addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const id=t.dataset.o||t.dataset.i||t.dataset.d,b=S.bills.find(x=>x.id===id);if(!b)return;
  if(t.dataset.o||t.dataset.i){fill(b.f);S.editing=b.id;LS.set('jb_draft',{editing:b.id,v:b.f,at:Date.now()});$('sampleNote').style.display='none';render();if(t.dataset.i)openInv();else go('bill')}
@@ -675,24 +691,25 @@ function invData(v){v=v||read();const c=calc(v),p=shopOf(v);
  if(c.gstOn)rows.push(['CGST @ '+c.gstR/2+'%',c.gst/2],['SGST @ '+c.gstR/2+'%',c.gst/2]);if(Math.abs(c.ro)>=0.005)rows.push(['Round off',c.ro]);
  rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);if(!c.ogBefore)c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
  return{v,c,p,rows,title:(c.gstOn?'TAX INVOICE':'INVOICE')+(v._cancelled?' — CANCELLED':'')}}
-const MJ='<img class="mj" src="assets/logo-print.png" alt="WeYes Jewellery and Bullion" style="height:78px;width:auto">';
-function shopHead(p){return `<div style="display:flex;gap:12px;align-items:center">${MJ}<div><h2 style="font-size:18px">${esc(p.pShop||'Your shop name')}</h2>${p.pTag?`<div style="font-style:italic;color:#8a6418;font-family:Marcellus,Georgia,serif">${esc(p.pTag)}</div>`:''}${p.pLegal&&p.pLegal.trim().toLowerCase()!==(p.pShop||'').trim().toLowerCase()?`<div style="font-size:12px">${esc(p.pLegal)}</div>`:''}<div>${esc(p.pAddr)}</div><div>${p.pPhone?'Ph: '+esc(p.pPhone):''}${p.pGstin?' · GSTIN: '+esc(p.pGstin.toUpperCase()):''}${p.pState?' · State: '+esc(p.pState):''}</div></div></div>`}
-function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));
- return `${v._cancelled?'<div style="border:2px solid #9a2a1a;color:#9a2a1a;font-weight:700;text-align:center;padding:6px;margin-bottom:10px">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
- <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
- <div class="tw"><table><thead><tr><th>Item</th><th>HSN</th><th>Purity</th><th>HUID</th><th class="n">Gross</th><th class="n">Stone</th><th class="n">Net</th><th class="n">Wastage</th><th class="n">Total wt</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(p.pHsn||'7113')}</td><td>${esc(v.iPurity)}</td><td>${esc(v.iHuid.toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table></div>
- ${PHOTO[v.photo]?`<div style="margin:6px 0 4px"><img src="${PHOTO[v.photo].u}" alt="Product photo" style="max-width:220px;max-height:180px;border-radius:6px;border:1px solid #ddd"></div>`:''}
- <table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' style="font-weight:700"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table>
- ${inSt?'<div style="font-size:12px;color:#666">Advance and balance are adjusted on the consolidated statement.</div>':''}<div><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p style="color:#666;font-size:12px;margin-top:12px">${esc(p.pNote)}</p><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
-async function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="inv pg">${h}</div>`).join('');await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));window.print()}
+const MJ='<img class="mj" src="assets/emblem-print.png" alt="WeYes">';
+function shopHead(p){const leg=p.pLegal&&p.pLegal.trim().toLowerCase()!==(p.pShop||'').trim().toLowerCase();return `<div class="shop">${MJ}<div><h2>${esc(p.pShop||'Your shop name')}</h2>${p.pTag?`<div class="tg">${esc(p.pTag)}</div>`:''}${leg?`<div class="sm">${esc(p.pLegal)}</div>`:''}<div class="sm">${esc(p.pAddr)}</div><div class="sm">${[p.pPhone&&'Ph: '+esc(p.pPhone),p.pGstin&&'GSTIN: '+esc(p.pGstin.toUpperCase()),p.pState&&'State: '+esc(p.pState)].filter(Boolean).join(' · ')}</div></div></div>`}
+function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.filter(r=>!(r[2]||'').includes('p'));const ph=PHOTO[v.photo];
+ return `${v._cancelled?'<div class="cx">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="hd">${shopHead(p)}<div class="meta"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div></div></div>
+ <hr><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
+ <table><thead><tr><th>Item</th><th>HSN</th><th>Purity</th><th>HUID</th><th class="n">Gross g</th><th class="n">Stone g</th><th class="n">Net g</th><th class="n">Wastage g</th><th class="n">Total wt g</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(p.pHsn||'7113')}</td><td>${esc(v.iPurity)}</td><td>${esc((v.iHuid||'').toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table>
+ <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Product photo"></div>`:''}<table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' class="b"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table></div>
+ ${inSt?'<div class="note2">Advance and balance are adjusted on the consolidated statement.</div>':''}<div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div><p class="note2" style="margin-top:14px">${esc(p.pNote)}</p><div class="sig">Authorised signatory</div>`}
+async function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="page">${h}</div>`).join('');await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));window.print()}
 function stmtHTML(bills){const p=S.prof,v0=bills[0].f,C=bills.map(b=>({b,c:calc(b.f)}));
  const tot=C.reduce((s,x)=>s+x.c.total,0),advs=C.filter(x=>x.c.adv),adv=advs.reduce((s,x)=>s+x.c.adv,0),ogs=C.filter(x=>x.c.ogAfter),ogt=ogs.reduce((s,x)=>s+x.c.ogAfter,0),bal=tot-adv-ogt;
- return `<div class="r">${shopHead(p)}<div style="text-align:right"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
- <hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><div><b>Billed to:</b> ${esc(v0.cName)}${v0.cPhone?' · '+esc(v0.cPhone):''}</div>${v0.cPan?`<div>PAN: ${esc(v0.cPan.toUpperCase())}</div>`:''}
+ return `<div class="hd">${shopHead(p)}<div class="meta"><div class="ttl">CONSOLIDATED STATEMENT</div><div>Date: ${esc(today())}</div><div>${bills.length} invoice${bills.length>1?'s':''} attached</div></div></div>
+ <hr><div><b>Billed to:</b> ${esc(v0.cName)}${v0.cPhone?' · '+esc(v0.cPhone):''}</div>${v0.cPan?`<div>PAN: ${esc(v0.cPan.toUpperCase())}</div>`:''}
  <table><thead><tr><th>Invoice no.</th><th>Date</th><th>Item</th><th class="n">Net wt (g)</th><th class="n">Amount</th></tr></thead><tbody>${C.map(({b,c})=>`<tr><td>${esc(b.f.billNo)}</td><td>${esc(b.f.billDate)}</td><td>${esc(b.f.iDesc)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${esc(R(c.total))}</td></tr>`).join('')}</tbody></table>
- <table><tbody><tr style="font-weight:700"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogAfter))}</td></tr>`).join('')}<tr style="font-weight:700"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
- <div style="font-size:12px;color:#666">This statement summarises the invoices attached and is not a separate invoice.</div><div><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div style="text-align:right;margin-top:28px">Authorised signatory</div>`}
-async function openInv(){await loadPhoto(S.photo);$('inv').innerHTML=invHTML();$('modal').classList.add('on')}
+ <table><tbody><tr class="b"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogAfter))}</td></tr>`).join('')}<tr class="b"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
+ <div class="note2">This statement summarises the invoices attached and is not a separate invoice.</div><div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div class="sig">Authorised signatory</div>`}
+function fitPreview(){const w=$('pvWrap').clientWidth,pg=$('inv');if(!w)return;const k=Math.min(1,w/794);pg.style.transform='scale('+k+')';$('pvWrap').style.height=Math.ceil(pg.offsetHeight*k)+'px'}
+addEventListener('resize',()=>{if($('modal').classList.contains('on'))fitPreview()});
+async function openInv(){await loadPhoto(S.photo);$('inv').innerHTML=invHTML();$('modal').classList.add('on');fitPreview();await Promise.all([...$('inv').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));fitPreview()}
 $('invBtn').onclick=openInv;
 $('prt').onclick=async()=>{await loadPhoto(S.photo);printPages([invHTML()])};$('cls').onclick=()=>$('modal').classList.remove('on');
 function msg(t){$('dMsg').textContent=t}
@@ -722,8 +739,14 @@ function pdfInv(doc,v,inStatement){
  y=Math.max(y,phB);
  if(inStatement){doc.setFontSize(8.5);doc.setTextColor(100);doc.text('Advance and balance are adjusted on the consolidated statement.',90,y);doc.setTextColor(0);doc.setFontSize(9.5);y+=4}
  pdfFoot(doc,p,y,c.total)}
+async function pagesPdf(pages,filename,m){if(!window.jspdf||!window.html2canvas){m('PDF tool did not load. Use Print and choose Save as PDF.');return}
+ m('Making PDF…');const st=$('pdfStage');st.innerHTML=pages.map(h=>`<div class="page">${h}</div>`).join('');
+ await Promise.all([...st.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));try{await document.fonts?.ready}catch{}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});let first=true;
+ for(const el of st.querySelectorAll('.page')){const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false});const h=Math.min(297,210*cv.height/cv.width);if(!first)doc.addPage();first=false;doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,h)}
+ st.innerHTML='';dl(filename,doc.output('blob'),m)}
 function newPdf(){return window.jspdf?new window.jspdf.jsPDF({unit:'mm',format:'a4'}):null}
-$('pdf').onclick=async()=>{await loadPhoto(S.photo);const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',doc.output('blob'))};
+$('pdf').onclick=async()=>{await loadPhoto(S.photo);const v0=read();return pagesPdf([invHTML()],'Invoice-'+String(v0.billNo).replace(/[\/\\]/g,'-')+'.pdf',msg);const doc=newPdf();if(!doc){msg('PDF tool did not load. Use Download HTML instead.');return}const v=read();pdfInv(doc,v,false);dl('Invoice-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',doc.output('blob'))};
 /* consolidated statement + item invoices in one PDF */
 function pdfStatement(bills,m){
  const doc=newPdf();if(!doc){m('PDF tool did not load.');return}
@@ -755,7 +778,7 @@ $('dSum').onclick=()=>document.querySelector('.slip').scrollIntoView({behavior:'
 boot();
 }
 </script>
-<div id="printArea"></div>
+<div id="printArea"></div><div id="pdfStage"></div>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
