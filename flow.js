@@ -51,11 +51,11 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <div class="hbar"><h2>Today</h2></div>
  <div class="qa"><button class="btn gold" data-go="newEst">New estimate</button><button class="btn" data-go="newOrd">New order</button><button class="btn" data-go="newJob">New job order</button><button class="btn" data-go="newBill">New bill</button></div>
  <h3 class="sec">Needs attention</h3><div class="cards" id="attn"></div>
- <h3 class="sec">Gold rate</h3>
- <details id="rateDet"><summary><span id="rateHead">Today's gold rate</span><span class="rs" id="rateMsg"></span></summary>
+ <h3 class="sec">Market rate for costing</h3>
+ <details id="rateDet"><summary><span id="rateHead">Today's market rate</span><span class="rs" id="rateMsg"></span></summary>
   <div class="rates" id="rateBox" style="margin-top:6px"></div>
   <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="rateSave">Save rates</button></div>
-  <p class="note" style="margin:8px 0 0">Rates are ₹ per gram. New estimates and bills use the rate for their purity; the highest purity is the fine-gold rate for costing.</p></details>
+  <p class="note" style="margin:8px 0 0">Market rates in ₹ per gram, used for <b>costing only</b>: your gold cost, the costing sheet and the rate-lock warning. The selling rate is entered on each estimate, order and bill.</p></details>
  <h3 class="sec">Work in progress</h3><div class="kp" id="kpiW"></div>
  <h3 class="sec">Money</h3><div class="kp" id="kpiM"></div>
 </section>
@@ -174,16 +174,16 @@ function photoBlock(form,get,set){const box=form.querySelector('[data-ph]'),img=
 function rateUI(){const r=S.prof.rates||{},by=r.by||{};
  $('rateBox').innerHTML=J.M().map(x=>`<label>${esc(x.n)}<input data-rp="${esc(String(+x.p))}" type="number" step="any" inputmode="decimal" value="${esc(by[String(+x.p)]??'')}"></label>`).join('');
  const old=r.date&&r.date!==today(),set=r.date&&!old;$('rateMsg').textContent=r.date?(old?'Last set '+r.date+', update':'Set today ✓'):'Not set, tap to enter';$('rateMsg').style.color=set?'var(--ok)':'var(--warn)';
- const top=J.M().filter(x=>by[String(+x.p)]).sort((a,b)=>b.p-a.p).slice(0,2);$('rateHead').textContent=top.length?top.map(x=>x.n.split(' ')[0]+' '+R(by[String(+x.p)])).join('  ·  '):"Today's gold rate";if(!set)$('rateDet').open=true}
+ const top=J.M().filter(x=>by[String(+x.p)]).sort((a,b)=>b.p-a.p).slice(0,2);$('rateHead').textContent=top.length?top.map(x=>x.n.split(' ')[0]+' '+R(by[String(+x.p)])).join('  ·  '):"Today's market rate";if(!set)$('rateDet').open=true}
 $('rateSave').onclick=async()=>{const by={};$('rateBox').querySelectorAll('[data-rp]').forEach(e=>{if(n(e.value)>0)by[e.dataset.rp]=n(e.value)});
  const bad=Object.values(by).some(v=>v<500||v>50000);if(bad){$('rateMsg').textContent='A rate looks wrong: enter ₹ per gram.';$('rateMsg').style.color='var(--warn)';return}
  S.prof.rates={date:today(),by};await J.saveProf();rateUI();$('rateDet').open=false;
- if(!S.editing){const pr=$('iPurity').value,rr=J.rateFor(pr);if(rr){$('rate').value=rr;if(!$('buyRate').value)$('buyRate').value=J.fineRate()||'';J.render()}}}
-$('iPurity').addEventListener('change',()=>{if(S.editing||S.link)return;const rr=J.rateFor($('iPurity').value);if(rr){$('rate').value=rr;J.render();J.saveDraft()}});
+ if(!S.editing&&!$('buyRate').value){$('buyRate').value=J.fineRate()||'';J.render()}}
 
 /* ---------------- estimates ---------------- */
 function saveEst(btn){const v=J.read(),c=J.calc(v);v._doc='est';
  if(!v.cName.trim()&&!v.iDesc.trim()){flashBtn(btn,'Add customer or item');return false}
+ if(n(v.gross)>0&&!(n(v.rate)>0)){flashBtn(btn,'Enter the gold rate for this estimate');$('rate').focus();return false}
  const old=S.editing&&byId(S.editing);const r={...(old||{}),id:old?old.id:uid('e'),kind:K.est,no:v.billNo,date:v.billDate,validTill:v.validTill,cName:v.cName,cPhone:v.cPhone,iDesc:v.iDesc,iPurity:v.iPurity,gross:v.gross,total:c.total,photo:v.photo||null,f:v,status:old?.status||'open'};
  if(!old&&recs(K.est).some(x=>x.no===r.no)){r.no=nextSeries('EST',K.est,v.billDate);v.billNo=r.no;$('billNo').value=r.no}
  putRec(r);S.editing=r.id;J.LS.set('jb_draft',{editing:r.id,v,at:Date.now()});flashBtn(btn,old?'Updated ✓':'Saved ✓');J.render();return true}
@@ -217,7 +217,7 @@ const refundDue=o=>o.manual==='Cancelled'&&!o.refDate&&ordAdv(o)>0;
 const isOpenOrd=o=>!['Invoiced','Delivered','Cancelled'].includes(ordStatus(o)[0]);
 function newOrder(opt={}){const e=opt.fromEst;const f=e?e.f:{};
  const ec=e?J.calc(f):null,ks=recs(K.kar),kAvg=ks.length?ks.reduce((s,k)=>s+(k.mkMode==='perg'?n(k.mkVal)*n(f.gross||0):n(k.mkVal)),0)/ks.length:0,chAvg=ks.filter(k=>k.sMode!=='g'&&n(k.sVal)).map(k=>n(k.sVal));
- OF={wPct:ec?+ec.wPct.toFixed(2):'',mkCh:ec?+(ec.mk).toFixed(2):'',mkEst:kAvg?Math.round(kAvg):'',chEst:f.sMode==='pct'&&n(f.sVal)?f.sVal:chAvg.length?+(chAvg.reduce((a,b)=>a+b,0)/chAvg.length).toFixed(2):(S.prof.pSMode==='pct'&&S.prof.pSVal||''),id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||J.rateFor(f.iPurity||'22K (916)')||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
+ OF={wPct:ec?+ec.wPct.toFixed(2):'',mkCh:ec?+(ec.mk).toFixed(2):'',mkEst:kAvg?Math.round(kAvg):'',chEst:f.sMode==='pct'&&n(f.sVal)?f.sVal:chAvg.length?+(chAvg.reduce((a,b)=>a+b,0)/chAvg.length).toFixed(2):(S.prof.pSMode==='pct'&&S.prof.pSVal||''),id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
  loadOrderForm();J.go('ordf')}
 function openOrder(o){OF=JSON.parse(JSON.stringify(o));loadOrderForm();J.go('ordf')}
 function loadOrderForm(){fs(ordForm,'iPurity','');ordForm.querySelector('[data-k="iPurity"]').innerHTML=purityOpts(OF.iPurity);
@@ -354,7 +354,7 @@ function invoiceFromOrder(o){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.
  const v={cName:o.cName,cPhone:o.cPhone,cAddr:o.cAddr,iDesc:o.iDesc,iPurity:o.iPurity,
   gross:j?j.rGross:(o.expWt||''),stoneB:j?(j.rStone||0):'',stoneA:j?(j.rStone||0):'',
   ...(o.wPct!==''&&o.wPct!=null?{wMode:'pct',wVal:o.wPct}:{wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||''}),...(o.mkCh!==''&&o.mkCh!=null?{mMode:'fixed',mVal:o.mkCh}:{mMode:ef.mMode||'fixed',mVal:ef.mVal||''}),stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
-  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
+  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
   joNo:j?j.no:'',supName:k?k.name:'',cPur:j?j.cPur:'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate()||'',
   stones:j&&jobStones(j).length?jobStones(j).map(m=>{const ms=J.SM().find(x=>x.n===m.t)||{},es=(ef.stones||[]).find(x=>x.t===m.t)||{};return{t:m.t,u:m.u,pc:m.pc||'',w:+m.w.toFixed(3),r:es.r||ms.r||'',q:es.q||'',cert:es.cert||'',cr:m.cr?+m.cr.toFixed(2):(ms.cr||'')}}):(ef.stones||[]),
   purch:j?(j.iss||[]).map(x=>({d:x.d,t:x.t,tn:(J.M().find(m=>String(+m.p)===String(x.t))||{}).n||'',m:'g',val:x.g,rate:x.r})):[]};
