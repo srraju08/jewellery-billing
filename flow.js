@@ -78,6 +78,10 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
   <label class="chk"><input type="checkbox" data-k="lockOn"> Lock gold rate for this customer</label><label>Locked rate ₹/g<input data-k="lockRate" type="number" step="any" inputmode="decimal"></label>
   <label>Notes / design details<input data-k="notes"></label>
  </div>
+ <div class="row" style="margin-top:8px">
+  <label>Wastage to customer %<input data-k="wPct" type="number" step="any" inputmode="decimal"></label><label>Making charge to customer ₹<input data-k="mkCh" type="number" step="any" inputmode="decimal"></label>
+  <label class="costing">Karigar making, expected ₹<input data-k="mkEst" type="number" step="any" inputmode="decimal"></label><label class="costing">Karigar charge, expected %<input data-k="chEst" type="number" step="any" inputmode="decimal"></label>
+ </div>
  <div class="pur"><div class="pt">Design photo</div><div class="phwrap"><div class="phbox" data-ph hidden><img alt="Design photo"><button type="button" class="x" data-phdel aria-label="Remove photo">×</button></div>
   <div class="bar"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" hidden data-phin></label><label class="btn">Gallery<input type="file" accept="image/*" hidden data-phin></label></div></div></div>
  </fieldset>
@@ -202,16 +206,22 @@ function ordStatus(o){if(o.manual)return[o.manual,o.manual==='Cancelled'?'warn':
 const refundDue=o=>o.manual==='Cancelled'&&!o.refDate&&ordAdv(o)>0;
 const isOpenOrd=o=>!['Invoiced','Delivered','Cancelled'].includes(ordStatus(o)[0]);
 function newOrder(opt={}){const e=opt.fromEst;const f=e?e.f:{};
- OF={id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||J.rateFor(f.iPurity||'22K (916)')||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
+ const ec=e?J.calc(f):null,ks=recs(K.kar),kAvg=ks.length?ks.reduce((s,k)=>s+(k.mkMode==='perg'?n(k.mkVal)*n(f.gross||0):n(k.mkVal)),0)/ks.length:0,chAvg=ks.filter(k=>k.sMode!=='g'&&n(k.sVal)).map(k=>n(k.sVal));
+ OF={wPct:ec?+ec.wPct.toFixed(2):'',mkCh:ec?+(ec.mk).toFixed(2):'',mkEst:kAvg?Math.round(kAvg):'',chEst:f.sMode==='pct'&&n(f.sVal)?f.sVal:chAvg.length?+(chAvg.reduce((a,b)=>a+b,0)/chAvg.length).toFixed(2):(S.prof.pSMode==='pct'&&S.prof.pSVal||''),id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||J.rateFor(f.iPurity||'22K (916)')||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
  loadOrderForm();J.go('ordf')}
 function openOrder(o){OF=JSON.parse(JSON.stringify(o));loadOrderForm();J.go('ordf')}
 function loadOrderForm(){fs(ordForm,'iPurity','');ordForm.querySelector('[data-k="iPurity"]').innerHTML=purityOpts(OF.iPurity);
- for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate'])fs(ordForm,k,OF[k]);
+ for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])fs(ordForm,k,OF[k]);
  $('advList').innerHTML='';(OF.adv||[]).forEach(a=>$('advList').append(lineRow(advFields,a)));
  $('ordTitle').textContent=OF.id?'Order '+OF.no:'New order';$('ordMsg').textContent='';ordPhoto();ordSum();ordLinks()}
-function readOrder(){for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate'])OF[k]=fv(ordForm,k);OF.adv=readLines($('advList')).filter(a=>n(a.a)>0);return OF}
+function readOrder(){for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])OF[k]=fv(ordForm,k);OF.adv=readLines($('advList')).filter(a=>n(a.a)>0);return OF}
+function lockCheck(o){const rate=n(o.lockRate),wt=n(o.expWt),fr=J.fineRate();if(!o.lockOn||!rate||!wt||!fr)return null;
+ const pur=pctOf(o.iPurity),touch=(pur+n(o.chEst))/100,reg=!!S.prof.pGstReg,pg=reg?0:n(S.prof.pPurGst),mg=reg?0:n(S.prof.pMkGst),w=n(o.wPct)/100;
+ const goldCost=wt*touch*fr*(1+pg/100),mkCost=n(o.mkEst)*(1+mg/100),cost=goldCost+mkCost,sale=wt*(1+w)*rate+n(o.mkCh),margin=sale-cost,be=(cost-n(o.mkCh))/(wt*(1+w));
+ return{sale,cost,margin,pct:sale?margin/sale*100:0,be,fr,touch,miss:[!n(o.chEst)&&'karigar charge',!n(o.mkEst)&&'karigar making'].filter(Boolean)}}
 function ordSum(){readOrder();const adv=ordAdv(OF),cash=OF.adv.filter(a=>a.m==='Cash').reduce((s,a)=>s+n(a.a),0),[st,cl]=OF.id?ordStatus(OF):['New','gold'];const est=OF.estId&&byId(OF.estId);
- $('ordSum').innerHTML=`<div class="ln"><span>Status</span><span class="chip ${cl}">${esc(st)}</span></div>${est?`<div class="ln"><span>Estimate ${esc(est.no)}</span><span>${esc(R(n(est.total)))}</span></div>`:''}<div class="ln tot"><span>Total advance</span><span>${esc(R(adv))}</span></div>${OF.lockOn&&n(OF.lockRate)?`<div class="ln sub"><span>Rate locked</span><span>${esc(R(n(OF.lockRate)))}/g</span></div>`:''}${refundDue(OF)?'<div class="w">Order cancelled: refund the advance, or move it to another order, then enter the refund date.</div>':''}${cash>=200000?'<div class="w">Cash advance of '+esc(R(cash))+' from one person: Section 269ST bars receiving ₹2,00,000 or more in cash.</div>':''}`}
+ $('ordSum').innerHTML=`<div class="ln"><span>Status</span><span class="chip ${cl}">${esc(st)}</span></div>${est?`<div class="ln"><span>Estimate ${esc(est.no)}</span><span>${esc(R(n(est.total)))}</span></div>`:''}<div class="ln tot"><span>Total advance</span><span>${esc(R(adv))}</span></div>${OF.lockOn&&n(OF.lockRate)?`<div class="ln sub"><span>Rate locked</span><span>${esc(R(n(OF.lockRate)))}/g</span></div>`:''}${(()=>{const L=lockCheck(OF);if(!L)return OF.lockOn&&!J.fineRate()?'<div class="w">Set today\'s 24K rate on the Today screen to check this locked rate against cost.</div>':'';const bad=L.margin<0,thin=!bad&&L.pct<3;
+  return `<div class="costing"><div class="ln"><span>Expected cost at ${esc(R(L.fr))}/g fine (touch ${esc((L.touch*100).toFixed(2))}%)</span><span>${esc(R(L.cost))}</span></div><div class="ln"><span>Expected sale at locked rate</span><span>${esc(R(L.sale))}</span></div><div class="ln tot"><span>Expected margin</span><span style="color:${bad?'var(--warn)':'inherit'}">${esc(R(L.margin))} · ${esc(L.pct.toFixed(1))}%</span></div><div class="ln sub"><span>Break-even locked rate</span><span>${esc(R(L.be))}/g</span></div>${bad?`<div class="w">Locked rate is below cost. Lock at least ${esc(R(Math.ceil(L.be)))}/g, or raise wastage or making.</div>`:thin?`<div class="w">Thin margin: under 3% of the sale.</div>`:''}${L.miss.length?`<div class="note" style="margin:4px 0 0">Enter expected ${L.miss.join(' and ')} for an accurate check.</div>`:''}</div>`})()}${refundDue(OF)?'<div class="w">Order cancelled: refund the advance, or move it to another order, then enter the refund date.</div>':''}${cash>=200000?'<div class="w">Cash advance of '+esc(R(cash))+' from one person: Section 269ST bars receiving ₹2,00,000 or more in cash.</div>':''}`}
 ordForm.addEventListener('input',ordSum);ordForm.addEventListener('change',ordSum);
 $('advAdd').onclick=()=>{$('advList').append(lineRow(advFields,{}));ordSum()};
 function ordLinks(){if(!OF.id){$('ordLinks').innerHTML='';return}const js=jobsOf(OF),bill=liveBill(OF);
@@ -220,7 +230,8 @@ function ordLinks(){if(!OF.id){$('ordLinks').innerHTML='';return}const js=jobsOf
 $('ordLinks').addEventListener('click',e=>{const a=e.target.closest('[data-oj]'),b=e.target.closest('[data-ob]');if(a)openJob(byId(a.dataset.oj));if(b){const x=S.bills.find(y=>y.id===b.dataset.ob);if(x){J.fill(x.f);S.editing=x.id;J.render();J.go('bill')}}});
 function saveOrder(btn){readOrder();if(!OF.cName.trim()){$('ordMsg').textContent='Enter the customer name.';return false}
  const cash=OF.adv.filter(a=>a.m==='Cash').reduce((s,a)=>s+n(a.a),0);
- if(cash>=200000&&!btn.dataset.ok){btn.dataset.ok=1;flashBtn(btn,'Cash ≥ ₹2 lakh. Tap again to save');setTimeout(()=>delete btn.dataset.ok,4000);return false}
+ if(cash>=200000&&!confirmOnce(btn,'Cash ≥ ₹2 lakh. Tap again to save','cs'))return false;
+ {const L=lockCheck(OF);if(L&&L.margin<0&&!confirmOnce(btn,'Rate below cost. Tap again to save','lk'))return false}
  const isNew=!OF.id;if(isNew){OF.id=uid('o');if(recs(K.ord).some(x=>x.no===OF.no))OF.no=nextSeries('ORD',K.ord,OF.date);fs(ordForm,'no',OF.no)}
  putRec(JSON.parse(JSON.stringify(OF)));
  if(isNew&&OF.estId){const e=byId(OF.estId);if(e)putRec({...e,status:'ordered',ordId:OF.id})}
@@ -323,13 +334,13 @@ function invoiceFromOrder(o){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.
  J.newBill(false);
  const v={cName:o.cName,cPhone:o.cPhone,cAddr:o.cAddr,iDesc:o.iDesc,iPurity:o.iPurity,
   gross:j?j.rGross:(o.expWt||''),stoneB:j?(j.rStone||0):'',stoneA:j?(j.rStone||0):'',
-  wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||'',mMode:ef.mMode||'fixed',mVal:ef.mVal||'',stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
+  ...(o.wPct!==''&&o.wPct!=null?{wMode:'pct',wVal:o.wPct}:{wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||''}),...(o.mkCh!==''&&o.mkCh!=null?{mMode:'fixed',mVal:o.mkCh}:{mMode:ef.mMode||'fixed',mVal:ef.mVal||''}),stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
   rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
   joNo:j?j.no:'',supName:k?k.name:'',cPur:j?j.cPur:'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate()||'',
   purch:j?(j.iss||[]).map(x=>({d:x.d,t:x.t,tn:(J.M().find(m=>String(+m.p)===String(x.t))||{}).n||'',m:'g',val:x.g,rate:x.r})):[]};
  J.fill(v);S.photo=o.photo||(j&&j.photo)||null;S.link=o.id;J.render();J.saveDraft();J.go('bill');
  J.$('save').scrollIntoView&&0}
-function confirmOnce(btn,t){if(btn.dataset.ok){delete btn.dataset.ok;return true}btn.dataset.ok=1;flashBtn(btn,t);setTimeout(()=>delete btn.dataset.ok,4000);return false}
+function confirmOnce(btn,t,k='ok'){if(btn.dataset[k]){delete btn.dataset[k];return true}btn.dataset[k]=1;flashBtn(btn,t);setTimeout(()=>delete btn.dataset[k],4000);return false}
 window.addEventListener('jb:billSaved',e=>{const b=e.detail,oid=b&&b.f&&b.f._ord;if(!oid)return;const o=byId(oid);if(o&&o.billId!==b.id)putRec({...o,billId:b.id})});
 
 /* ---------------- customers ---------------- */
@@ -401,6 +412,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
  if(g==='newEst'){J.newBill(false,'est');J.go('bill')}else if(g==='newOrd')newOrder();else if(g==='newJob')newJob();else if(g==='newBill'){J.newBill(false);J.go('bill')}else J.go(g)});
 function onGo(p){if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
 function refresh(){const p=(document.querySelector('.pane.on')||{}).id||'';onGo(p.replace('p-',''))}
-window.JBF={costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
+window.JBF={lockCheck,costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
 J.go(S.editing||S.docMode==='est'?'bill':'dash');
 })();
