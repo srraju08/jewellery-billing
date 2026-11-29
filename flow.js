@@ -17,8 +17,15 @@ function nextSeries(pre,kind,date){const ser=pre+'/'+fyOf(date)+'/';let hi=0;for
 function alertMsg(t){const el=document.querySelector('.pane.on .fmsg');if(el){el.textContent=t;el.style.color='var(--warn)'}}
 function flashBtn(b,t){if(!b)return;const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1600)}
 function purityOpts(sel){return J.M().map(x=>`<option value="${esc(x.n)}"${x.n===sel?' selected':''}>${esc(x.n)}</option>`).join('')}
-function pctOpts(sel){return J.M().map(x=>`<option value="${esc(String(+x.p))}"${String(+x.p)===String(sel)?' selected':''}>${esc(x.n)} · ${esc(String(+x.p))}%</option>`).join('')}
+const mtOf=x=>x&&x.m==='s'?'s':'g',mpv=x=>(mtOf(x)==='s'?'s:':'')+String(+x.p);
+const mp=v=>{v=String(v??'');return v.startsWith('s:')?{m:'s',p:n(v.slice(2))}:{m:'g',p:n(v)}};
+const mpFind=v=>{const q=mp(v);return J.M().find(x=>mtOf(x)===q.m&&+x.p===q.p)};
+const mpName=v=>{const f=mpFind(v),q=mp(v);return f?f.n:(q.m==='s'?'Silver ':'')+q.p+'%'};
+const mpOfName=nm=>{const x=J.M().find(y=>y.n===nm);return x?mpv(x):''};
+const metalName=m=>m==='s'?'Silver':'Gold';
+function pctOpts(sel,metal){return J.M().filter(x=>!metal||mtOf(x)===metal).map(x=>`<option value="${esc(mpv(x))}"${mpv(x)===String(sel)?' selected':''}>${esc(x.n)} · ${esc(String(+x.p))}%</option>`).join('')}
 const pctOf=name=>{const m=J.M().find(x=>x.n===name);return m?+m.p:0};
+const topOf=metal=>J.M().filter(x=>mtOf(x)===metal).sort((a,b)=>b.p-a.p)[0];
 const shopName=()=>J.brand(S.prof.pShop||'WeYes');
 
 /* ---------------- styles ---------------- */
@@ -55,7 +62,7 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <details id="rateDet"><summary><span id="rateHead">Today's gold rate</span><span class="rs" id="rateMsg"></span></summary>
   <div class="rates" id="rateBox" style="margin-top:6px"></div>
   <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="rateSave">Save rates</button></div>
-  <p class="note" style="margin:8px 0 0">Enter today's pure gold rate and every purity's rate is worked out from it. New estimates and bills start with the rate for their purity; change it on any bill when needed. It is also your gold cost on the costing sheet.</p></details>
+  <p class="note" style="margin:8px 0 0">Enter today's pure gold and pure silver rates; every purity's rate is worked out from them. New estimates and bills start with the rate for their purity; change it on any bill when needed. It is also your gold cost on the costing sheet.</p></details>
  <h3 class="sec">Work in progress</h3><div class="kp" id="kpiW"></div>
  <h3 class="sec">Money</h3><div class="kp" id="kpiM"></div>
 </section>
@@ -92,7 +99,7 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <div class="pur"><div class="pt">Design photo</div><div class="phwrap"><div class="phbox" data-ph hidden><img alt="Design photo"><button type="button" class="x" data-phdel aria-label="Remove photo">×</button></div>
   <div class="bar"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" hidden data-phin></label><label class="btn">Gallery<input type="file" accept="image/*" hidden data-phin></label></div></div></div>
  </fieldset>
- <fieldset><legend>Old gold / articles received</legend><p class="note" style="margin-top:0">Old jewellery the customer hands over now. It is adjusted in the invoice as old gold exchange. Leave the rate blank to value it at the rate on the billing day.</p>
+ <fieldset><legend>Old gold / silver articles received</legend><p class="note" style="margin-top:0">Old jewellery the customer hands over now. It is adjusted in the invoice as old gold exchange. Leave the rate blank to value it at the rate on the billing day.</p>
   <div class="lines2" id="ogoList"></div><button class="btn" type="button" id="ogoAdd" style="margin-top:8px">+ Add old article</button><div class="sum" id="ogoSum" hidden></div></fieldset>
  <fieldset><legend>Advance received</legend><div class="lines2" id="advList"></div><button class="btn" type="button" id="advAdd" style="margin-top:8px">+ Add advance</button>
   <div class="sum" id="ordSum"></div></fieldset>
@@ -123,7 +130,7 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <div class="pur"><div class="pt">Design photo</div><div class="phwrap"><div class="phbox" data-ph hidden><img alt="Design photo"><button type="button" class="x" data-phdel aria-label="Remove photo">×</button></div>
   <div class="bar"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" hidden data-phin></label><label class="btn">Gallery<input type="file" accept="image/*" hidden data-phin></label></div></div></div>
  </fieldset>
- <fieldset><legend>Gold given to karigar</legend><div class="lines2" id="issList"></div><button class="btn" type="button" id="issAdd" style="margin-top:8px">+ Give gold</button></fieldset>
+ <fieldset><legend>Gold / silver given to karigar</legend><div class="lines2" id="issList"></div><button class="btn" type="button" id="issAdd" style="margin-top:8px">+ Give gold</button></fieldset>
  <fieldset><legend>Diamonds &amp; stones given to karigar</legend><div class="lines2" id="sIssList"></div><button class="btn" type="button" id="sIssAdd" style="margin-top:8px">+ Give stones</button>
   <div class="pt" style="margin-top:14px;font-weight:600">Stones returned unused</div><div class="lines2" id="sRetList"></div><button class="btn" type="button" id="sRetAdd" style="margin-top:8px">+ Stones returned</button></fieldset>
  <fieldset><legend>Piece received back</legend><div class="row">
@@ -173,25 +180,34 @@ function photoBlock(form,get,set){const box=form.querySelector('[data-ph]'),img=
  box.querySelector('[data-phdel]').onclick=()=>{set(null);show()};return show}
 
 /* ---------------- daily rates ---------------- */
-const basePur=()=>{const m=J.M().slice().sort((a,b)=>b.p-a.p)[0];return m||{n:'24K (999)',p:99.9}};
-function rateUI(){const r=S.prof.rates||{},by=r.by||{},b=basePur(),base=n(r.base)||n(by[String(+b.p)]);
- $('rateBox').innerHTML=`<label style="grid-column:1/-1">Pure gold rate · ${esc(b.n)} ₹ per gram<input id="rateBase" type="number" step="any" inputmode="decimal" value="${base||''}"></label><div id="rateDer" style="grid-column:1/-1"></div>`;
- const der=()=>{const v=n($('rateBase').value);$('rateDer').innerHTML=v?`<div class="sum" style="margin:0">${J.M().slice().sort((a,c)=>c.p-a.p).map(x=>`<div class="ln${x===b?'':' sub'}"><span>${esc(x.n)}</span><span>${esc(R(Math.round(v*x.p/b.p)))}/g</span></div>`).join('')}</div>`:''};
- $('rateBase').addEventListener('input',der);der();
+const basePur=(metal='g')=>topOf(metal)||(metal==='s'?{n:'Silver 999',p:99.9,m:'s'}:{n:'24K (999)',p:99.9});
+function rateUI(){const r=S.prof.rates||{},by=r.by||{},b=basePur('g'),base=n(r.base)||n(by[String(+b.p)]),bs=basePur('s'),sbase=n(r.sbase)||n((r.sby||{})[String(+bs.p)]);
+ $('rateBox').innerHTML=`<label style="grid-column:1/-1">Pure gold rate · ${esc(b.n)} ₹ per gram<input id="rateBase" type="number" step="any" inputmode="decimal" value="${base||''}"></label><div id="rateDer" style="grid-column:1/-1"></div><label style="grid-column:1/-1;margin-top:6px">Pure silver rate · ${esc(bs.n)} ₹ per gram <small>(₹ per kg ÷ 1000)</small><input id="rateSBase" type="number" step="any" inputmode="decimal" value="${sbase||''}"></label><div id="rateSDer" style="grid-column:1/-1"></div>`;
+ const der=()=>{const v=n($('rateBase').value);$('rateDer').innerHTML=v?`<div class="sum" style="margin:0">${J.M().filter(x=>mtOf(x)==='g').sort((a,c)=>c.p-a.p).map(x=>`<div class="ln${x===b?'':' sub'}"><span>${esc(x.n)}</span><span>${esc(R(Math.round(v*x.p/b.p)))}/g</span></div>`).join('')}</div>`:''};
+ const sder=()=>{const v=n($('rateSBase').value);const L=J.M().filter(x=>mtOf(x)==='s').sort((a,c)=>c.p-a.p);$('rateSDer').innerHTML=v&&L.length?`<div class="sum" style="margin:0">${L.map(x=>`<div class="ln${x===bs||+x.p===+bs.p?'':' sub'}"><span>${esc(x.n)}</span><span>${esc(R(Math.round(v*x.p/bs.p*100)/100))}/g · ${esc(R(Math.round(v*x.p/bs.p*1000)))}/kg</span></div>`).join('')}</div>`:''};
+ $('rateBase').addEventListener('input',der);der();$('rateSBase').addEventListener('input',sder);sder();
  const old=r.date&&r.date!==today(),set=r.date&&!old;$('rateMsg').textContent=r.date?(old?'Last set '+r.date+', update':'Set today ✓'):'Not set, tap to enter';$('rateMsg').style.color=set?'var(--ok)':'var(--warn)';
- $('rateHead').textContent=base?b.n.split(' ')[0]+' '+R(base)+'/g':"Today's gold rate";if(!set)$('rateDet').open=true}
-$('rateSave').onclick=async()=>{const v=n($('rateBase').value),b=basePur();
- if(!(v>=500&&v<=50000)){$('rateMsg').textContent='Enter the pure gold rate in ₹ per gram.';$('rateMsg').style.color='var(--warn)';return}
- const by={};for(const x of J.M())by[String(+x.p)]=Math.round(v*x.p/b.p);
- S.prof.rates={date:today(),base:v,basePur:+b.p,by};await J.saveProf();rateUI();$('rateDet').open=false;rateHint();
- if(!S.editing){if(!S.link){const r=J.rateFor($('iPurity').value);if(r)$('rate').value=r}if(!$('buyRate').value)$('buyRate').value=J.fineRate()||'';J.render()}}
+ $('rateHead').textContent=base||sbase?[base?b.n.split(' ')[0]+' '+R(base)+'/g':'',sbase?'Silver '+R(sbase)+'/g':''].filter(Boolean).join('  ·  '):"Today's gold & silver rate";if(!set)$('rateDet').open=true}
+$('rateSave').onclick=async()=>{const v=n($('rateBase').value),sv=n($('rateSBase').value),b=basePur('g'),bs=basePur('s'),msg=t=>{$('rateMsg').textContent=t;$('rateMsg').style.color='var(--warn)'};
+ if(!v&&!sv)return msg('Enter the pure gold or silver rate in ₹ per gram.');
+ if(v&&!(v>=500&&v<=50000))return msg('Enter the pure gold rate in ₹ per gram.');
+ if(sv&&!(sv>=20&&sv<=2000))return msg(sv>2000?'Silver rate is per gram: divide the per-kg rate by 1000.':'Enter the pure silver rate in ₹ per gram.');
+ const old=S.prof.rates||{},by=v?{}:(old.by||{}),sby=sv?{}:(old.sby||{});
+ if(v)for(const x of J.M().filter(y=>mtOf(y)==='g'))by[String(+x.p)]=Math.round(v*x.p/b.p);
+ if(sv)for(const x of J.M().filter(y=>mtOf(y)==='s'))sby[String(+x.p)]=Math.round(sv*x.p/bs.p*100)/100;
+ S.prof.rates={date:today(),base:v||old.base||0,sbase:sv||old.sbase||0,by,sby};await J.saveProf();rateUI();$('rateDet').open=false;rateHint();
+ if(!S.editing){if(!S.link){const r=J.rateFor($('iPurity').value);if(r)$('rate').value=r}if(!$('buyRate').value)$('buyRate').value=J.fineRate(J.metalOf($('iPurity').value))||'';J.render()}}
 /* market-rate hint under the bill's selling rate: reference only, one tap to use */
 $('rate').closest('label').insertAdjacentHTML('afterend','<div id="rateHint" class="note" style="margin:-4px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>');
 function rateHint(){const h=$('rateHint');if(!h)return;const pr=$('iPurity').value,mr=J.rateFor(pr),r=S.prof.rates||{};
  if(!mr){h.innerHTML='';return}const stale=r.date!==today();
  h.innerHTML=`<span>Market ${esc(pr)}: <b>${esc(R(mr))}/g</b>${stale?' (set '+esc(r.date)+')':''}</span>${n($('rate').value)===mr?'':'<button type="button" class="btn" id="rateUse" style="min-height:44px;padding:4px 14px;font-size:14px">Use</button>'}`}
 document.addEventListener('click',e=>{if(e.target.id==='rateUse'){$('rate').value=J.rateFor($('iPurity').value);J.render();J.saveDraft();rateHint()}});
-$('iPurity').addEventListener('change',()=>{if(!S.editing&&!S.link){const r=J.rateFor($('iPurity').value);if(r){$('rate').value=r;J.render();J.saveDraft()}}rateHint()});$('rate').addEventListener('input',rateHint);
+function metalUI(){const m=J.metalOf($('iPurity').value),lab=$('rate').closest('label');if(lab)lab.firstChild.textContent=metalName(m)+' rate ₹/g';
+ const cp=$('cPur'),cv=cp.value;cp.innerHTML=J.purOpts(false,m);if(cv&&[...cp.options].some(o=>o.value===cv))cp.value=cv;
+ document.querySelectorAll('#purList .pty').forEach(x=>{const v=x.value;x.innerHTML=J.purOpts(true,m);if([...x.options].some(o=>o.value===v))x.value=v});return m}
+$('iPurity').addEventListener('change',()=>{const m=metalUI();if(!S.editing&&!S.link){const r=J.rateFor($('iPurity').value);if(r)$('rate').value=r;const f=J.fineRate(m);if(f)$('buyRate').value=f;const t=topOf(m);if(t&&J.metalOf($('iPurity').value)!==(J.M().find(x=>+x.p===+$('cPur').value&&mtOf(x)===m)?m:'x'))$('cPur').value='';J.render();J.saveDraft()}rateHint()});
+addEventListener('jb:newBill',()=>setTimeout(metalUI));$('rate').addEventListener('input',rateHint);
 new MutationObserver(rateHint).observe($('billNo'),{attributes:true});setInterval(()=>{if(document.getElementById('p-bill').classList.contains('on'))rateHint()},1500);
 
 /* ---------------- estimates ---------------- */
@@ -219,14 +235,14 @@ let OF=null;const ordForm=$('ordForm');
 const ordPhoto=photoBlock(ordForm,()=>OF&&OF.photo,p=>{OF.photo=p});
 const advFields=[{k:'d',label:'Date',type:'date',def:()=>today()},{k:'a',label:'Amount ₹',type:'number'},{k:'m',label:'Paid by',type:'select',opts:()=>['UPI','Cash','Card','Bank transfer','Cheque'].map(x=>`<option>${x}</option>`).join(''),def:'UPI'},{k:'r',label:'Note',type:'text'}];
 function jobsOf(ord){return recs(K.job).filter(j=>j.ordId===ord.id)}
-function jobCalc(j){const iss=(j.iss||[]).map(x=>({...x,fine:n(x.g)*n(x.t)/100,cost:n(x.g)*n(x.r)})),issFine=iss.reduce((s,x)=>s+x.fine,0),issCost=iss.reduce((s,x)=>s+x.cost,0);
- const rcv=n(j.rGross)>0&&j.manual!=='Cancelled',net=Math.max(n(j.rGross)-n(j.rStone),0),pure=net*n(j.cPur)/100,chg=j.sMode==='g'?n(j.sVal):net*n(j.sVal)/100,due=rcv?pure+chg:0,mk=rcv?(j.mkMode==='perg'?n(j.mkVal)*net:n(j.mkVal)):0;
+function jobCalc(j){const iss=(j.iss||[]).map(x=>({...x,fine:n(x.g)*mp(x.t).p/100,cost:n(x.g)*n(x.r)})),issFine=iss.reduce((s,x)=>s+x.fine,0),issCost=iss.reduce((s,x)=>s+x.cost,0);
+ const rcv=n(j.rGross)>0&&j.manual!=='Cancelled',net=Math.max(n(j.rGross)-n(j.rStone),0),pure=net*mp(j.cPur).p/100,chg=j.sMode==='g'?n(j.sVal):net*n(j.sVal)/100,due=rcv?pure+chg:0,mk=rcv?(j.mkMode==='perg'?n(j.mkVal)*net:n(j.mkVal)):0;
  return{iss,issFine,issCost,rcv,net,pure,chg,due,mk,bal:issFine-due,touch:net?(pure+chg)/net*100:0}}
 function jobStatus(j){if(j.manual==='Cancelled')return['Cancelled','warn'];if(n(j.rGross)>0)return['Received','ok'];if(j.due&&j.due<today())return['Overdue','warn'];return['With karigar','gold']}
 const liveBill=o=>{const b=o.billId&&S.bills.find(x=>x.id===o.billId);return b&&!b.f._cancelled?b:null};
-const ogoFields=[{k:'d',label:'Article',type:'text'},{k:'t',label:'Purity',type:'select',opts:()=>pctOpts(),def:()=>{const m=J.M().find(x=>+x.p===91.6)||J.M()[0];return m?String(+m.p):''}},{k:'g',label:'Gross g',type:'number'},{k:'s',label:'Stone / dust g',type:'number'},{k:'dv',label:'Wastage %',type:'number'},{k:'r',label:'Rate ₹/g (optional)',type:'number'}];
-const mktRate=t=>{const by=S.prof.rates&&S.prof.rates.by||{};return n(by[String(+t)])};
-function ogoCalc(o){const L=(o.og||[]).map(x=>{const net=Math.max(n(x.g)-n(x.s),0),dg=net*n(x.dv)/100,cw=net-dg,r=n(x.r)||mktRate(x.t);return{...x,net,dg,cw,fine:cw*n(x.t)/100,rate:r,fixed:!!n(x.r),val:cw*r}}).filter(x=>x.net>0);
+const ogoFields=[{k:'d',label:'Article',type:'text'},{k:'t',label:'Purity',type:'select',opts:()=>pctOpts(),def:()=>{const m=J.M().find(x=>+x.p===91.6&&mtOf(x)==='g')||J.M()[0];return m?mpv(m):''}},{k:'g',label:'Gross g',type:'number'},{k:'s',label:'Stone / dust g',type:'number'},{k:'dv',label:'Wastage %',type:'number'},{k:'r',label:'Rate ₹/g (optional)',type:'number'}];
+const mktRate=t=>{const q=mp(t),R0=S.prof.rates||{},by=(q.m==='s'?R0.sby:R0.by)||{};return n(by[String(q.p)])};
+function ogoCalc(o){const L=(o.og||[]).map(x=>{const net=Math.max(n(x.g)-n(x.s),0),dg=net*n(x.dv)/100,cw=net-dg,r=n(x.r)||mktRate(x.t);return{...x,m:mp(x.t).m,net,dg,cw,fine:cw*mp(x.t).p/100,rate:r,fixed:!!n(x.r),val:cw*r}}).filter(x=>x.net>0);
  return{L,net:L.reduce((s,x)=>s+x.net,0),cw:L.reduce((s,x)=>s+x.cw,0),val:L.reduce((s,x)=>s+x.val,0),open:L.some(x=>!x.fixed)}}
 function ordAdv(o){return(o.adv||[]).reduce((s,x)=>s+n(x.a),0)}
 function ordStatus(o){if(o.manual)return[o.manual,o.manual==='Cancelled'?'warn':'ok'];if(liveBill(o))return['Invoiced','ok'];const js=jobsOf(o).filter(j=>j.manual!=='Cancelled');
@@ -244,12 +260,12 @@ function loadOrderForm(){fs(ordForm,'iPurity','');ordForm.querySelector('[data-k
  $('advList').innerHTML='';(OF.adv||[]).forEach(a=>$('advList').append(lineRow(advFields,a)));
  $('ordTitle').textContent=OF.id?'Order '+OF.no:'New order';$('ordMsg').textContent='';ordPhoto();ordSum();ordLinks()}
 function readOrder(){for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])OF[k]=fv(ordForm,k);OF.adv=readLines($('advList')).filter(a=>n(a.a)>0);OF.og=readLines($('ogoList')).filter(x=>n(x.g)>0);return OF}
-function lockCheck(o){const rate=n(o.lockRate),wt=n(o.expWt),fr=J.fineRate();if(!o.lockOn||!rate||!wt||!fr)return null;
+function lockCheck(o){const rate=n(o.lockRate),wt=n(o.expWt),fr=J.fineRate(J.metalOf(o.iPurity));if(!o.lockOn||!rate||!wt||!fr)return null;
  const pur=pctOf(o.iPurity),touch=(pur+n(o.chEst))/100,reg=!!S.prof.pGstReg,pg=reg?0:n(S.prof.pPurGst),mg=reg?0:n(S.prof.pMkGst),w=n(o.wPct)/100;
  const goldCost=wt*touch*fr*(1+pg/100),mkCost=n(o.mkEst)*(1+mg/100),cost=goldCost+mkCost,sale=wt*(1+w)*rate+n(o.mkCh),margin=sale-cost,be=(cost-n(o.mkCh))/(wt*(1+w));
  return{sale,cost,margin,pct:sale?margin/sale*100:0,be,fr,touch,miss:[!n(o.chEst)&&'karigar charge',!n(o.mkEst)&&'karigar making'].filter(Boolean)}}
 function ordSum(){readOrder();{const g=ogoCalc(OF),b=$('ogoSum');b.hidden=!g.L.length;b.innerHTML=g.L.map(x=>`<div class="ln sub"><span>${esc(x.d||'Old article')}: ${esc(G(x.net))} net − ${esc(G(x.dg))} wastage = ${esc(G(x.cw))}</span><span>${x.rate?esc(R(x.val))+(x.fixed?'':' today'):'rate at billing'}</span></div>`).join('')+(g.L.length?`<div class="ln tot"><span>Old gold to adjust ${esc(G(g.cw))}</span><span>${g.val?'≈ '+esc(R(g.val)):''}</span></div>${g.open?'<div class="note" style="margin:4px 0 0">Valued at today\'s rate for now; the invoice uses the rate on the billing day unless you enter a rate.</div>':''}`:'')}ordForm.querySelectorAll('[data-only=saved]').forEach(e=>e.hidden=!OF.id);ordForm.querySelectorAll('[data-only=cancel]').forEach(e=>e.hidden=OF.manual!=='Cancelled');const adv=ordAdv(OF),cash=OF.adv.filter(a=>a.m==='Cash').reduce((s,a)=>s+n(a.a),0),[st,cl]=OF.id?ordStatus(OF):['New','gold'];const est=OF.estId&&byId(OF.estId);
- $('ordSum').innerHTML=`<div class="ln"><span>Status</span><span class="chip ${cl}">${esc(st)}</span></div>${est?`<div class="ln"><span>Estimate ${esc(est.no)}</span><span>${esc(R(n(est.total)))}</span></div>`:''}<div class="ln tot"><span>Total advance</span><span>${esc(R(adv))}</span></div>${OF.lockOn&&n(OF.lockRate)?`<div class="ln sub"><span>Rate locked</span><span>${esc(R(n(OF.lockRate)))}/g</span></div>`:''}${(()=>{const L=lockCheck(OF);if(!L)return OF.lockOn&&!J.fineRate()?'<div class="w">Set today\'s 24K rate on the Today screen to check this locked rate against cost.</div>':'';const bad=L.margin<0,thin=!bad&&L.pct<3;
+ $('ordSum').innerHTML=`<div class="ln"><span>Status</span><span class="chip ${cl}">${esc(st)}</span></div>${est?`<div class="ln"><span>Estimate ${esc(est.no)}</span><span>${esc(R(n(est.total)))}</span></div>`:''}<div class="ln tot"><span>Total advance</span><span>${esc(R(adv))}</span></div>${OF.lockOn&&n(OF.lockRate)?`<div class="ln sub"><span>Rate locked</span><span>${esc(R(n(OF.lockRate)))}/g</span></div>`:''}${(()=>{const L=lockCheck(OF);if(!L)return OF.lockOn&&!J.fineRate(J.metalOf(OF.iPurity))?'<div class="w">Set today\'s pure '+metalName(J.metalOf(OF.iPurity)).toLowerCase()+' rate on the Today screen to check this locked rate against cost.</div>':'';const bad=L.margin<0,thin=!bad&&L.pct<3;
   return `<div class="costing"><div class="ln"><span>Expected cost at ${esc(R(L.fr))}/g fine (touch ${esc((L.touch*100).toFixed(2))}%)</span><span>${esc(R(L.cost))}</span></div><div class="ln"><span>Expected sale at locked rate</span><span>${esc(R(L.sale))}</span></div><div class="ln tot"><span>Expected margin</span><span style="color:${bad?'var(--warn)':'inherit'}">${esc(R(L.margin))} · ${esc(L.pct.toFixed(1))}%</span></div><div class="ln sub"><span>Break-even locked rate</span><span>${esc(R(L.be))}/g</span></div>${bad?`<div class="w">Locked rate is below cost. Lock at least ${esc(R(Math.ceil(L.be)))}/g, or raise wastage or making.</div>`:thin?`<div class="w">Thin margin: under 3% of the sale.</div>`:''}${L.miss.length?`<div class="note" style="margin:4px 0 0">Enter expected ${L.miss.join(' and ')} for an accurate check.</div>`:''}</div>`})()}${refundDue(OF)?'<div class="w">Order cancelled: return the advance and any old articles (or move them to another order), then enter the date returned.</div>':''}${cash>=200000?'<div class="w">Cash advance of '+esc(R(cash))+' from one person: Section 269ST bars receiving ₹2,00,000 or more in cash.</div>':''}`}
 ordForm.addEventListener('input',ordSum);ordForm.addEventListener('change',ordSum);
 $('ogoAdd').onclick=()=>{$('ogoList').append(lineRow(ogoFields,{}));ordSum()};
@@ -272,7 +288,7 @@ function ordReceiptHTML(o){const p=J.shopOf(null),adv=ordAdv(o),ph=J.PHOTO[o.pho
  <div><b>Customer:</b> ${esc(o.cName)}${o.cPhone?' · '+esc(o.cPhone):''}</div>${o.cAddr?`<div>${esc(o.cAddr)}</div>`:''}
  <table><thead><tr><th>Item</th><th>Purity</th><th class="n">Expected weight</th><th>Gold rate</th></tr></thead><tbody><tr><td>${esc(o.iDesc)}${o.notes?'<div class="note2">'+esc(o.notes)+'</div>':''}</td><td>${esc(o.iPurity)}</td><td class="n">${n(o.expWt)?esc(G(n(o.expWt))):'—'}</td><td>${o.lockOn&&n(o.lockRate)?'Locked at '+esc(R(n(o.lockRate)))+'/g':'Rate on delivery day'}</td></tr></tbody></table>
  <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Design"></div>`:''}<table><thead><tr><th>Advance date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody>${(o.adv||[]).map(a=>`<tr><td>${esc(a.d)}</td><td>${esc(a.m)}${a.r?' · '+esc(a.r):''}</td><td class="n">${esc(R(n(a.a)))}</td></tr>`).join('')||'<tr><td colspan="3">No advance yet</td></tr>'}<tr class="b"><td colspan="2">Total advance received</td><td class="n">${esc(R(adv))}</td></tr></tbody></table></div>
- ${(()=>{const g=ogoCalc(o);return g.L.length?`<table style="margin-top:12px"><thead><tr><th>Old article received</th><th>Purity</th><th class="n">Gross g</th><th class="n">Stone g</th><th class="n">Wastage</th><th class="n">Credited g</th><th class="n">Rate</th></tr></thead><tbody>${g.L.map(x=>{const pn=J.M().find(m=>String(+m.p)===String(x.t));return `<tr><td>${esc(x.d||'Old article')}</td><td>${esc(pn?pn.n:x.t+'%')}</td><td class="n">${n(x.g).toFixed(3)}</td><td class="n">${n(x.s).toFixed(3)}</td><td class="n">${n(x.dv)?esc(n(x.dv)+'%'):'—'}</td><td class="n">${x.cw.toFixed(3)}</td><td class="n">${x.fixed?esc(R(x.rate))+'/g':'On billing day'}</td></tr>`}).join('')}<tr class="b"><td colspan="5">Total old gold to adjust</td><td class="n">${g.cw.toFixed(3)}</td><td></td></tr></tbody></table>`:''})()}
+ ${(()=>{const g=ogoCalc(o);return g.L.length?`<table style="margin-top:12px"><thead><tr><th>Old article received</th><th>Purity</th><th class="n">Gross g</th><th class="n">Stone g</th><th class="n">Wastage</th><th class="n">Credited g</th><th class="n">Rate</th></tr></thead><tbody>${g.L.map(x=>{return `<tr><td>${esc(x.d||'Old article')}</td><td>${esc(mpName(x.t))}</td><td class="n">${n(x.g).toFixed(3)}</td><td class="n">${n(x.s).toFixed(3)}</td><td class="n">${n(x.dv)?esc(n(x.dv)+'%'):'—'}</td><td class="n">${x.cw.toFixed(3)}</td><td class="n">${x.fixed?esc(R(x.rate))+'/g':'On billing day'}</td></tr>`}).join('')}<tr class="b"><td colspan="5">Total old gold to adjust</td><td class="n">${g.cw.toFixed(3)}</td><td></td></tr></tbody></table>`:''})()}
  <div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(J.words(adv))} only</div>
  <p class="note2" style="margin-top:12px">${(o.og||[]).length?'The old articles listed above are received for exchange and will be credited in the final invoice at their net weight after wastage. ':''}The advance will be adjusted in the final invoice, which is made on the actual weight of the finished piece. Please bring this receipt at delivery.</p><div class="sig">Authorised signatory</div>`}
 $('ordRcpt').onclick=async e=>{if(!OF.id&&!saveOrder(e.currentTarget))return;readOrder();const o=OF;
@@ -289,7 +305,7 @@ $('ordList').addEventListener('click',e=>{const b=e.target.closest('[data-o]');i
 /* ---------------- job orders ---------------- */
 let JF=null;const jobForm=$('jobForm');
 const jobPhoto=photoBlock(jobForm,()=>JF&&JF.photo,p=>{JF.photo=p});
-const issFields=[{k:'d',label:'Date',type:'date',def:()=>today()},{k:'t',label:'Gold type',type:'select',opts:()=>pctOpts(),def:()=>{const f=J.M().slice().sort((a,b)=>b.p-a.p)[0];return f?String(+f.p):''}},{k:'g',label:'Grams given',type:'number'},{k:'r',label:'Cost ₹/g',type:'number',def:()=>{const f=J.M().slice().sort((a,b)=>b.p-a.p)[0],by=S.prof.rates&&S.prof.rates.by||{};return f&&by[String(+f.p)]||''}}];
+const issFields=[{k:'d',label:'Date',type:'date',def:()=>today()},{k:'t',label:'Metal type',type:'select',opts:()=>pctOpts(null,JF?mp(JF.cPur).m:'g'),def:()=>{const f=topOf(JF?mp(JF.cPur).m:'g');return f?mpv(f):''}},{k:'g',label:'Grams given',type:'number'},{k:'r',label:'Cost ₹/g',type:'number',def:()=>{const f=topOf(JF?mp(JF.cPur).m:'g');return f?mktRate(mpv(f))||'':''}}];
 function karOpts(sel){return '<option value="">Choose…</option>'+recs(K.kar).sort((a,b)=>a.name.localeCompare(b.name)).map(k=>`<option value="${esc(k.id)}"${k.id===sel?' selected':''}>${esc(k.name)}</option>`).join('')}
 function ordOpts(sel){return '<option value="">None (stock piece)</option>'+recs(K.ord).filter(o=>isOpenOrd(o)||o.id===sel).map(o=>`<option value="${esc(o.id)}"${o.id===sel?' selected':''}>${esc(o.no)} · ${esc(o.cName)}</option>`).join('')}
 const stTypeOpts=()=>J.SM().map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('');
@@ -299,11 +315,11 @@ function jobStones(j){const M=new Map();const add=(x,sg)=>{if(!n(x.w)&&!n(x.pc))
  (j.sIss||[]).forEach(x=>add(x,1));(j.sRet||[]).forEach(x=>add(x,-1));return[...M.values()].map(m=>({...m,cr:m.iw?m.amt/m.iw:0})).filter(m=>Math.abs(m.w)>1e-9||m.pc)}
 const stTxt=L=>L.map(m=>`${+m.w.toFixed(3)} ${m.u} ${m.t}${m.pc?' ('+m.pc+(m.pc===1?' pc)':' pcs)'):''}`).join(', ');
 function newJob(opt={}){const o=opt.ord;const k=opt.karId&&byId(opt.karId);
- JF={id:null,kind:K.job,no:nextSeries('JO',K.job,today()),date:today(),due:o&&o.due?addDays(o.due,-3):addDays(today(),10),karId:k?k.id:'',ordId:o?o.id:'',iDesc:o?o.iDesc:'',cPur:String(pctOf(o?o.iPurity:'22K (916)')||''),tWt:o?o.expWt:'',sMode:k?k.sMode:'pct',sVal:k?k.sVal:'',mkMode:k?k.mkMode:'fixed',mkVal:k?k.mkVal:'',notes:o?o.notes:'',photo:o?o.photo:null,iss:[],rDate:'',rGross:'',rStone:'',rNote:'',manual:'',sIss:[],sRet:[]};
+ JF={id:null,kind:K.job,no:nextSeries('JO',K.job,today()),date:today(),due:o&&o.due?addDays(o.due,-3):addDays(today(),10),karId:k?k.id:'',ordId:o?o.id:'',iDesc:o?o.iDesc:'',cPur:mpOfName(o?o.iPurity:'22K (916)'),tWt:o?o.expWt:'',sMode:k?k.sMode:'pct',sVal:k?k.sVal:'',mkMode:k?k.mkMode:'fixed',mkVal:k?k.mkVal:'',notes:o?o.notes:'',photo:o?o.photo:null,iss:[],rDate:'',rGross:'',rStone:'',rNote:'',manual:'',sIss:[],sRet:[]};
  loadJobForm();J.go('jobf')}
 function openJob(j){if(!j)return;JF=JSON.parse(JSON.stringify(j));loadJobForm();J.go('jobf')}
 const JK=['no','date','due','karId','ordId','manual','iDesc','cPur','tWt','sMode','sVal','mkMode','mkVal','notes','rDate','rGross','rStone','rNote'];
-function loadJobForm(){jobForm.querySelector('[data-k="karId"]').innerHTML=karOpts(JF.karId);jobForm.querySelector('[data-k="ordId"]').innerHTML=ordOpts(JF.ordId);jobForm.querySelector('[data-k="cPur"]').innerHTML=pctOpts(JF.cPur);
+function loadJobForm(){jobForm.querySelector('[data-k="karId"]').innerHTML=karOpts(JF.karId);jobForm.querySelector('[data-k="ordId"]').innerHTML=ordOpts(JF.ordId);jobForm.querySelector('[data-k="cPur"]').innerHTML=pctOpts(JF.cPur);if(JF.cPur&&!String(JF.cPur).startsWith('s:')&&!mpFind(JF.cPur)){}
  for(const k of JK)fs(jobForm,k,JF[k]);$('issList').innerHTML='';(JF.iss||[]).forEach(x=>$('issList').append(lineRow(issFields,x)));$('sIssList').innerHTML='';(JF.sIss||[]).forEach(x=>$('sIssList').append(lineRow(sIssFields,x)));$('sRetList').innerHTML='';(JF.sRet||[]).forEach(x=>$('sRetList').append(lineRow(sRetFields,x)));
  $('jobTitle').textContent=JF.id?'Job order '+JF.no:'New job order';$('jobMsg').textContent=recs(K.kar).length?'':'Add your karigars first: More → Karigars.';jobPhoto();jobSum()}
 function readJob(){for(const k of JK)JF[k]=fv(jobForm,k);JF.iss=readLines($('issList')).filter(x=>n(x.g)>0);JF.sIss=readLines($('sIssList')).filter(x=>n(x.w)>0||n(x.pc)>0);JF.sRet=readLines($('sRetList')).filter(x=>n(x.w)>0||n(x.pc)>0);return JF}
@@ -320,12 +336,12 @@ function saveJob(btn){readJob();if(!JF.karId){$('jobMsg').textContent='Choose th
  const isNew=!JF.id;if(isNew){JF.id=uid('j');if(recs(K.job).some(x=>x.no===JF.no))JF.no=nextSeries('JO',K.job,JF.date);fs(jobForm,'no',JF.no)}
  putRec(JSON.parse(JSON.stringify(JF)));$('jobTitle').textContent='Job order '+JF.no;flashBtn(btn,isNew?'Saved ✓':'Updated ✓');$('jobMsg').textContent=n(JF.rGross)>0&&JF.ordId?'Piece received. Open the order and tap Create invoice.':'';jobSum();return true}
 $('jobSave').onclick=e=>saveJob(e.currentTarget);
-function jobSheetHTML(j){const p=J.shopOf(null),k=byId(j.karId),o=j.ordId&&byId(j.ordId),c=jobCalc(j),ph=J.PHOTO[j.photo],pn=J.M().find(x=>String(+x.p)===String(j.cPur));
+function jobSheetHTML(j){const p=J.shopOf(null),k=byId(j.karId),o=j.ordId&&byId(j.ordId),c=jobCalc(j),ph=J.PHOTO[j.photo],pn={n:mpName(j.cPur)};
  return `<div class="hd">${J.shopHead(p)}<div class="meta"><div class="ttl">JOB ORDER</div><div>No. <b>${esc(j.no)}</b></div><div>Date: ${esc(j.date)}</div><div>Due: <b>${esc(j.due||'—')}</b></div></div></div><hr>
  <div><b>Karigar:</b> ${esc(k?k.name:'—')}${k&&k.phone?' · '+esc(k.phone):''}</div>${o?`<div><b>Customer order:</b> ${esc(o.no)}</div>`:''}
- <table><thead><tr><th>Piece</th><th>Purity</th><th class="n">Target weight</th><th>Your charge</th><th>Making</th></tr></thead><tbody><tr><td>${esc(j.iDesc)}</td><td>${esc(pn?pn.n:j.cPur+'%')}</td><td class="n">${n(j.tWt)?esc(G(n(j.tWt))):'—'}</td><td>${j.sMode==='g'?esc(n(j.sVal)+' g'):esc(n(j.sVal)+'% of net wt')}</td><td>${j.mkMode==='perg'?esc(R(n(j.mkVal)))+'/g':esc(R(n(j.mkVal)))}</td></tr></tbody></table>
+ <table><thead><tr><th>Piece</th><th>Purity</th><th class="n">Target weight</th><th>Your charge</th><th>Making</th></tr></thead><tbody><tr><td>${esc(j.iDesc)}</td><td>${esc(pn.n)}</td><td class="n">${n(j.tWt)?esc(G(n(j.tWt))):'—'}</td><td>${j.sMode==='g'?esc(n(j.sVal)+' g'):esc(n(j.sVal)+'% of net wt')}</td><td>${j.mkMode==='perg'?esc(R(n(j.mkVal)))+'/g':esc(R(n(j.mkVal)))}</td></tr></tbody></table>
  ${j.notes?`<div><b>Instructions:</b> ${esc(j.notes)}</div>`:''}
- <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Design"></div>`:''}<table><thead><tr><th>Gold given on</th><th>Type</th><th class="n">Grams</th><th class="n">Fine g</th></tr></thead><tbody>${c.iss.map(x=>{const t=J.M().find(m=>String(+m.p)===String(x.t));return `<tr><td>${esc(x.d)}</td><td>${esc(t?t.n:x.t+'%')}</td><td class="n">${esc(n(x.g).toFixed(3))}</td><td class="n">${esc(x.fine.toFixed(3))}</td></tr>`}).join('')||'<tr><td colspan="4">No gold given yet</td></tr>'}<tr class="b"><td colspan="3">Total fine gold given</td><td class="n">${esc(c.issFine.toFixed(3))}</td></tr></tbody></table></div>
+ <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Design"></div>`:''}<table><thead><tr><th>Metal given on</th><th>Type</th><th class="n">Grams</th><th class="n">Fine g</th></tr></thead><tbody>${c.iss.map(x=>{return `<tr><td>${esc(x.d)}</td><td>${esc(mpName(x.t))}</td><td class="n">${esc(n(x.g).toFixed(3))}</td><td class="n">${esc(x.fine.toFixed(3))}</td></tr>`}).join('')||'<tr><td colspan="4">No gold given yet</td></tr>'}<tr class="b"><td colspan="3">Total fine ${metalName(mp(j.cPur).m).toLowerCase()} given</td><td class="n">${esc(c.issFine.toFixed(3))}</td></tr></tbody></table></div>
  ${(j.sIss||[]).length?`<table style="margin-top:12px"><thead><tr><th>Stones given on</th><th>Stone</th><th class="n">Pieces</th><th class="n">Weight</th></tr></thead><tbody>${j.sIss.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td class="n">${esc(x.pc||'')}</td><td class="n">${esc(n(x.w).toFixed(3)+' '+J.stU(x.t))}</td></tr>`).join('')}</tbody></table><div class="note2">Return unused stones with the piece. Broken or lost stones are recorded against you.</div>`:''}
  <table style="margin-top:18px"><tbody><tr><td>Received on: ____________</td><td>Gross wt: ____________ g</td><td>Stone wt: ____________ g</td></tr></tbody></table>
  <div style="display:flex;justify-content:space-between;margin-top:40px"><div>Karigar signature</div><div>Authorised signatory</div></div>`}
@@ -340,18 +356,18 @@ $('jobList').addEventListener('click',e=>{const b=e.target.closest('[data-j]');i
 
 /* ---------------- karigars ---------------- */
 let KE=null;
-function karBal(id){let bal=0,mk=0;for(const j of recs(K.job)){if(j.karId!==id)continue;const c=jobCalc(j);bal+=c.bal;mk+=c.mk}for(const t of recs(K.ktx)){if(t.karId!==id)continue;bal+=n(t.give)-n(t.ret);mk-=n(t.paid)}return{bal,mk}}
+function karBal(id,metal='g'){let bal=0,mk=0;for(const j of recs(K.job)){if(j.karId!==id)continue;const c=jobCalc(j);mk+=c.mk;if(mp(j.cPur).m===metal)bal+=c.bal}for(const t of recs(K.ktx)){if(t.karId!==id)continue;mk-=n(t.paid);if((t.m||'g')===metal)bal+=n(t.give)-n(t.ret)}return{bal,mk}}
 function karStones(id){const M=new Map();for(const j of recs(K.job)){if(j.karId!==id||(n(j.rGross)>0&&j.manual!=='Cancelled'))continue;for(const m of jobStones(j)){if(!M.has(m.t))M.set(m.t,{...m,pc:0,w:0});const x=M.get(m.t);x.pc+=m.pc;x.w+=m.w}}return[...M.values()].filter(m=>Math.abs(m.w)>1e-9||m.pc)}
-function karBalTxt(id){const b=karBal(id).bal;return Math.abs(b)<0.0005?'settled':(b>0?'holds '+G(b)+' fine of yours':'you owe '+G(-b)+' fine')}
+function karBalTxt(id){const one=(b,w)=>Math.abs(b)<0.0005?'':(b>0?'holds '+G(b)+' fine '+w+' of yours':'you owe '+G(-b)+' fine '+w);const t=[one(karBal(id,'g').bal,'gold'),one(karBal(id,'s').bal,'silver')].filter(Boolean);return t.length?t.join(' · '):'settled'}
 function karList(){const L=recs(K.kar).sort((a,b)=>a.name.localeCompare(b.name));
  $('karList').innerHTML=L.length?L.map(k=>{const {bal,mk}=karBal(k.id),js=recs(K.job).filter(j=>j.karId===k.id),open=js.filter(j=>j.manual!=='Cancelled'&&!(n(j.rGross)>0)).length;
   return `<div class="card"><div class="t"><b>${esc(k.name)}</b><span class="chip ${Math.abs(bal)<0.0005?'ok':bal>0?'gold':'warn'}">${esc(karBalTxt(k.id))}</span></div>
   ${(()=>{const L=karStones(k.id);return L.length?`<div class="m" style="color:var(--goldb)">Holding stones: ${esc(stTxt(L))}</div>`:''})()}<div class="m">${k.phone?esc(k.phone)+' · ':''}${js.length} job${js.length===1?'':'s'} · ${open} with karigar · making still payable ${esc(R(mk))} · usual charge ${k.sMode==='g'?esc(n(k.sVal)+' g'):esc(n(k.sVal)+'%')}</div>
   <details><summary>Settle gold / pay making</summary><div class="row" style="margin-top:6px">
-   <label>Date<input type="date" data-s="d" value="${esc(today())}"></label><label>Fine gold he returned (g)<input type="number" step="any" inputmode="decimal" data-s="ret"></label>
-   <label>Extra fine gold you gave (g)<input type="number" step="any" inputmode="decimal" data-s="give"></label><label>Making paid ₹<input type="number" step="any" inputmode="decimal" data-s="paid"></label><label>Note<input data-s="note"></label></div>
+   <label>Date<input type="date" data-s="d" value="${esc(today())}"></label><label>Metal<select data-s="m"><option value="g">Gold</option><option value="s">Silver</option></select></label><label>Fine metal he returned (g)<input type="number" step="any" inputmode="decimal" data-s="ret"></label>
+   <label>Extra fine metal you gave (g)<input type="number" step="any" inputmode="decimal" data-s="give"></label><label>Making paid ₹<input type="number" step="any" inputmode="decimal" data-s="paid"></label><label>Note<input data-s="note"></label></div>
    <div class="bar" style="margin-top:8px"><button class="btn pri" data-k="${esc(k.id)}" data-a="settle">Save entry</button></div>
-   ${recs(K.ktx).filter(t=>t.karId===k.id).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,10).map(t=>`<div class="m">${esc(t.d)} · ${n(t.ret)?'returned '+esc(G(n(t.ret)))+' · ':''}${n(t.give)?'given '+esc(G(n(t.give)))+' · ':''}${n(t.paid)?'paid '+esc(R(n(t.paid)))+' · ':''}${esc(t.note||'')} <button class="btn del" style="min-height:44px;margin-left:0" data-a="undo" data-k="${esc(t.id)}">Delete</button></div>`).join('')}</details>
+   ${recs(K.ktx).filter(t=>t.karId===k.id).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,10).map(t=>`<div class="m">${esc(t.d)} · ${n(t.ret)?'returned '+esc(G(n(t.ret)))+((t.m||'g')==='s'?' silver':'')+' · ':''}${n(t.give)?'given '+esc(G(n(t.give)))+((t.m||'g')==='s'?' silver':'')+' · ':''}${n(t.paid)?'paid '+esc(R(n(t.paid)))+' · ':''}${esc(t.note||'')} <button class="btn del" style="min-height:44px;margin-left:0" data-a="undo" data-k="${esc(t.id)}">Delete</button></div>`).join('')}</details>
   <div class="bar"><button class="btn" data-k="${esc(k.id)}" data-a="edit">Edit</button><button class="btn gold" data-k="${esc(k.id)}" data-a="job">New job order</button>${js.length||recs(K.ktx).some(t=>t.karId===k.id)?'':`<button class="btn del" data-k="${esc(k.id)}" data-a="kdel">Delete</button>`}</div></div>`}).join(''):'<div class="empty">No karigars yet. Add the first one above.</div>'}
 function karClear(){KE=null;['kName','kPhone','kSVal','kMkVal'].forEach(i=>$(i).value='');$('kSMode').value='pct';$('kMkMode').value='fixed';$('karLeg').textContent='Add karigar / supplier';$('kMsg').textContent=''}
 $('kClear').onclick=karClear;
@@ -364,7 +380,7 @@ $('karList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');i
 $('karList').addEventListener('click',e=>{const b=e.target.closest('[data-a=settle],[data-a=undo]');if(!b)return;
  if(b.dataset.a==='undo'){if(!confirmOnce(b,'Tap again to delete'))return;delRec(b.dataset.k);karList();return}
  const box=b.closest('details'),v=k=>box.querySelector('[data-s="'+k+'"]').value;if(!(n(v('ret'))||n(v('give'))||n(v('paid'))))return flashBtn(b,'Enter grams or amount');
- putRec({id:uid('t'),kind:K.ktx,karId:b.dataset.k,d:v('d')||today(),ret:v('ret'),give:v('give'),paid:v('paid'),note:v('note')});karList()});
+ putRec({id:uid('t'),kind:K.ktx,karId:b.dataset.k,m:v('m')||'g',d:v('d')||today(),ret:v('ret'),give:v('give'),paid:v('paid'),note:v('note')});karList()});
 
 /* ---------------- invoice from order ---------------- */
 function invoiceFromOrder(o,btn){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.id;J.render();J.go('bill');return}}
@@ -375,10 +391,10 @@ function invoiceFromOrder(o,btn){{const b=liveBill(o);if(b){J.fill(b.f);S.editin
  const v={cName:o.cName,cPhone:o.cPhone,cAddr:o.cAddr,iDesc:o.iDesc,iPurity:o.iPurity,
   gross:j?j.rGross:(o.expWt||''),stoneB:j?(j.rStone||0):'',stoneA:j?(j.rStone||0):'',
   ...(o.wPct!==''&&o.wPct!=null?{wMode:'pct',wVal:o.wPct}:{wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||''}),...(o.mkCh!==''&&o.mkCh!=null?{mMode:'fixed',mVal:o.mkCh}:{mMode:ef.mMode||'fixed',mVal:ef.mVal||''}),stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
-  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',og:(o.og||[]).filter(x=>n(x.g)>0).map(x=>{const pn=J.M().find(m=>String(+m.p)===String(x.t));return{d:x.d||'Old article',t:x.t,tn:pn?pn.n:'',g:x.g,s:x.s||'',dm:'pct',dv:x.dv||'',r:n(x.r)?x.r:(mktRate(x.t)||''),u:'stock'}}),
-  joNo:j?j.no:'',supName:k?k.name:'',cPur:j?j.cPur:'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate()||'',
+  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',og:(o.og||[]).filter(x=>n(x.g)>0).map(x=>{return{d:x.d||'Old article',t:String(mp(x.t).p),tn:mpName(x.t),g:x.g,s:x.s||'',dm:'pct',dv:x.dv||'',r:n(x.r)?x.r:(mktRate(x.t)||''),u:'stock'}}),
+  joNo:j?j.no:'',supName:k?k.name:'',cPur:j?String(mp(j.cPur).p):'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate(J.metalOf(o.iPurity))||'',
   stones:j&&jobStones(j).length?jobStones(j).map(m=>{const ms=J.SM().find(x=>x.n===m.t)||{},es=(ef.stones||[]).find(x=>x.t===m.t)||{};return{t:m.t,u:m.u,pc:m.pc||'',w:+m.w.toFixed(3),r:es.r||ms.r||'',q:es.q||'',cert:es.cert||'',cr:m.cr?+m.cr.toFixed(2):(ms.cr||'')}}):(ef.stones||[]),
-  purch:j?(j.iss||[]).map(x=>({d:x.d,t:x.t,tn:(J.M().find(m=>String(+m.p)===String(x.t))||{}).n||'',m:'g',val:x.g,rate:x.r})):[]};
+  purch:j?(j.iss||[]).map(x=>({d:x.d,t:String(mp(x.t).p),tn:mpName(x.t),m:'g',val:x.g,rate:x.r})):[]};
  J.fill(v);S.photo=o.photo||(j&&j.photo)||null;S.link=o.id;J.render();J.saveDraft();J.go('bill');
  J.$('save').scrollIntoView&&0}
 function confirmOnce(btn,t,k='ok'){if(btn.dataset[k]){delete btn.dataset[k];return true}btn.dataset[k]=1;flashBtn(btn,t);setTimeout(()=>delete btn.dataset[k],4000);return false}
@@ -420,7 +436,7 @@ $('custList').addEventListener('click',e=>{const a=e.target.closest('[data-ce]')
 function dash(){rateUI();const t=today(),ym=t.slice(0,7);
  const ords=recs(K.ord),open=ords.filter(isOpenOrd),dueOrd=open.filter(o=>o.due&&o.due<=t),ready=open.filter(o=>ordStatus(o)[0]==='Ready');
  const jobs=recs(K.job).filter(j=>j.manual!=='Cancelled'),openJobs=jobs.filter(j=>!(n(j.rGross)>0)),lateJobs=openJobs.filter(j=>j.due&&j.due<t);
- let withK=0,oweK=0;for(const k of recs(K.kar)){const b=karBal(k.id).bal;if(b>0)withK+=b;else oweK-=b}
+ let withK=0,oweK=0;for(const k of recs(K.kar)){const b=karBal(k.id,'g').bal;if(b>0)withK+=b;else oweK-=b}
  const refd=ords.filter(refundDue),held=open.reduce((s,o)=>s+ordAdv(o),0)+refd.reduce((s,o)=>s+ordAdv(o),0),bills=S.bills.filter(b=>!b.f._cancelled),recv=bills.reduce((s,b)=>s+Math.max(n(b.t?.bal),0),0);
  const mon=bills.filter(b=>String(b.f.billDate).slice(0,7)===ym),sales=mon.reduce((s,b)=>s+n(b.t?.total),0),mg=mon.reduce((s,b)=>s+n(b.t?.margin),0);
  const openEst=recs(K.est).filter(r=>r.status!=='ordered'&&(!r.validTill||r.validTill>=t));
@@ -437,14 +453,14 @@ function dash(){rateUI();const t=today(),ym=t.slice(0,7);
 $('attn').addEventListener('click',e=>{const a=e.target.closest('[data-ao]'),b=e.target.closest('[data-ai]'),c=e.target.closest('[data-aj]');if(a)openOrder(byId(a.dataset.ao));if(b)invoiceFromOrder(byId(b.dataset.ai));if(c)openJob(byId(c.dataset.aj))});
 
 /* ---------------- invoice + costing sheet (internal) ---------------- */
-function costHTML(v){const c=J.calc(v),p=J.shopOf(v),est=v._doc==='est',money=x=>esc(R(x)),g3=x=>esc(n(x).toFixed(3)),pn=J.M().find(x=>String(+x.p)===String(+v.cPur));
+function costHTML(v){const c=J.calc(v),p=J.shopOf(v),est=v._doc==='est',money=x=>esc(R(x)),g3=x=>esc(n(x).toFixed(3)),pn=J.M().find(x=>+x.p===+v.cPur&&mtOf(x)===J.metalOf(v.iPurity));
  const row=(a,b,cl='')=>`<tr${cl?` class="${cl}"`:''}><td>${a}</td><td class="n">${b}</td></tr>`;
  const sale=[row(`Gold ${g3(c.totW)} g × ${money(c.rate)}/g <span class="note2">(net ${g3(c.net)} g + wastage ${g3(c.wG)} g, ${esc(c.wPct.toFixed(2))}%)</span>`,money(c.gold)),row('Making charges',money(c.mk)),
   c.stVal?row(`Stones ${c.stCt?esc(c.stCt.toFixed(2))+' ct':''}`,money(c.stVal)):'',c.st-c.stVal>0.0001?row('Setting / other stone charges',money(c.st-c.stVal)):'',c.disc?row(esc(c.discLbl),'− '+money(c.disc)):'',row('<b>Sale value before GST</b>','<b>'+money(c.sub)+'</b>','b'),
   c.gst?row(`GST ${esc(String(c.gstR))}%${c.ogBefore?' on '+money(c.taxable):''}`,money(c.gst)):'',row('Bill total',money(c.total)),
   c.ogCredit?row(`Old gold taken ${g3(c.ogNet)} g (credit)`,'− '+money(c.ogCredit)):'',c.adv?row('Advance received','− '+money(c.adv)):'',row(est?'Estimated balance':'Balance payable',money(c.bal))].join('');
  const stT=c.sl.length?c.sl.map(x=>`<tr><td>${esc(x.t)}${x.q?' · '+esc(x.q):''}${x.cert?' · '+esc(x.cert):''}</td><td class="n">${x.pc||''}</td><td class="n">${x.w.toFixed(3)} ${x.u}</td><td class="n">${money(x.r)}</td><td class="n">${money(x.val)}</td><td class="n">${money(x.cr)}</td><td class="n">${money(x.cost)}</td><td class="n" style="color:${x.val-x.cost<0?'#a12a1c':'inherit'}">${money(x.val-x.cost)}</td></tr>`).join('')+`<tr class="b"><td>Total</td><td></td><td class="n">${c.stCt?c.stCt.toFixed(3)+' ct':''}</td><td></td><td class="n">${money(c.stVal)}</td><td></td><td class="n">${money(c.stCost)}</td><td class="n">${money(c.stMg)}</td></tr>`:'';
- const fineT=[row(`Gross ${g3(c.gross)} g − actual stone ${g3(c.sa)} g = net`,g3(c.netC)+' g'),row(`Pure gold @ ${esc(pn?pn.n:(+v.cPur||0)+'%')}`,g3(c.pureW)+' g'),
+ const fineT=[J.metalOf(v.iPurity)==='s'?row('<b>Silver piece</b>',''):'',row(`Gross ${g3(c.gross)} g − actual stone ${g3(c.sa)} g = net`,g3(c.netC)+' g'),row(`Pure gold @ ${esc(pn?pn.n:(+v.cPur||0)+'%')}`,g3(c.pureW)+' g'),
   row(`Karigar charge (${v.sMode==='g'?esc(n(v.sVal)+' g'):esc(n(v.sVal)+'% of net')})`,g3(c.supW)+' g'),row(`<b>Fine gold required</b> <span class="note2">touch ${esc(c.touchPct.toFixed(2))}%</span>`,'<b>'+g3(c.fine)+' g</b>','b')].join('');
  const buy=c.pl.length?c.pl.map(x=>`<tr><td>${esc(x.d||'')}</td><td>${esc(x.tn)}</td><td class="n">${g3(x.gr)}</td><td class="n">${g3(x.g)}</td><td class="n">${money(x.r)}</td><td class="n">${money(x.amt)}</td></tr>`).join('')+`<tr class="b"><td colspan="3">Total bought</td><td class="n">${g3(c.boughtG)}</td><td class="n">${c.boughtG?money(c.avgR):''}</td><td class="n">${money(c.boughtAmt)}</td></tr>`:'<tr><td colspan="6">No gold purchase entered for this piece</td></tr>';
  const cost=[row('Gold used'+(c.excessG>0.0005?` <span class="note2">(excess ${g3(c.excessG)} g kept at average cost)</span>`:''),money(c.usedAmt)),
@@ -459,9 +475,9 @@ function costHTML(v){const c=J.calc(v),p=J.shopOf(v),est=v._doc==='est',money=x=
  return `<div class="cx" style="background:#1a1712;color:#e7c873">INTERNAL COSTING · NOT FOR THE CUSTOMER</div><div class="hd">${J.shopHead(p)}<div class="meta"><div class="ttl">COSTING SHEET</div><div>${est?'Estimate':'Invoice'} <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div>${v.joNo?`<div>Job order: ${esc(v.joNo)}</div>`:''}${v.supName?`<div>Karigar: ${esc(v.supName)}</div>`:''}</div></div><hr>
  <div><b>Customer:</b> ${esc(v.cName||'—')} · <b>Item:</b> ${esc(v.iDesc||'—')} (${esc(v.iPurity||'')}) · gross ${g3(c.gross)} g</div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px"><div><h3 style="font:600 14px Figtree;margin:8px 0 2px">1. What the customer pays</h3><table><tbody>${sale}</tbody></table></div>
- <div><h3 style="font:600 14px Figtree;margin:8px 0 2px">2. Fine gold the piece needs</h3><table><tbody>${fineT}</tbody></table></div></div>
+ <div><h3 style="font:600 14px Figtree;margin:8px 0 2px">2. Fine ${J.metalOf(v.iPurity)==='s'?'silver':'gold'} the piece needs</h3><table><tbody>${fineT}</tbody></table></div></div>
  ${stT?`<h3 style="font:600 14px Figtree;margin:14px 0 2px">Stones</h3><table class="stt"><thead><tr><th>Stone</th><th class="n">Pcs</th><th class="n">Weight</th><th class="n">Sale rate</th><th class="n">Sale</th><th class="n">Cost rate</th><th class="n">Cost</th><th class="n">Margin</th></tr></thead><tbody>${stT}</tbody></table>`:''}
- <h3 style="font:600 14px Figtree;margin:14px 0 2px">3. Gold bought for this piece</h3><table><thead><tr><th>Date</th><th>Type</th><th class="n">Grams</th><th class="n">Fine g</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${buy}</tbody></table>
+ <h3 style="font:600 14px Figtree;margin:14px 0 2px">3. ${J.metalOf(v.iPurity)==='s'?'Silver':'Gold'} bought for this piece</h3><table><thead><tr><th>Date</th><th>Type</th><th class="n">Grams</th><th class="n">Fine g</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${buy}</tbody></table>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div><h3 style="font:600 14px Figtree;margin:14px 0 2px">4. Cost</h3><table><tbody>${cost}</tbody></table></div>
  <div><h3 style="font:600 14px Figtree;margin:14px 0 2px">5. Margin</h3><table><tbody>${mg}</tbody></table></div></div>
  ${warn.length?`<div style="margin-top:12px;border:1px solid #d9b9a0;background:#fbf3ec;padding:8px 10px;border-radius:6px">${warn.map(x=>'• '+x).join('<br>')}</div>`:''}
@@ -473,6 +489,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
  if(g==='newEst'){J.newBill(false,'est');J.go('bill')}else if(g==='newOrd')newOrder();else if(g==='newJob')newJob();else if(g==='newBill'){J.newBill(false);J.go('bill')}else J.go(g)});
 function onGo(p){if(p==='bill'){rateHint();pickUI()}if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
 function refresh(){const p=(document.querySelector('.pane.on')||{}).id||'';onGo(p.replace('p-',''))}
+if(!S.prof._silv){S.prof._silv=1;const P=S.prof.purities||[];if(!P.some(x=>x.m==='s')){P.push({n:'Silver 999',p:99.9,m:'s'},{n:'Silver 925',p:92.5,m:'s'});S.prof.purities=P}J.saveProf();try{J.applyProf()}catch{}}
 window.JBF={jobStones,karStones,lockCheck,costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
 J.go(S.editing||S.docMode==='est'?'bill':'dash');
 })();
