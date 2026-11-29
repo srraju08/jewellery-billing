@@ -516,7 +516,7 @@ function merge(r){if(!r)return;const tomb={...LS.get('jb_tomb',{})};
   else{const keep=JSON.parse(JSON.stringify(nw));keep.history=[...(keep.history||[]),{savedAt:ol.savedAt,t:ol.t,f:ol.f,conflict:1}].slice(-20);keep.conflict=1;m.set(keep.id,keep)}}
  for(const [id,t] of Object.entries(tomb)){const b=m.get(id);if(b&&n(b.savedAt)<=t)m.delete(id)}
  S.bills=[...m.values()];
- {const mr=new Map(S.recs.map(x=>[x.id,x]));for(const x of r.recs||[]){if(!x||!x.id)continue;const l=mr.get(x.id);if(!l||n(x.savedAt)>n(l.savedAt))mr.set(x.id,x)}for(const [id,t] of Object.entries(tomb)){const x=mr.get(id);if(x&&n(x.savedAt)<=t)mr.delete(id)}S.recs=[...mr.values()];LS.set('jb_recs',S.recs)}
+ {const mr=new Map(S.recs.map(x=>[x.id,x]));for(let x of r.recs||[]){if(!x||!x.id)continue;const l=mr.get(x.id);const key=q=>[q.d,q.a,q.m,q.r].join('|');if(!l||n(x.savedAt)>n(l.savedAt)){/* two phones edited one order: keep every advance from both */if(l&&x.kind==='ord'){const seen=new Set((x.adv||[]).map(key));x={...x,adv:[...(x.adv||[]),...(l.adv||[]).filter(q=>!seen.has(key(q)))]}}mr.set(x.id,x)}else if(l.kind==='ord'&&n(x.savedAt)<n(l.savedAt)){const seen=new Set((l.adv||[]).map(key)),extra=(x.adv||[]).filter(q=>!seen.has(key(q)));if(extra.length)mr.set(l.id,{...l,adv:[...(l.adv||[]),...extra]})}}for(const [id,t] of Object.entries(tomb)){const x=mr.get(id);if(x&&n(x.savedAt)<=t)mr.delete(id)}S.recs=[...mr.values()];LS.set('jb_recs',S.recs)}
  if(r.prof&&n(r.prof._at)>n(S.prof._at))S.prof=Object.assign(JSON.parse(JSON.stringify(DEF)),r.prof);
  /* never reuse an invoice number another device already used */
  migrate();
@@ -805,12 +805,12 @@ $('costTog').onclick=()=>setHide(!document.body.classList.contains('hidecost'));
 setHide(LS.get('jb_hide',false));document.body.classList.add('onbill');
 $('dSum').onclick=()=>document.querySelector('.slip').scrollIntoView({behavior:'smooth',block:'start'});
 $('modeNew').onclick=()=>{newBill(false,'est');window.scrollTo(0,0)};
-window.JB={S,LS,$,esc,n,nf,R,G,today,fyOf,devPre,calc,read,fill,render,newBill,go,invHTML,invData,shopOf,shopHead,fixBrand,brand,MJ,words,printPages,makePdfBlob,pagesPdf,dl,loadPhoto,PHOTO,IDB,shrink,okPhoto,scheduleSync,saveDraft,purOpts,M,ensureOpt,list,purList,openDoc,shareDoc,saveProf,applyProf,flash,msg,rateFor,fineRate,modeUI,editUI};
+window.JB={_merge:merge,S,LS,$,esc,n,nf,R,G,today,fyOf,devPre,calc,read,fill,render,newBill,go,invHTML,invData,shopOf,shopHead,fixBrand,brand,MJ,words,printPages,makePdfBlob,pagesPdf,dl,loadPhoto,PHOTO,IDB,shrink,okPhoto,scheduleSync,saveDraft,purOpts,M,ensureOpt,list,purList,openDoc,shareDoc,saveProf,applyProf,flash,msg,rateFor,fineRate,modeUI,editUI};
 boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=1"></script>
+<script src="flow.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
