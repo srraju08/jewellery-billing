@@ -641,7 +641,7 @@ function newBill(withSample,mode){
  const base={billNo:nextNo(today()),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:'',pgst:S.prof.pGstReg?0:S.prof.pPurGst,mgst:S.prof.pGstReg?0:S.prof.pMkGst};
  base.rate=rateFor(base.iPurity)||'';if(!base.buyRate)base.buyRate=fineRate()||'';if(S.docMode==='est'){const d=new Date();d.setDate(d.getDate()+7);base.validTill=d.toISOString().slice(0,10);base._doc='est'}
  fill(withSample?Object.assign(base,sample):base);
- $('sampleNote').style.display=withSample?'':'none';render();
+ $('sampleNote').style.display=withSample?'':'none';render();try{dispatchEvent(new Event('jb:newBill'))}catch{}
 }
 function flash(btn,t){const o=btn.textContent;btn.textContent=t;setTimeout(()=>btn.textContent=o,1600)}
 async function save(btn){
@@ -864,7 +864,7 @@ boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=8"></script>
+<script src="flow.js?v=10"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

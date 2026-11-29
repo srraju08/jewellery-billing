@@ -78,7 +78,7 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <fieldset><legend>Order</legend><div class="row">
   <label>Order no.<input data-k="no"></label><label>Order date<input data-k="date" type="date"></label><label>Delivery due<input data-k="due" type="date"></label>
   <label data-only="saved">Status<select data-k="manual"><option value="">Automatic</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option></select></label>
-  <label data-only="cancel">Advance refunded on<input data-k="refDate" type="date"></label>
+  <label data-only="cancel">Advance / articles returned on<input data-k="refDate" type="date"></label>
  </div></fieldset>
  <fieldset><legend>Item</legend><div class="row">
   <label>Description<input data-k="iDesc"></label><label>Purity<select data-k="iPurity"></select></label><label>Expected weight (g)<input data-k="expWt" type="number" step="any" inputmode="decimal"></label>
@@ -92,6 +92,8 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <div class="pur"><div class="pt">Design photo</div><div class="phwrap"><div class="phbox" data-ph hidden><img alt="Design photo"><button type="button" class="x" data-phdel aria-label="Remove photo">×</button></div>
   <div class="bar"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" hidden data-phin></label><label class="btn">Gallery<input type="file" accept="image/*" hidden data-phin></label></div></div></div>
  </fieldset>
+ <fieldset><legend>Old gold / articles received</legend><p class="note" style="margin-top:0">Old jewellery the customer hands over now. It is adjusted in the invoice as old gold exchange. Leave the rate blank to value it at the rate on the billing day.</p>
+  <div class="lines2" id="ogoList"></div><button class="btn" type="button" id="ogoAdd" style="margin-top:8px">+ Add old article</button><div class="sum" id="ogoSum" hidden></div></fieldset>
  <fieldset><legend>Advance received</legend><div class="lines2" id="advList"></div><button class="btn" type="button" id="advAdd" style="margin-top:8px">+ Add advance</button>
   <div class="sum" id="ordSum"></div></fieldset>
  <div class="bar"><button class="btn pri" type="button" id="ordSave">Save order</button><button class="btn" type="button" id="ordRcpt">Order receipt</button><button class="btn" type="button" id="ordJob">Create job order</button><button class="btn gold" type="button" id="ordInv">Create invoice</button></div>
@@ -222,10 +224,14 @@ function jobCalc(j){const iss=(j.iss||[]).map(x=>({...x,fine:n(x.g)*n(x.t)/100,c
  return{iss,issFine,issCost,rcv,net,pure,chg,due,mk,bal:issFine-due,touch:net?(pure+chg)/net*100:0}}
 function jobStatus(j){if(j.manual==='Cancelled')return['Cancelled','warn'];if(n(j.rGross)>0)return['Received','ok'];if(j.due&&j.due<today())return['Overdue','warn'];return['With karigar','gold']}
 const liveBill=o=>{const b=o.billId&&S.bills.find(x=>x.id===o.billId);return b&&!b.f._cancelled?b:null};
+const ogoFields=[{k:'d',label:'Article',type:'text'},{k:'t',label:'Purity',type:'select',opts:()=>pctOpts(),def:()=>{const m=J.M().find(x=>+x.p===91.6)||J.M()[0];return m?String(+m.p):''}},{k:'g',label:'Gross g',type:'number'},{k:'s',label:'Stone / dust g',type:'number'},{k:'dv',label:'Wastage %',type:'number'},{k:'r',label:'Rate ₹/g (optional)',type:'number'}];
+const mktRate=t=>{const by=S.prof.rates&&S.prof.rates.by||{};return n(by[String(+t)])};
+function ogoCalc(o){const L=(o.og||[]).map(x=>{const net=Math.max(n(x.g)-n(x.s),0),dg=net*n(x.dv)/100,cw=net-dg,r=n(x.r)||mktRate(x.t);return{...x,net,dg,cw,fine:cw*n(x.t)/100,rate:r,fixed:!!n(x.r),val:cw*r}}).filter(x=>x.net>0);
+ return{L,net:L.reduce((s,x)=>s+x.net,0),cw:L.reduce((s,x)=>s+x.cw,0),val:L.reduce((s,x)=>s+x.val,0),open:L.some(x=>!x.fixed)}}
 function ordAdv(o){return(o.adv||[]).reduce((s,x)=>s+n(x.a),0)}
 function ordStatus(o){if(o.manual)return[o.manual,o.manual==='Cancelled'?'warn':'ok'];if(liveBill(o))return['Invoiced','ok'];const js=jobsOf(o).filter(j=>j.manual!=='Cancelled');
  if(js.some(j=>n(j.rGross)>0))return['Ready','ok'];if(js.length)return[o.due&&o.due<today()?'Overdue':'With karigar',o.due&&o.due<today()?'warn':'gold'];return[o.due&&o.due<today()?'Overdue':'Booked',o.due&&o.due<today()?'warn':'gold']}
-const refundDue=o=>o.manual==='Cancelled'&&!o.refDate&&ordAdv(o)>0;
+const refundDue=o=>o.manual==='Cancelled'&&!o.refDate&&(ordAdv(o)>0||(o.og||[]).some(x=>n(x.g)>0));
 const isOpenOrd=o=>!['Invoiced','Delivered','Cancelled'].includes(ordStatus(o)[0]);
 function newOrder(opt={}){const e=opt.fromEst;const f=e?e.f:{};
  const ec=e?J.calc(f):null,ks=recs(K.kar),kAvg=ks.length?ks.reduce((s,k)=>s+(k.mkMode==='perg'?n(k.mkVal)*n(f.gross||0):n(k.mkVal)),0)/ks.length:0,chAvg=ks.filter(k=>k.sMode!=='g'&&n(k.sVal)).map(k=>n(k.sVal));
@@ -234,17 +240,19 @@ function newOrder(opt={}){const e=opt.fromEst;const f=e?e.f:{};
 function openOrder(o){OF=JSON.parse(JSON.stringify(o));loadOrderForm();J.go('ordf')}
 function loadOrderForm(){fs(ordForm,'iPurity','');ordForm.querySelector('[data-k="iPurity"]').innerHTML=purityOpts(OF.iPurity);
  for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])fs(ordForm,k,OF[k]);
+ $('ogoList').innerHTML='';(OF.og||[]).forEach(x=>$('ogoList').append(lineRow(ogoFields,x)));
  $('advList').innerHTML='';(OF.adv||[]).forEach(a=>$('advList').append(lineRow(advFields,a)));
  $('ordTitle').textContent=OF.id?'Order '+OF.no:'New order';$('ordMsg').textContent='';ordPhoto();ordSum();ordLinks()}
-function readOrder(){for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])OF[k]=fv(ordForm,k);OF.adv=readLines($('advList')).filter(a=>n(a.a)>0);return OF}
+function readOrder(){for(const k of ['no','date','due','manual','cName','cPhone','cAddr','iDesc','iPurity','expWt','lockOn','lockRate','notes','refDate','wPct','mkCh','mkEst','chEst'])OF[k]=fv(ordForm,k);OF.adv=readLines($('advList')).filter(a=>n(a.a)>0);OF.og=readLines($('ogoList')).filter(x=>n(x.g)>0);return OF}
 function lockCheck(o){const rate=n(o.lockRate),wt=n(o.expWt),fr=J.fineRate();if(!o.lockOn||!rate||!wt||!fr)return null;
  const pur=pctOf(o.iPurity),touch=(pur+n(o.chEst))/100,reg=!!S.prof.pGstReg,pg=reg?0:n(S.prof.pPurGst),mg=reg?0:n(S.prof.pMkGst),w=n(o.wPct)/100;
  const goldCost=wt*touch*fr*(1+pg/100),mkCost=n(o.mkEst)*(1+mg/100),cost=goldCost+mkCost,sale=wt*(1+w)*rate+n(o.mkCh),margin=sale-cost,be=(cost-n(o.mkCh))/(wt*(1+w));
  return{sale,cost,margin,pct:sale?margin/sale*100:0,be,fr,touch,miss:[!n(o.chEst)&&'karigar charge',!n(o.mkEst)&&'karigar making'].filter(Boolean)}}
-function ordSum(){readOrder();ordForm.querySelectorAll('[data-only=saved]').forEach(e=>e.hidden=!OF.id);ordForm.querySelectorAll('[data-only=cancel]').forEach(e=>e.hidden=OF.manual!=='Cancelled');const adv=ordAdv(OF),cash=OF.adv.filter(a=>a.m==='Cash').reduce((s,a)=>s+n(a.a),0),[st,cl]=OF.id?ordStatus(OF):['New','gold'];const est=OF.estId&&byId(OF.estId);
+function ordSum(){readOrder();{const g=ogoCalc(OF),b=$('ogoSum');b.hidden=!g.L.length;b.innerHTML=g.L.map(x=>`<div class="ln sub"><span>${esc(x.d||'Old article')}: ${esc(G(x.net))} net − ${esc(G(x.dg))} wastage = ${esc(G(x.cw))}</span><span>${x.rate?esc(R(x.val))+(x.fixed?'':' today'):'rate at billing'}</span></div>`).join('')+(g.L.length?`<div class="ln tot"><span>Old gold to adjust ${esc(G(g.cw))}</span><span>${g.val?'≈ '+esc(R(g.val)):''}</span></div>${g.open?'<div class="note" style="margin:4px 0 0">Valued at today\'s rate for now; the invoice uses the rate on the billing day unless you enter a rate.</div>':''}`:'')}ordForm.querySelectorAll('[data-only=saved]').forEach(e=>e.hidden=!OF.id);ordForm.querySelectorAll('[data-only=cancel]').forEach(e=>e.hidden=OF.manual!=='Cancelled');const adv=ordAdv(OF),cash=OF.adv.filter(a=>a.m==='Cash').reduce((s,a)=>s+n(a.a),0),[st,cl]=OF.id?ordStatus(OF):['New','gold'];const est=OF.estId&&byId(OF.estId);
  $('ordSum').innerHTML=`<div class="ln"><span>Status</span><span class="chip ${cl}">${esc(st)}</span></div>${est?`<div class="ln"><span>Estimate ${esc(est.no)}</span><span>${esc(R(n(est.total)))}</span></div>`:''}<div class="ln tot"><span>Total advance</span><span>${esc(R(adv))}</span></div>${OF.lockOn&&n(OF.lockRate)?`<div class="ln sub"><span>Rate locked</span><span>${esc(R(n(OF.lockRate)))}/g</span></div>`:''}${(()=>{const L=lockCheck(OF);if(!L)return OF.lockOn&&!J.fineRate()?'<div class="w">Set today\'s 24K rate on the Today screen to check this locked rate against cost.</div>':'';const bad=L.margin<0,thin=!bad&&L.pct<3;
-  return `<div class="costing"><div class="ln"><span>Expected cost at ${esc(R(L.fr))}/g fine (touch ${esc((L.touch*100).toFixed(2))}%)</span><span>${esc(R(L.cost))}</span></div><div class="ln"><span>Expected sale at locked rate</span><span>${esc(R(L.sale))}</span></div><div class="ln tot"><span>Expected margin</span><span style="color:${bad?'var(--warn)':'inherit'}">${esc(R(L.margin))} · ${esc(L.pct.toFixed(1))}%</span></div><div class="ln sub"><span>Break-even locked rate</span><span>${esc(R(L.be))}/g</span></div>${bad?`<div class="w">Locked rate is below cost. Lock at least ${esc(R(Math.ceil(L.be)))}/g, or raise wastage or making.</div>`:thin?`<div class="w">Thin margin: under 3% of the sale.</div>`:''}${L.miss.length?`<div class="note" style="margin:4px 0 0">Enter expected ${L.miss.join(' and ')} for an accurate check.</div>`:''}</div>`})()}${refundDue(OF)?'<div class="w">Order cancelled: refund the advance, or move it to another order, then enter the refund date.</div>':''}${cash>=200000?'<div class="w">Cash advance of '+esc(R(cash))+' from one person: Section 269ST bars receiving ₹2,00,000 or more in cash.</div>':''}`}
+  return `<div class="costing"><div class="ln"><span>Expected cost at ${esc(R(L.fr))}/g fine (touch ${esc((L.touch*100).toFixed(2))}%)</span><span>${esc(R(L.cost))}</span></div><div class="ln"><span>Expected sale at locked rate</span><span>${esc(R(L.sale))}</span></div><div class="ln tot"><span>Expected margin</span><span style="color:${bad?'var(--warn)':'inherit'}">${esc(R(L.margin))} · ${esc(L.pct.toFixed(1))}%</span></div><div class="ln sub"><span>Break-even locked rate</span><span>${esc(R(L.be))}/g</span></div>${bad?`<div class="w">Locked rate is below cost. Lock at least ${esc(R(Math.ceil(L.be)))}/g, or raise wastage or making.</div>`:thin?`<div class="w">Thin margin: under 3% of the sale.</div>`:''}${L.miss.length?`<div class="note" style="margin:4px 0 0">Enter expected ${L.miss.join(' and ')} for an accurate check.</div>`:''}</div>`})()}${refundDue(OF)?'<div class="w">Order cancelled: return the advance and any old articles (or move them to another order), then enter the date returned.</div>':''}${cash>=200000?'<div class="w">Cash advance of '+esc(R(cash))+' from one person: Section 269ST bars receiving ₹2,00,000 or more in cash.</div>':''}`}
 ordForm.addEventListener('input',ordSum);ordForm.addEventListener('change',ordSum);
+$('ogoAdd').onclick=()=>{$('ogoList').append(lineRow(ogoFields,{}));ordSum()};
 $('advAdd').onclick=()=>{$('advList').append(lineRow(advFields,{}));ordSum()};
 function ordLinks(){if(!OF.id){$('ordLinks').innerHTML='';return}const js=jobsOf(OF),bill=liveBill(OF);
  $('ordLinks').innerHTML=js.map(j=>{const [st,cl]=jobStatus(j),k=byId(j.karId);return `<div class="card"><div class="t"><b>Job ${esc(j.no)}</b><span class="chip ${cl}">${st}</span></div><div class="m">${esc(k?k.name:'—')} · due ${esc(j.due||'—')}${n(j.rGross)>0?' · received '+esc(G(n(j.rGross))):''}</div><div class="bar"><button class="btn" data-oj="${esc(j.id)}">Open job</button></div></div>`}).join('')+
@@ -264,16 +272,17 @@ function ordReceiptHTML(o){const p=J.shopOf(null),adv=ordAdv(o),ph=J.PHOTO[o.pho
  <div><b>Customer:</b> ${esc(o.cName)}${o.cPhone?' · '+esc(o.cPhone):''}</div>${o.cAddr?`<div>${esc(o.cAddr)}</div>`:''}
  <table><thead><tr><th>Item</th><th>Purity</th><th class="n">Expected weight</th><th>Gold rate</th></tr></thead><tbody><tr><td>${esc(o.iDesc)}${o.notes?'<div class="note2">'+esc(o.notes)+'</div>':''}</td><td>${esc(o.iPurity)}</td><td class="n">${n(o.expWt)?esc(G(n(o.expWt))):'—'}</td><td>${o.lockOn&&n(o.lockRate)?'Locked at '+esc(R(n(o.lockRate)))+'/g':'Rate on delivery day'}</td></tr></tbody></table>
  <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Design"></div>`:''}<table><thead><tr><th>Advance date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody>${(o.adv||[]).map(a=>`<tr><td>${esc(a.d)}</td><td>${esc(a.m)}${a.r?' · '+esc(a.r):''}</td><td class="n">${esc(R(n(a.a)))}</td></tr>`).join('')||'<tr><td colspan="3">No advance yet</td></tr>'}<tr class="b"><td colspan="2">Total advance received</td><td class="n">${esc(R(adv))}</td></tr></tbody></table></div>
+ ${(()=>{const g=ogoCalc(o);return g.L.length?`<table style="margin-top:12px"><thead><tr><th>Old article received</th><th>Purity</th><th class="n">Gross g</th><th class="n">Stone g</th><th class="n">Wastage</th><th class="n">Credited g</th><th class="n">Rate</th></tr></thead><tbody>${g.L.map(x=>{const pn=J.M().find(m=>String(+m.p)===String(x.t));return `<tr><td>${esc(x.d||'Old article')}</td><td>${esc(pn?pn.n:x.t+'%')}</td><td class="n">${n(x.g).toFixed(3)}</td><td class="n">${n(x.s).toFixed(3)}</td><td class="n">${n(x.dv)?esc(n(x.dv)+'%'):'—'}</td><td class="n">${x.cw.toFixed(3)}</td><td class="n">${x.fixed?esc(R(x.rate))+'/g':'On billing day'}</td></tr>`}).join('')}<tr class="b"><td colspan="5">Total old gold to adjust</td><td class="n">${g.cw.toFixed(3)}</td><td></td></tr></tbody></table>`:''})()}
  <div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(J.words(adv))} only</div>
- <p class="note2" style="margin-top:12px">The advance will be adjusted in the final invoice, which is made on the actual weight of the finished piece. Please bring this receipt at delivery.</p><div class="sig">Authorised signatory</div>`}
+ <p class="note2" style="margin-top:12px">${(o.og||[]).length?'The old articles listed above are received for exchange and will be credited in the final invoice at their net weight after wastage. ':''}The advance will be adjusted in the final invoice, which is made on the actual weight of the finished piece. Please bring this receipt at delivery.</p><div class="sig">Authorised signatory</div>`}
 $('ordRcpt').onclick=async e=>{if(!OF.id&&!saveOrder(e.currentTarget))return;readOrder();const o=OF;
- await J.openDoc({photos:[o.photo],build:()=>[ordReceiptHTML(o)],file:'Order-'+o.no.replace(/[\/\\]/g,'-')+'.pdf',phone:o.cPhone,text:`${shopName()} · Order ${o.no}\n${o.iDesc} (${o.iPurity})\nAdvance received ${R(ordAdv(o))}\nDelivery by ${o.due||'—'}`})};
+ await J.openDoc({photos:[o.photo],build:()=>[ordReceiptHTML(o)],file:'Order-'+o.no.replace(/[\/\\]/g,'-')+'.pdf',phone:o.cPhone,text:`${shopName()} · Order ${o.no}\n${o.iDesc} (${o.iPurity})\nAdvance received ${R(ordAdv(o))}${ogoCalc(o).L.length?'\nOld gold received '+G(ogoCalc(o).cw)+' (after wastage)':''}\nDelivery by ${o.due||'—'}`})};
 $('ordJob').onclick=e=>{if(!OF.id&&!saveOrder(e.currentTarget))return;readOrder();newJob({ord:OF})};
 $('ordInv').onclick=async e=>{if(!OF.id&&!saveOrder(e.currentTarget))return;readOrder();invoiceFromOrder(OF)};
 function ordList(){const q=$('ordQ').value.trim().toLowerCase(),f=$('ordF').value;
  const L=recs(K.ord).filter(o=>(f==='all'||isOpenOrd(o))&&(!q||[o.no,o.cName,o.cPhone,o.iDesc].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
  $('ordList').innerHTML=L.length?L.map(o=>{const [st,cl]=ordStatus(o);return `<div class="card"><div class="t"><b>${esc(o.cName)}</b><span class="chip ${cl}">${esc(st)}</span></div>
- <div class="m">${esc(o.no)} · ${esc(o.iDesc||'')} · due ${esc(o.due||'—')} · advance ${esc(R(ordAdv(o)))}</div><div class="bar"><button class="btn" data-o="${esc(o.id)}">Open</button></div></div>`}).join(''):'<div class="empty">No orders here. Tap <b>New order</b>, or convert an estimate.</div>'}
+ <div class="m">${esc(o.no)} · ${esc(o.iDesc||'')} · due ${esc(o.due||'—')} · advance ${esc(R(ordAdv(o)))}${ogoCalc(o).L.length?' · old gold '+esc(G(ogoCalc(o).cw)):''}</div><div class="bar"><button class="btn" data-o="${esc(o.id)}">Open</button></div></div>`}).join(''):'<div class="empty">No orders here. Tap <b>New order</b>, or convert an estimate.</div>'}
 $('ordQ').addEventListener('input',ordList);$('ordF').addEventListener('change',ordList);
 $('ordList').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)openOrder(byId(b.dataset.o))});
 
@@ -358,15 +367,15 @@ $('karList').addEventListener('click',e=>{const b=e.target.closest('[data-a=sett
  putRec({id:uid('t'),kind:K.ktx,karId:b.dataset.k,d:v('d')||today(),ret:v('ret'),give:v('give'),paid:v('paid'),note:v('note')});karList()});
 
 /* ---------------- invoice from order ---------------- */
-function invoiceFromOrder(o){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.id;J.render();J.go('bill');return}}
+function invoiceFromOrder(o,btn){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.id;J.render();J.go('bill');return}}
  const js=jobsOf(o).filter(j=>j.manual!=='Cancelled'),j=js.find(x=>n(x.rGross)>0);
- if(!j&&!confirmOnce($('ordInv'),'No piece received yet. Tap again to bill anyway'))return;
+ if(!j&&!confirmOnce(btn||$('ordInv'),'No piece received yet. Tap again to bill anyway'))return;
  const e=o.estId&&byId(o.estId),ef=e?e.f:{},k=j&&byId(j.karId),c=j&&jobCalc(j),last=(o.adv||[]).slice(-1)[0];
  J.newBill(false);
  const v={cName:o.cName,cPhone:o.cPhone,cAddr:o.cAddr,iDesc:o.iDesc,iPurity:o.iPurity,
   gross:j?j.rGross:(o.expWt||''),stoneB:j?(j.rStone||0):'',stoneA:j?(j.rStone||0):'',
   ...(o.wPct!==''&&o.wPct!=null?{wMode:'pct',wVal:o.wPct}:{wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||''}),...(o.mkCh!==''&&o.mkCh!=null?{mMode:'fixed',mVal:o.mkCh}:{mMode:ef.mMode||'fixed',mVal:ef.mVal||''}),stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
-  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
+  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',og:(o.og||[]).filter(x=>n(x.g)>0).map(x=>{const pn=J.M().find(m=>String(+m.p)===String(x.t));return{d:x.d||'Old article',t:x.t,tn:pn?pn.n:'',g:x.g,s:x.s||'',dm:'pct',dv:x.dv||'',r:n(x.r)?x.r:(mktRate(x.t)||''),u:'stock'}}),
   joNo:j?j.no:'',supName:k?k.name:'',cPur:j?j.cPur:'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate()||'',
   stones:j&&jobStones(j).length?jobStones(j).map(m=>{const ms=J.SM().find(x=>x.n===m.t)||{},es=(ef.stones||[]).find(x=>x.t===m.t)||{};return{t:m.t,u:m.u,pc:m.pc||'',w:+m.w.toFixed(3),r:es.r||ms.r||'',q:es.q||'',cert:es.cert||'',cr:m.cr?+m.cr.toFixed(2):(ms.cr||'')}}):(ef.stones||[]),
   purch:j?(j.iss||[]).map(x=>({d:x.d,t:x.t,tn:(J.M().find(m=>String(+m.p)===String(x.t))||{}).n||'',m:'g',val:x.g,rate:x.r})):[]};
@@ -374,6 +383,22 @@ function invoiceFromOrder(o){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.
  J.$('save').scrollIntoView&&0}
 function confirmOnce(btn,t,k='ok'){if(btn.dataset[k]){delete btn.dataset[k];return true}btn.dataset[k]=1;flashBtn(btn,t);setTimeout(()=>delete btn.dataset[k],4000);return false}
 window.addEventListener('jb:billSaved',e=>{const b=e.detail,oid=b&&b.f&&b.f._ord;if(!oid)return;const o=byId(oid);if(o&&o.billId!==b.id)putRec({...o,billId:b.id})});
+
+/* ---------------- new bill: pick from an open order ---------------- */
+document.getElementById('sampleNote').insertAdjacentHTML('afterend','<div id="ordPick" class="card" hidden style="margin-bottom:14px"></div>');
+function pickUI(){const box=$('ordPick');if(!box)return;const v=J.read();
+ if(S.docMode!=='bill'||S.editing||S.link){box.hidden=true;return}
+ const ph=String(v.cPhone||'').replace(/\D/g,'').slice(-10),nm=String(v.cName||'').trim().toLowerCase();
+ let L=recs(K.ord).filter(o=>isOpenOrd(o));const typed=nm.length>=2||ph.length>=4;
+ if(typed)L=L.filter(o=>(ph.length>=4&&String(o.cPhone||'').replace(/\D/g,'').includes(ph))||(nm.length>=2&&String(o.cName||'').toLowerCase().includes(nm)));
+ if(!L.length||(n(v.gross)>0&&!typed)){box.hidden=true;return}
+ const rank=o=>{const st=ordStatus(o)[0];return st==='Ready'?0:st==='Overdue'?1:2};L.sort((a,b)=>rank(a)-rank(b)||String(a.due).localeCompare(String(b.due)));
+ box.hidden=false;const html=`<div class="t"><b>${typed?(L.length===1?esc(L[0].cName)+' has an open order':'Open orders for this customer'):'Bill from an order?'}</b><span class="note" style="margin:0">${typed?'':'or fill the form for a walk-in sale'}</span></div>
+ <div class="cards" style="margin-top:8px">${L.slice(0,6).map(o=>{const [st,cl]=ordStatus(o);return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><div><b>${esc(o.cName)}</b> <span class="chip ${cl}">${esc(st)}</span><div class="m" style="margin:2px 0 0">${esc(o.no)} · ${esc(o.iDesc||'')} · advance ${esc(R(ordAdv(o)))}${(o.og||[]).length?' · old gold '+esc(G(ogoCalc(o).cw)):''}</div></div><button class="btn gold" type="button" data-pick="${esc(o.id)}">Bill this order</button></div>`}).join('')}${L.length>6?`<div class="m">${L.length-6} more: type the customer's name or phone to find them.</div>`:''}</div>`;if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}}
+$('ordPick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const o=byId(b.dataset.pick);if(o)invoiceFromOrder(o,b);if(S.link)pickUI()}});
+document.getElementById('f').addEventListener('input',e=>{if(['cName','cPhone','gross'].includes(e.target.id))pickUI()});
+addEventListener('jb:newBill',()=>setTimeout(pickUI));addEventListener('jb:billSaved',()=>setTimeout(pickUI));
+setInterval(()=>{if(document.getElementById('p-bill').classList.contains('on'))pickUI()},1200);
 
 /* ---------------- customers ---------------- */
 function custData(){const M=new Map();const add=(name,phone,kind,item)=>{if(!name&&!phone)return;const key=custKey(name,phone);if(!M.has(key))M.set(key,{name,phone,est:[],ord:[],bill:[]});const c=M.get(key);if(name&&!c.name)c.name=name;if(phone&&!c.phone)c.phone=phone;c[kind].push(item)};
@@ -446,7 +471,7 @@ $('invCost').onclick=async()=>{const v=J.read();await J.openDoc({photos:[S.photo
 /* ---------------- navigation ---------------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.closest('.tabs'))return;const g=b.dataset.go;
  if(g==='newEst'){J.newBill(false,'est');J.go('bill')}else if(g==='newOrd')newOrder();else if(g==='newJob')newJob();else if(g==='newBill'){J.newBill(false);J.go('bill')}else J.go(g)});
-function onGo(p){if(p==='bill')rateHint();if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
+function onGo(p){if(p==='bill'){rateHint();pickUI()}if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
 function refresh(){const p=(document.querySelector('.pane.on')||{}).id||'';onGo(p.replace('p-',''))}
 window.JBF={jobStones,karStones,lockCheck,costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
 J.go(S.editing||S.docMode==='est'?'bill':'dash');
