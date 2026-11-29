@@ -206,7 +206,7 @@ details[open]>summary::before{transform:rotate(45deg)}
  <fieldset><legend>Sale pricing</legend><div class="row">
   <label>Wastage in<select id="wMode"><option value="g">Grams</option><option value="pct">% of net wt</option></select></label>
   <label id="wLbl">Wastage (g)<input id="wVal" type="number" step="any" inputmode="decimal"></label>
-  <label>Gold rate ₹/g <small>for this bill</small><input id="rate" type="number" step="any" inputmode="decimal"></label>
+  <label>Gold rate ₹/g<input id="rate" type="number" step="any" inputmode="decimal"></label>
   <label>Making charge as<select id="mMode"><option value="fixed">Fixed ₹</option><option value="perg">₹ per gram (net)</option><option value="pct">% of gold value</option></select></label>
   <label>Making charge<input id="mVal" type="number" step="any" inputmode="decimal"></label>
   <label>Setting / other stone charges ₹ <small>optional</small><input id="stoneAmt" type="number" step="any" inputmode="decimal"></label>
@@ -639,7 +639,7 @@ function applyProf(){refreshMasters();$('pDevPre').value=devPre();for(const k of
 function newBill(withSample,mode){
  S.editing=null;S.docMode=mode==='est'?'est':'bill';S.link=null;try{localStorage.removeItem('jb_draft')}catch{}
  const base={billNo:nextNo(today()),billDate:today(),cName:'',cPhone:'',cPan:'',cAddr:'',iDesc:'',iPurity:'22K (916)',iHuid:'',gross:'',stoneB:'',wMode:S.prof.pWMode,wVal:'',mMode:'fixed',mVal:'',stoneAmt:'',dMode:'none',dVal:'',gstOn:S.prof.pGstReg,gstRate:S.prof.pGstRate,advance:'',advMode:'UPI',balMode:'UPI',joNo:'',supName:'',stoneA:'',cPur:S.prof.pCPur,sMode:S.prof.pSMode,sVal:S.prof.pSVal,og:[],purch:[],buyRate:$('buyRate').value||'',mkCost:'',otherCost:'',pgst:S.prof.pGstReg?0:S.prof.pPurGst,mgst:S.prof.pGstReg?0:S.prof.pMkGst};
- base.rate='';if(!base.buyRate)base.buyRate=fineRate()||'';if(S.docMode==='est'){const d=new Date();d.setDate(d.getDate()+7);base.validTill=d.toISOString().slice(0,10);base._doc='est'}
+ base.rate=rateFor(base.iPurity)||'';if(!base.buyRate)base.buyRate=fineRate()||'';if(S.docMode==='est'){const d=new Date();d.setDate(d.getDate()+7);base.validTill=d.toISOString().slice(0,10);base._doc='est'}
  fill(withSample?Object.assign(base,sample):base);
  $('sampleNote').style.display=withSample?'':'none';render();
 }
@@ -864,7 +864,7 @@ boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=7"></script>
+<script src="flow.js?v=8"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

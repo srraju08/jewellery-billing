@@ -51,11 +51,11 @@ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin',`
  <div class="hbar"><h2>Today</h2></div>
  <div class="qa"><button class="btn gold" data-go="newEst">New estimate</button><button class="btn" data-go="newOrd">New order</button><button class="btn" data-go="newJob">New job order</button><button class="btn" data-go="newBill">New bill</button></div>
  <h3 class="sec">Needs attention</h3><div class="cards" id="attn"></div>
- <h3 class="sec">Market rate for costing</h3>
- <details id="rateDet"><summary><span id="rateHead">Today's market rate</span><span class="rs" id="rateMsg"></span></summary>
+ <h3 class="sec">Gold rate</h3>
+ <details id="rateDet"><summary><span id="rateHead">Today's gold rate</span><span class="rs" id="rateMsg"></span></summary>
   <div class="rates" id="rateBox" style="margin-top:6px"></div>
   <div class="bar" style="margin-top:10px"><button class="btn pri" type="button" id="rateSave">Save rates</button></div>
-  <p class="note" style="margin:8px 0 0">Market rates in ₹ per gram, used for <b>costing only</b>: your gold cost, the costing sheet and the rate-lock warning. The selling rate is entered on each estimate, order and bill.</p></details>
+  <p class="note" style="margin:8px 0 0">Enter today's pure gold rate and every purity's rate is worked out from it. New estimates and bills start with the rate for their purity; change it on any bill when needed. It is also your gold cost on the costing sheet.</p></details>
  <h3 class="sec">Work in progress</h3><div class="kp" id="kpiW"></div>
  <h3 class="sec">Money</h3><div class="kp" id="kpiM"></div>
 </section>
@@ -171,14 +171,26 @@ function photoBlock(form,get,set){const box=form.querySelector('[data-ph]'),img=
  box.querySelector('[data-phdel]').onclick=()=>{set(null);show()};return show}
 
 /* ---------------- daily rates ---------------- */
-function rateUI(){const r=S.prof.rates||{},by=r.by||{};
- $('rateBox').innerHTML=J.M().map(x=>`<label>${esc(x.n)}<input data-rp="${esc(String(+x.p))}" type="number" step="any" inputmode="decimal" value="${esc(by[String(+x.p)]??'')}"></label>`).join('');
+const basePur=()=>{const m=J.M().slice().sort((a,b)=>b.p-a.p)[0];return m||{n:'24K (999)',p:99.9}};
+function rateUI(){const r=S.prof.rates||{},by=r.by||{},b=basePur(),base=n(r.base)||n(by[String(+b.p)]);
+ $('rateBox').innerHTML=`<label style="grid-column:1/-1">Pure gold rate · ${esc(b.n)} ₹ per gram<input id="rateBase" type="number" step="any" inputmode="decimal" value="${base||''}"></label><div id="rateDer" style="grid-column:1/-1"></div>`;
+ const der=()=>{const v=n($('rateBase').value);$('rateDer').innerHTML=v?`<div class="sum" style="margin:0">${J.M().slice().sort((a,c)=>c.p-a.p).map(x=>`<div class="ln${x===b?'':' sub'}"><span>${esc(x.n)}</span><span>${esc(R(Math.round(v*x.p/b.p)))}/g</span></div>`).join('')}</div>`:''};
+ $('rateBase').addEventListener('input',der);der();
  const old=r.date&&r.date!==today(),set=r.date&&!old;$('rateMsg').textContent=r.date?(old?'Last set '+r.date+', update':'Set today ✓'):'Not set, tap to enter';$('rateMsg').style.color=set?'var(--ok)':'var(--warn)';
- const top=J.M().filter(x=>by[String(+x.p)]).sort((a,b)=>b.p-a.p).slice(0,2);$('rateHead').textContent=top.length?top.map(x=>x.n.split(' ')[0]+' '+R(by[String(+x.p)])).join('  ·  '):"Today's market rate";if(!set)$('rateDet').open=true}
-$('rateSave').onclick=async()=>{const by={};$('rateBox').querySelectorAll('[data-rp]').forEach(e=>{if(n(e.value)>0)by[e.dataset.rp]=n(e.value)});
- const bad=Object.values(by).some(v=>v<500||v>50000);if(bad){$('rateMsg').textContent='A rate looks wrong: enter ₹ per gram.';$('rateMsg').style.color='var(--warn)';return}
- S.prof.rates={date:today(),by};await J.saveProf();rateUI();$('rateDet').open=false;
- if(!S.editing&&!$('buyRate').value){$('buyRate').value=J.fineRate()||'';J.render()}}
+ $('rateHead').textContent=base?b.n.split(' ')[0]+' '+R(base)+'/g':"Today's gold rate";if(!set)$('rateDet').open=true}
+$('rateSave').onclick=async()=>{const v=n($('rateBase').value),b=basePur();
+ if(!(v>=500&&v<=50000)){$('rateMsg').textContent='Enter the pure gold rate in ₹ per gram.';$('rateMsg').style.color='var(--warn)';return}
+ const by={};for(const x of J.M())by[String(+x.p)]=Math.round(v*x.p/b.p);
+ S.prof.rates={date:today(),base:v,basePur:+b.p,by};await J.saveProf();rateUI();$('rateDet').open=false;rateHint();
+ if(!S.editing){if(!S.link){const r=J.rateFor($('iPurity').value);if(r)$('rate').value=r}if(!$('buyRate').value)$('buyRate').value=J.fineRate()||'';J.render()}}
+/* market-rate hint under the bill's selling rate: reference only, one tap to use */
+$('rate').closest('label').insertAdjacentHTML('afterend','<div id="rateHint" class="note" style="margin:-4px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>');
+function rateHint(){const h=$('rateHint');if(!h)return;const pr=$('iPurity').value,mr=J.rateFor(pr),r=S.prof.rates||{};
+ if(!mr){h.innerHTML='';return}const stale=r.date!==today();
+ h.innerHTML=`<span>Market ${esc(pr)}: <b>${esc(R(mr))}/g</b>${stale?' (set '+esc(r.date)+')':''}</span>${n($('rate').value)===mr?'':'<button type="button" class="btn" id="rateUse" style="min-height:44px;padding:4px 14px;font-size:14px">Use</button>'}`}
+document.addEventListener('click',e=>{if(e.target.id==='rateUse'){$('rate').value=J.rateFor($('iPurity').value);J.render();J.saveDraft();rateHint()}});
+$('iPurity').addEventListener('change',()=>{if(!S.editing&&!S.link){const r=J.rateFor($('iPurity').value);if(r){$('rate').value=r;J.render();J.saveDraft()}}rateHint()});$('rate').addEventListener('input',rateHint);
+new MutationObserver(rateHint).observe($('billNo'),{attributes:true});setInterval(()=>{if(document.getElementById('p-bill').classList.contains('on'))rateHint()},1500);
 
 /* ---------------- estimates ---------------- */
 function saveEst(btn){const v=J.read(),c=J.calc(v);v._doc='est';
@@ -217,7 +229,7 @@ const refundDue=o=>o.manual==='Cancelled'&&!o.refDate&&ordAdv(o)>0;
 const isOpenOrd=o=>!['Invoiced','Delivered','Cancelled'].includes(ordStatus(o)[0]);
 function newOrder(opt={}){const e=opt.fromEst;const f=e?e.f:{};
  const ec=e?J.calc(f):null,ks=recs(K.kar),kAvg=ks.length?ks.reduce((s,k)=>s+(k.mkMode==='perg'?n(k.mkVal)*n(f.gross||0):n(k.mkVal)),0)/ks.length:0,chAvg=ks.filter(k=>k.sMode!=='g'&&n(k.sVal)).map(k=>n(k.sVal));
- OF={wPct:ec?+ec.wPct.toFixed(2):'',mkCh:ec?+(ec.mk).toFixed(2):'',mkEst:kAvg?Math.round(kAvg):'',chEst:f.sMode==='pct'&&n(f.sVal)?f.sVal:chAvg.length?+(chAvg.reduce((a,b)=>a+b,0)/chAvg.length).toFixed(2):(S.prof.pSMode==='pct'&&S.prof.pSVal||''),id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
+ OF={wPct:ec?+ec.wPct.toFixed(2):'',mkCh:ec?+(ec.mk).toFixed(2):'',mkEst:kAvg?Math.round(kAvg):'',chEst:f.sMode==='pct'&&n(f.sVal)?f.sVal:chAvg.length?+(chAvg.reduce((a,b)=>a+b,0)/chAvg.length).toFixed(2):(S.prof.pSMode==='pct'&&S.prof.pSVal||''),id:null,kind:K.ord,no:nextSeries('ORD',K.ord,today()),date:today(),due:addDays(today(),14),cName:f.cName||'',cPhone:f.cPhone||'',cAddr:f.cAddr||'',iDesc:f.iDesc||'',iPurity:f.iPurity||'22K (916)',expWt:f.gross||'',lockOn:false,lockRate:f.rate||J.rateFor(f.iPurity||'22K (916)')||'',notes:'',photo:f.photo||null,adv:[],estId:e?e.id:null,manual:''};
  loadOrderForm();J.go('ordf')}
 function openOrder(o){OF=JSON.parse(JSON.stringify(o));loadOrderForm();J.go('ordf')}
 function loadOrderForm(){fs(ordForm,'iPurity','');ordForm.querySelector('[data-k="iPurity"]').innerHTML=purityOpts(OF.iPurity);
@@ -354,7 +366,7 @@ function invoiceFromOrder(o){{const b=liveBill(o);if(b){J.fill(b.f);S.editing=b.
  const v={cName:o.cName,cPhone:o.cPhone,cAddr:o.cAddr,iDesc:o.iDesc,iPurity:o.iPurity,
   gross:j?j.rGross:(o.expWt||''),stoneB:j?(j.rStone||0):'',stoneA:j?(j.rStone||0):'',
   ...(o.wPct!==''&&o.wPct!=null?{wMode:'pct',wVal:o.wPct}:{wMode:ef.wMode||S.prof.pWMode||'g',wVal:ef.wVal||''}),...(o.mkCh!==''&&o.mkCh!=null?{mMode:'fixed',mVal:o.mkCh}:{mMode:ef.mMode||'fixed',mVal:ef.mVal||''}),stoneAmt:ef.stoneAmt||'',dMode:ef.dMode||'none',dVal:ef.dVal||'',
-  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
+  rate:o.lockOn&&n(o.lockRate)?o.lockRate:(J.rateFor(o.iPurity)||ef.rate||''),advance:ordAdv(o)||'',advMode:last?last.m:'UPI',
   joNo:j?j.no:'',supName:k?k.name:'',cPur:j?j.cPur:'',sMode:j?j.sMode:'pct',sVal:j?j.sVal:'',mkCost:c?+c.mk.toFixed(2):'',buyRate:J.fineRate()||'',
   stones:j&&jobStones(j).length?jobStones(j).map(m=>{const ms=J.SM().find(x=>x.n===m.t)||{},es=(ef.stones||[]).find(x=>x.t===m.t)||{};return{t:m.t,u:m.u,pc:m.pc||'',w:+m.w.toFixed(3),r:es.r||ms.r||'',q:es.q||'',cert:es.cert||'',cr:m.cr?+m.cr.toFixed(2):(ms.cr||'')}}):(ef.stones||[]),
   purch:j?(j.iss||[]).map(x=>({d:x.d,t:x.t,tn:(J.M().find(m=>String(+m.p)===String(x.t))||{}).n||'',m:'g',val:x.g,rate:x.r})):[]};
@@ -434,7 +446,7 @@ $('invCost').onclick=async()=>{const v=J.read();await J.openDoc({photos:[S.photo
 /* ---------------- navigation ---------------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.closest('.tabs'))return;const g=b.dataset.go;
  if(g==='newEst'){J.newBill(false,'est');J.go('bill')}else if(g==='newOrd')newOrder();else if(g==='newJob')newJob();else if(g==='newBill'){J.newBill(false);J.go('bill')}else J.go(g)});
-function onGo(p){if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
+function onGo(p){if(p==='bill')rateHint();if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
 function refresh(){const p=(document.querySelector('.pane.on')||{}).id||'';onGo(p.replace('p-',''))}
 window.JBF={jobStones,karStones,lockCheck,costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
 J.go(S.editing||S.docMode==='est'?'bill':'dash');
