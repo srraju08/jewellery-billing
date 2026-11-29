@@ -24,7 +24,7 @@ h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-heigh
 .top .in{max-width:1240px;margin:auto}
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
 .brand{align-items:center}.bt{display:flex;flex-direction:column;gap:2px}
-.ctog{background:none;border:1px solid #a3823a;color:#f0d48a;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
+.ctog{background:none;border:1px solid #a3823a;color:#f0d48a;border-radius:20px;font:600 13px Figtree,system-ui,sans-serif;padding:8px 14px;min-height:44px;cursor:pointer;flex:none}
 .tabs .sm{display:none}.estOnly{display:none!important}body.estmode .estOnly{display:block!important}body.estmode .billOnly{display:none!important}.tag{font:italic 14px Marcellus,Georgia,serif;color:#d9bd7a;letter-spacing:.02em}.wm{font:400 clamp(26px,4vw,34px)/1 Marcellus,Georgia,serif;letter-spacing:.04em;color:#e9c46a;background:linear-gradient(180deg,#f6dc8e,#c99a3c);-webkit-background-clip:text;background-clip:text;color:transparent}.wsub{display:block;font:400 12px Marcellus,Georgia,serif;letter-spacing:.08em;color:#cfa955;margin-top:5px}.logo{display:flex;gap:12px;align-items:center}.logo img{flex:none}#status{cursor:pointer}
 .brand h1{font-size:inherit;line-height:1}
 .st{font-size:13px;color:#b9ad93}
@@ -134,6 +134,27 @@ input,select{padding:8px 9px}
 .modal{padding:0}.sheet{border-radius:0;min-height:100%;padding:12px 10px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.big,.mg{transition:color .3s}}
+
+/* ---- UI pass: bottom navigation on phones, disclosure rows, tap targets ---- */
+[hidden]{display:none!important}
+.tabs svg{display:none}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+.modal{z-index:60}
+@media(max-width:720px){
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;gap:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--plum);border-top:1px solid #8a6a28;padding:0 0 env(safe-area-inset-bottom);overflow:visible}
+ .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 0 6px;min-height:58px;font-size:12px;letter-spacing:.01em;border-bottom:0;border-top:3px solid transparent;color:#bdb29a}
+ .tabs button.on{color:#f0d48a;border-top-color:var(--gold)}
+ .tabs svg{display:block;width:23px;height:23px}
+ .tabs .lg{display:none}.tabs .sm{display:inline}
+ .top{padding-bottom:12px}
+ #status{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+ .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ body.onbill .dock{bottom:calc(58px + env(safe-area-inset-bottom));padding-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jspdf.umd.min.js"></script>
@@ -147,8 +168,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <header class="top"><div class="in">
  <div class="brand"><div class="logo"><img src="assets/emblem.png" alt="WeYes" width="66" height="46" style="height:46px;width:auto"><div class="bt"><h1 id="shopName"><span class="wm">WeYes</span><span class="wsub">Jewellery and Bullion</span></h1><span class="tag" id="tagLine"></span><span class="st" id="status">Starting…</span></div></div><button id="costTog" class="ctog">Hide costing</button></div>
- <nav class="tabs">
-  <button data-p="dash">Home</button><button data-p="est"><span class="lg">Estimates</span><span class="sm">Estimate</span></button><button data-p="ord">Orders</button><button data-p="job"><span class="lg">Job orders</span><span class="sm">Jobs</span></button><button class="on" data-p="bill">Bill</button><button data-p="more">More</button>
+ <nav class="tabs" aria-label="Main">
+  <button data-p="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button data-p="est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg><span class="lg">Estimates</span><span class="sm">Estimate</span></button><button data-p="ord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11l2 2 4-4"/><path d="M9 17h6"/></svg><span>Orders</span></button><button data-p="job"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg><span class="lg">Job orders</span><span class="sm">Jobs</span></button><button class="on" data-p="bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Bill</span></button><button data-p="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span></button>
  </nav>
 </div></header>
 
@@ -293,7 +314,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="note"><b>Clear this device</b> removes bills from this phone or PC only. Your GitHub copy and other devices are not touched; connect sync again to bring them back.</p>
   <div class="bar"><button class="btn del" type="button" id="resetB">Clear this device</button></div>
   <p class="note" style="margin-top:14px"><b>Erase everywhere</b> deletes every bill on all synced devices and in the GitHub copy. Type ERASE to enable it.</p>
-  <div class="bar"><input id="eraseTxt" placeholder="Type ERASE" style="max-width:160px;margin:0" autocapitalize="characters"><button class="btn del" type="button" id="eraseB" disabled>Erase everywhere</button></div>
+  <div class="bar"><input id="eraseTxt" aria-label="Type ERASE to confirm" placeholder="Type ERASE" style="max-width:160px;margin:0" autocapitalize="characters"><button class="btn del" type="button" id="eraseB" disabled>Erase everywhere</button></div>
   <p class="st" id="rMsg"></p>
  </fieldset>
 </form>
@@ -813,7 +834,7 @@ boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=4"></script>
+<script src="flow.js?v=5"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
