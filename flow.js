@@ -367,11 +367,40 @@ function dash(){rateUI();const t=today(),ym=t.slice(0,7);
  $('attn').innerHTML=A.length?A.map(x=>`<div class="card"><div class="t"><span>${x.h}</span><span class="chip ${x.s[1]}">${esc(x.s[0])}</span></div><div class="m">due ${esc(x.d||'—')}</div><div class="bar">${x.b}</div></div>`).join(''):'<div class="empty">Nothing needs attention today.</div>'}
 $('attn').addEventListener('click',e=>{const a=e.target.closest('[data-ao]'),b=e.target.closest('[data-ai]'),c=e.target.closest('[data-aj]');if(a)openOrder(byId(a.dataset.ao));if(b)invoiceFromOrder(byId(b.dataset.ai));if(c)openJob(byId(c.dataset.aj))});
 
+/* ---------------- invoice + costing sheet (internal) ---------------- */
+function costHTML(v){const c=J.calc(v),p=J.shopOf(v),est=v._doc==='est',money=x=>esc(R(x)),g3=x=>esc(n(x).toFixed(3)),pn=J.M().find(x=>String(+x.p)===String(+v.cPur));
+ const row=(a,b,cl='')=>`<tr${cl?` class="${cl}"`:''}><td>${a}</td><td class="n">${b}</td></tr>`;
+ const sale=[row(`Gold ${g3(c.totW)} g × ${money(c.rate)}/g <span class="note2">(net ${g3(c.net)} g + wastage ${g3(c.wG)} g, ${esc(c.wPct.toFixed(2))}%)</span>`,money(c.gold)),row('Making charges',money(c.mk)),
+  c.st?row('Stone charges',money(c.st)):'',c.disc?row(esc(c.discLbl),'− '+money(c.disc)):'',row('<b>Sale value before GST</b>','<b>'+money(c.sub)+'</b>','b'),
+  c.gst?row(`GST ${esc(String(c.gstR))}%${c.ogBefore?' on '+money(c.taxable):''}`,money(c.gst)):'',row('Bill total',money(c.total)),
+  c.ogCredit?row(`Old gold taken ${g3(c.ogNet)} g (credit)`,'− '+money(c.ogCredit)):'',c.adv?row('Advance received','− '+money(c.adv)):'',row(est?'Estimated balance':'Balance payable',money(c.bal))].join('');
+ const fineT=[row(`Gross ${g3(c.gross)} g − actual stone ${g3(c.sa)} g = net`,g3(c.netC)+' g'),row(`Pure gold @ ${esc(pn?pn.n:(+v.cPur||0)+'%')}`,g3(c.pureW)+' g'),
+  row(`Karigar charge (${v.sMode==='g'?esc(n(v.sVal)+' g'):esc(n(v.sVal)+'% of net')})`,g3(c.supW)+' g'),row(`<b>Fine gold required</b> <span class="note2">touch ${esc(c.touchPct.toFixed(2))}%</span>`,'<b>'+g3(c.fine)+' g</b>','b')].join('');
+ const buy=c.pl.length?c.pl.map(x=>`<tr><td>${esc(x.d||'')}</td><td>${esc(x.tn)}</td><td class="n">${g3(x.gr)}</td><td class="n">${g3(x.g)}</td><td class="n">${money(x.r)}</td><td class="n">${money(x.amt)}</td></tr>`).join('')+`<tr class="b"><td colspan="3">Total bought</td><td class="n">${g3(c.boughtG)}</td><td class="n">${c.boughtG?money(c.avgR):''}</td><td class="n">${money(c.boughtAmt)}</td></tr>`:'<tr><td colspan="6">No gold purchase entered for this piece</td></tr>';
+ const cost=[row('Gold used'+(c.excessG>0.0005?` <span class="note2">(excess ${g3(c.excessG)} g kept at average cost)</span>`:''),money(c.usedAmt)),
+  c.remW>0.0005?row(`Gold still to buy ${g3(c.remW)} g × ${money(c.br)}/g`,money(c.remAmt)):'',row('Making paid to karigar',money(n(v.mkCost))),n(v.otherCost)?row('Other costs',money(n(v.otherCost))):'',
+  c.gstGold?row(`GST paid on gold (${esc(String(n(v.pgst)))}%)`,money(c.gstGold)):'',c.gstMk?row(`GST paid on making (${esc(String(n(v.mgst)))}%)`,money(c.gstMk)):'',row('<b>Total cost</b>','<b>'+money(c.cost)+'</b>','b')].join('');
+ const mg=[row('Sale value before GST',money(c.sub)),row('Less total cost','− '+money(c.cost)),row('Margin on sale',money(c.saleMargin)),
+  c.ogStock.length?row(`Gain on old gold kept as stock <span class="note2">(fine × ${money(c.fineRate)}/g − credit)</span>`,money(c.ogStockGain)):'',
+  `<tr class="b"><td>NET MARGIN · ${esc(c.mPct.toFixed(2))}% of sale</td><td class="n" style="color:${c.margin<0?'#a12a1c':'#1d6b3a'}">${money(c.margin)}</td></tr>`].join('');
+ const warn=[c.remW>0.0005?`Gold still to buy (${g3(c.remW)} g) is costed at ${money(c.br)}/g. Margin changes when you buy it.`:'',c.margin<0?'This bill is below cost.':'',
+  Math.abs(c.sDiff)>0.0005?`Billed stone ${g3(c.sb)} g; actual stone ${g3(c.sa)} g (difference ${g3(c.sDiff)} g).`:'',!c.br&&c.remW>0.0005?'No estimate rate for the balance gold: cost is understated.':''].filter(Boolean);
+ return `<div class="cx" style="background:#1a1712;color:#e7c873">INTERNAL COSTING · NOT FOR THE CUSTOMER</div><div class="hd">${J.shopHead(p)}<div class="meta"><div class="ttl">COSTING SHEET</div><div>${est?'Estimate':'Invoice'} <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div>${v.joNo?`<div>Job order: ${esc(v.joNo)}</div>`:''}${v.supName?`<div>Karigar: ${esc(v.supName)}</div>`:''}</div></div><hr>
+ <div><b>Customer:</b> ${esc(v.cName||'—')} · <b>Item:</b> ${esc(v.iDesc||'—')} (${esc(v.iPurity||'')}) · gross ${g3(c.gross)} g</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px"><div><h3 style="font:600 14px Figtree;margin:8px 0 2px">1. What the customer pays</h3><table><tbody>${sale}</tbody></table></div>
+ <div><h3 style="font:600 14px Figtree;margin:8px 0 2px">2. Fine gold the piece needs</h3><table><tbody>${fineT}</tbody></table></div></div>
+ <h3 style="font:600 14px Figtree;margin:14px 0 2px">3. Gold bought for this piece</h3><table><thead><tr><th>Date</th><th>Type</th><th class="n">Grams</th><th class="n">Fine g</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${buy}</tbody></table>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div><h3 style="font:600 14px Figtree;margin:14px 0 2px">4. Cost</h3><table><tbody>${cost}</tbody></table></div>
+ <div><h3 style="font:600 14px Figtree;margin:14px 0 2px">5. Margin</h3><table><tbody>${mg}</tbody></table></div></div>
+ ${warn.length?`<div style="margin-top:12px;border:1px solid #d9b9a0;background:#fbf3ec;padding:8px 10px;border-radius:6px">${warn.map(x=>'• '+x).join('<br>')}</div>`:''}
+ <div class="note2" style="margin-top:14px">Margin is before income tax${c.gstReg?'':' and assumes GST on purchases is a cost because the shop is not GST registered'}. Prepared ${esc(today())}.</div>`}
+$('invCost').onclick=async()=>{const v=J.read();await J.openDoc({photos:[S.photo],noShare:true,build:()=>[J.invHTML(),costHTML(v)],file:'Invoice-costing-'+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',phone:'',text:`${shopName()} · costing ${v.billNo} · margin ${R(J.calc(v).margin)}`})};
+
 /* ---------------- navigation ---------------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.closest('.tabs'))return;const g=b.dataset.go;
  if(g==='newEst'){J.newBill(false,'est');J.go('bill')}else if(g==='newOrd')newOrder();else if(g==='newJob')newJob();else if(g==='newBill'){J.newBill(false);J.go('bill')}else J.go(g)});
 function onGo(p){if(p==='dash')dash();if(p==='est')estList();if(p==='ord')ordList();if(p==='job')jobList();if(p==='kar')karList();if(p==='cust')custList()}
 function refresh(){const p=(document.querySelector('.pane.on')||{}).id||'';onGo(p.replace('p-',''))}
-window.JBF={saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
+window.JBF={costHTML,saveEst,onGo,refresh,newOrder,newJob,openOrder,openJob,invoiceFromOrder,jobCalc,karBal,ordStatus};
 J.go(S.editing||S.docMode==='est'?'bill':'dash');
 })();

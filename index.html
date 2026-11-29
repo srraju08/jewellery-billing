@@ -224,7 +224,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  <div class="warns" id="warns"></div>
  <div class="hist" id="hist"></div>
  <div class="cost costing" id="cost"></div>
- <div class="bar"><button class="btn pri" id="save">Save bill</button><button class="btn gold" id="invBtn">Invoice / Print</button><button class="btn" id="addI">+ Item, same customer</button><button class="btn" id="newB">New bill</button></div>
+ <div class="bar"><button class="btn pri" id="save">Save bill</button><button class="btn gold" id="invBtn">Invoice / Print</button><button class="btn costing" id="invCost" type="button">Invoice + costing</button><button class="btn" id="addI">+ Item, same customer</button><button class="btn" id="newB">New bill</button></div>
 </aside>
 </div>
 </section>
@@ -721,9 +721,12 @@ function stmtHTML(bills){const p=fixBrand(S.prof),v0=bills[0].f,C=bills.map(b=>(
  <table><thead><tr><th>Invoice no.</th><th>Date</th><th>Item</th><th class="n">Net wt (g)</th><th class="n">Amount</th></tr></thead><tbody>${C.map(({b,c})=>`<tr><td>${esc(b.f.billNo)}</td><td>${esc(b.f.billDate)}</td><td>${esc(b.f.iDesc)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${esc(R(c.total))}</td></tr>`).join('')}</tbody></table>
  <table><tbody><tr class="b"><td>Total of invoices</td><td class="n">${esc(R(tot))}</td></tr>${advs.map(x=>`<tr><td>Less: advance received (${esc(x.b.f.advMode)}, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.adv))}</td></tr>`).join('')}${ogs.map(x=>`<tr><td>Less: old gold exchange (${esc(G(x.c.ogl.reduce((s,o)=>s+o.cw,0)))} credited, against ${esc(x.b.f.billNo)})</td><td class="n">${esc(R(-x.c.ogAfter))}</td></tr>`).join('')}<tr class="b"><td>${bal<0?'Refund due':'Balance payable'}</td><td class="n">${esc(R(bal))}</td></tr></tbody></table>
  <div class="note2">This statement summarises the invoices attached and is not a separate invoice.</div><div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(words(bal))} only</div><div class="sig">Authorised signatory</div>`}
+function pager(pages){let g=$('pgr');if(!g){g=document.createElement('div');g.id='pgr';g.className='bar';g.style.margin='0 0 8px';$('pvWrap').before(g)}
+ g.innerHTML=pages.length>1?pages.map((_,i)=>`<button type="button" class="btn${i?'':' pri'}" data-pg="${i}">${i===0?'Invoice':i===1&&pages.length===2?'Costing sheet':'Page '+(i+1)}</button>`).join(''):'';
+ g.onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;$('inv').innerHTML=pages[+b.dataset.pg];g.querySelectorAll('button').forEach(x=>x.classList.toggle('pri',x===b));fitPreview()}}
 function fitPreview(){const w=$('pvWrap').clientWidth,pg=$('inv');if(!w)return;const k=Math.min(1,w/794);pg.style.transform='scale('+k+')';$('pvWrap').style.height=Math.ceil(pg.offsetHeight*k)+'px'}
 addEventListener('resize',()=>{if($('modal').classList.contains('on'))fitPreview()});
-async function openDoc(d){S.modalDoc=d;await Promise.all((d.photos||[]).map(loadPhoto));d.pages=d.build();$('inv').innerHTML=d.pages[0];$('modal').classList.add('on');fitPreview();await Promise.all([...$('inv').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));fitPreview()}
+async function openDoc(d){S.modalDoc=d;await Promise.all((d.photos||[]).map(loadPhoto));d.pages=d.build();$('inv').innerHTML=d.pages[0];$('shr').hidden=!!d.noShare;pager(d.pages);$('modal').classList.add('on');fitPreview();await Promise.all([...$('inv').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));fitPreview()}
 function curDoc(){if(S.modalDoc)return S.modalDoc;const v=read(),{c}=invData(v);return{pages:[invHTML()],file:(v._doc==='est'?'Estimate-':'Invoice-')+String(v.billNo).replace(/[\/\\]/g,'-')+'.pdf',phone:v.cPhone,text:brand(S.prof.pShop||'WeYes')+' · '+(v._doc==='est'?'Estimate ':'Invoice ')+v.billNo+' · '+v.iDesc+' · Total '+R(c.total)+(v._doc==='est'?'':' · Balance '+R(c.bal))}}
 async function makePdfBlob(pages){const st=$('pdfStage');st.innerHTML=pages.map(h=>`<div class="page">${h}</div>`).join('');
  await Promise.all([...st.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));try{await document.fonts?.ready}catch{}
@@ -736,7 +739,7 @@ async function shareDoc(d,m=msg){if(!window.jspdf||!window.html2canvas){m('PDF t
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:d.file,text:d.text});m('Shared.');return}
   await dl(d.file,blob,m);const w=waNum(d.phone);window.open('https://wa.me/'+w+'?text='+encodeURIComponent(d.text+'\n(PDF saved on this phone: attach it in WhatsApp.)'),'_blank');m('PDF saved. WhatsApp opened: attach the PDF from Downloads.')}
  catch(e){m(e&&e.name==='AbortError'?'Sharing cancelled.':'Could not share. Use Save PDF instead.')}}
-async function openInv(){S.modalDoc=null;await loadPhoto(S.photo);$('inv').innerHTML=invHTML();$('modal').classList.add('on');fitPreview();await Promise.all([...$('inv').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));fitPreview()}
+async function openInv(){S.modalDoc=null;$('shr').hidden=false;pager([]);await loadPhoto(S.photo);$('inv').innerHTML=invHTML();$('modal').classList.add('on');fitPreview();await Promise.all([...$('inv').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));fitPreview()}
 $('invBtn').onclick=openInv;
 $('prt').onclick=async()=>{if(S.modalDoc)return printPages(S.modalDoc.pages);await loadPhoto(S.photo);printPages([invHTML()])};
 $('shr').onclick=async()=>{if(!S.modalDoc)await loadPhoto(S.photo);shareDoc(curDoc())};$('cls').onclick=()=>{$('modal').classList.remove('on');S.modalDoc=null};
@@ -810,7 +813,7 @@ boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=2"></script>
+<script src="flow.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
