@@ -76,6 +76,9 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 @media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:8px;border-bottom:1px solid var(--line)}}
 .og{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:8px;align-items:end;margin-bottom:8px}.og .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}
 @media(max-width:600px){.og{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid var(--line)}.og .x{grid-column:2;justify-self:end;width:44px}}
+.sr,.smr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:end;margin-bottom:8px}.smr{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 44px}.sr .x,.smr .x{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--warn);font-size:20px;cursor:pointer}.sr .pf2{grid-column:1/-1;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.sr,.smr{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid var(--line)}.sr .x,.smr .x{grid-column:2;justify-self:end;width:44px}}
+.page .stt th,.page .stt td{font-size:12px}
 .phwrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.phbox{position:relative;width:120px;height:120px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}.phbox img{width:100%;height:100%;object-fit:cover}.phbox .x{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:0;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
 td .th{width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px}
 .pf2{font-size:12px;color:var(--mute);grid-column:1/-1;margin-top:-4px}
@@ -194,6 +197,7 @@ details[open]>summary::before{transform:rotate(45deg)}
   <label>Gross wt (g)<input id="gross" type="number" step="any" inputmode="decimal"></label>
   <label>Stone wt billed (g)<input id="stoneB" type="number" step="any" inputmode="decimal"></label>
  </div>
+ <div class="pur" id="stBlock"><div class="pt">Diamonds &amp; stones <small>— stone weight and value fill in from these lines</small></div><div id="stList"></div><button class="btn" type="button" id="addSt">+ Add stone</button><p class="st" id="stSum" style="color:var(--mute)"></p></div>
  <div class="pur"><div class="pt">Product photo <small>— prints on the invoice</small></div>
   <div class="phwrap"><div id="phBox" class="phbox" hidden><img id="phImg" alt="Product photo"><button type="button" class="x" id="phDel" aria-label="Remove photo">×</button></div>
   <div class="bar"><label class="btn">Take photo<input type="file" id="phCam" accept="image/*" capture="environment" hidden></label><label class="btn">Choose from gallery<input type="file" id="phGal" accept="image/*" hidden></label></div></div>
@@ -205,7 +209,7 @@ details[open]>summary::before{transform:rotate(45deg)}
   <label>Gold rate ₹/g<input id="rate" type="number" step="any" inputmode="decimal"></label>
   <label>Making charge as<select id="mMode"><option value="fixed">Fixed ₹</option><option value="perg">₹ per gram (net)</option><option value="pct">% of gold value</option></select></label>
   <label>Making charge<input id="mVal" type="number" step="any" inputmode="decimal"></label>
-  <label>Stone charges ₹ <small>optional</small><input id="stoneAmt" type="number" step="any" inputmode="decimal"></label>
+  <label>Setting / other stone charges ₹ <small>optional</small><input id="stoneAmt" type="number" step="any" inputmode="decimal"></label>
   <label>Discount<select id="dMode"><option value="none">No discount</option><option value="mkpct">% off making charges</option><option value="rateg">₹ off per gram</option><option value="flat">Flat ₹ off</option><option value="subpct">% off the bill</option></select></label>
   <label id="dLbl">Discount value<input id="dVal" type="number" step="any" inputmode="decimal"></label>
  </div></fieldset>
@@ -283,6 +287,9 @@ details[open]>summary::before{transform:rotate(45deg)}
   <p class="note">Your list of gold types. It is used for item purity, job order purity and the type of gold you buy.</p>
   <div id="mList"></div><button class="btn" type="button" id="addM">+ Add purity</button>
  </fieldset>
+ <fieldset><legend>Stone types</legend><p class="note" style="margin-top:0">Diamonds and gemstones are weighed in carats (1 ct = 0.2 g); CZ and beads in grams. Rates fill new stone lines and can be changed on each bill.</p>
+  <div id="smList"></div><button class="btn" type="button" id="addSm">+ Add stone type</button>
+ </fieldset>
  <fieldset><legend>Defaults</legend><div class="row">
   <label>Bill prefix<input id="pPrefix" placeholder="INV"></label><label>Prefix on this device <small>optional</small><input id="pDevPre" placeholder="e.g. P for phone"></label>
   <label class="chk"><input type="checkbox" id="pFy"> Restart numbering each financial year (INV/26-27/001)</label><label>Next bill number <small>only without yearly numbering</small><input id="pNext" type="number"></label>
@@ -338,8 +345,11 @@ const nf=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionD
 const fz=v=>Math.abs(v)<0.005?0:v, R=v=>(fz(v)<0?'−₹':'₹')+nf.format(Math.abs(fz(v))), Rs=v=>(fz(v)<0?'-Rs. ':'Rs. ')+nf.format(Math.abs(fz(v))), G=v=>(+v).toFixed(3)+' g';
 const F=['billNo','billDate','validTill','cName','cPhone','cPan','cAddr','iDesc','iPurity','iHuid','gross','stoneB','wMode','wVal','rate','mMode','mVal','stoneAmt','dMode','dVal','gstOn','gstRate','advance','advMode','balMode','joNo','supName','stoneA','cPur','sMode','sVal','buyRate','mkCost','otherCost','pgst','mgst'];
 const P=['pShop','pPhone','pAddr','pGstin','pGstReg','pGstRate','pTag','pLegal','pPrefix','pFy','pNext','pHsn','pState','pOgGst','pPurGst','pMkGst','pCPur','pSMode','pSVal','pWMode','pNote'];
-const S={recs:[],docMode:'bill',link:null,modalDoc:null,photo:null,meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pTag:'Your Vision, Crafted in Gold',pLegal:'',pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
+const S={recs:[],docMode:'bill',link:null,modalDoc:null,photo:null,meta:null,sel:new Set(),db:null,ref:null,col:null,bills:[],editing:null,prof:{pShop:'',pPhone:'',pAddr:'',pGstin:'',pGstReg:false,pGstRate:3,pTag:'Your Vision, Crafted in Gold',pLegal:'',pPrefix:'INV',pFy:true,pHsn:'7113',pState:'',pOgGst:'full',pPurGst:3,pMkGst:5,pNext:1,pCPur:'',purities:[{n:'24K (999)',p:99.9},{n:'24K (995)',p:99.5},{n:'22K (920)',p:92},{n:'22K (916)',p:91.6},{n:'18K (750)',p:75},{n:'14K (585)',p:58.5}],stones:[{n:'Natural diamond',u:'ct'},{n:'Lab-grown diamond',u:'ct'},{n:'Polki',u:'ct'},{n:'Ruby',u:'ct'},{n:'Emerald',u:'ct'},{n:'Sapphire',u:'ct'},{n:'CZ',u:'g'},{n:'Pearl / beads',u:'g'}],pSMode:'pct',pSVal:'',pWMode:'g',pNote:'Thank you. Goods once sold are subject to shop exchange policy.'}};
 const DEF=JSON.parse(JSON.stringify(S.prof));
+const SM=()=>(S.prof.stones&&S.prof.stones.length?S.prof.stones:DEF.stones);
+const stOpts=sel=>SM().map(x=>`<option value="${esc(x.n)}"${x.n===sel?' selected':''}>${esc(x.n)}</option>`).join('');
+const stU=t=>(SM().find(x=>x.n===t)||{}).u==='g'?'g':'ct';
 const today=()=>new Date().toISOString().slice(0,10);
 const sample={cName:'Sample customer',iDesc:'Gold necklace',iPurity:'22K (916)',gross:26.74,stoneB:1.26,wMode:'g',wVal:2.2,rate:13248,mMode:'fixed',mVal:1500,stoneAmt:'',advance:200000,advMode:'UPI',balMode:'UPI',joNo:'JO-001',supName:'Sample supplier',stoneA:1.36,iPurity:'22K (920)',purch:[{d:today(),t:'100',tn:'Fine',m:'amt',val:200000,rate:12900}],cPur:92,sMode:'pct',sVal:4,buyRate:13000,mkCost:1500,otherCost:''};
 
@@ -360,6 +370,7 @@ $('phDel').onclick=()=>{S.photo=null;showPhoto();render();saveDraft();$('phMsg')
 function read(){const v={};for(const k of F){const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value}
  if(S.photo)v.photo=S.photo;if(S.docMode==='est')v._doc='est';if(S.link)v._ord=S.link;if(S.meta){v._gstReg=S.meta.gstReg;v._shop=S.meta.shop;if(S.meta.cancelled)v._cancelled=S.meta.cancelled}
  v.og=[...document.querySelectorAll('#ogList .og')].map(r=>{const q=c=>r.querySelector(c);return{d:q('.od').value,t:q('.ot').value,tn:q('.ot').selectedOptions[0]?.dataset.n||'',g:q('.og1').value,s:q('.os').value,dm:q('.odm').value,dv:q('.odv').value,r:q('.or').value,u:q('.ou').value}});
+ v.stones=[...document.querySelectorAll('#stList .sr')].map(r=>{const q=c=>r.querySelector(c).value;return{t:q('.stt'),u:stU(q('.stt')),pc:q('.stp'),w:q('.stw'),r:q('.str'),q:q('.stq'),cert:q('.stc'),cr:q('.stcr')}});
  v.purch=[...document.querySelectorAll('#purList .pr')].map(r=>({t:r.querySelector('.pty').value,tn:r.querySelector('.pty').selectedOptions[0]?.dataset.n||'',d:r.querySelector('.pd').value,m:r.querySelector('.pm').value,val:r.querySelector('.pv').value,rate:r.querySelector('.prt').value}));return v}
 const M=()=>(S.prof.purities||[]).filter(x=>x&&x.n&&n(x.p)>0);
 function purOpts(withBlank){return (withBlank?'':'<option value="">Select purity</option>')+M().map(x=>`<option value="${esc(String(+x.p))}" data-n="${esc(x.n)}">${esc(x.n)} · ${esc(String(+x.p))}%</option>`).join('')}
@@ -372,7 +383,11 @@ function refreshMasters(){
  $('pCPur').innerHTML=purOpts(false);ensureOpt($('pCPur'),keep.pc);$('pCPur').value=keep.pc??'';
  document.querySelectorAll('#purList .pty').forEach(s=>{const v=s.value,nm=s.selectedOptions[0]?.dataset.n;s.innerHTML=purOpts(true);ensureOpt(s,v,nm);s.value=v});
  $('mList').innerHTML='';(S.prof.purities||[]).forEach(mRow);
+ $('smList').innerHTML='';SM().forEach(smRow);document.querySelectorAll('#stList .stt').forEach(x=>{const v=x.value;x.innerHTML=stOpts(v);if(![...x.options].some(o=>o.value===v)&&v){const o=document.createElement('option');o.value=o.textContent=v;x.append(o)}x.value=v});
 }
+function smRow(x={}){const d=document.createElement('div');d.className='smr';d.innerHTML=`<label>Stone<input class="smn" placeholder="e.g. Natural diamond"></label><label>Weighed in<select class="smu"><option value="ct">Carats</option><option value="g">Grams</option></select></label><label>Sale rate ₹ per unit<input class="smr1" type="number" step="any" inputmode="decimal"></label><label class="costing">Cost ₹ per unit<input class="smc" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove stone type">×</button>`;d.querySelector('.smn').value=x.n||'';d.querySelector('.smu').value=x.u==='g'?'g':'ct';d.querySelector('.smr1').value=x.r??'';d.querySelector('.smc').value=x.cr??'';$('smList').append(d)}
+$('addSm').onclick=()=>smRow({});
+$('smList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x)x.closest('.smr').remove()});
 function mRow(x={}){const d=document.createElement('div');d.className='mr';d.innerHTML=`<label>Name<input class="mn" placeholder="e.g. 22K (916)"></label><label>Purity %<input class="mp" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove">×</button>`;d.querySelector('.mn').value=x.n||'';d.querySelector('.mp').value=x.p??'';$('mList').append(d)}
 $('addM').onclick=()=>mRow({});
 $('mList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x)x.closest('.mr').remove()});
@@ -384,6 +399,15 @@ function ogRow(o={}){const d=document.createElement('div');d.className='og';
  d.innerHTML=`<label>Item<input class="od" placeholder="Old chain"></label><label>Purity<select class="ot">${purOpts(true)}</select></label><label>Gross g<input class="og1" type="number" step="any" inputmode="decimal"></label><label>Stone / dust g<input class="os" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove old gold">×</button><label>Wastage in<select class="odm"><option value="pct">%</option><option value="g">Grams</option></select></label><label class="odl">Wastage %<input class="odv" type="number" step="any" inputmode="decimal"></label><label>Rate ₹/g<input class="or" type="number" step="any" inputmode="decimal"></label><label>Use this gold<select class="ou"><option value="stock">Keep as stock</option><option value="sup">Give to supplier for this item</option></select></label><div class="pf2"></div>`;
  const t=o.t!=null&&o.t!==''?String(o.t):(M().find(x=>+x.p===91.6)?'91.6':defFine());ensureOpt(d.querySelector('.ot'),t,o.tn);d.querySelector('.ot').value=t;
  d.querySelector('.od').value=o.d||'';d.querySelector('.og1').value=o.g??'';d.querySelector('.os').value=o.s??'';d.querySelector('.odm').value=o.dm||'pct';d.querySelector('.odv').value=o.dv??'';d.querySelector('.or').value=o.r??'';d.querySelector('.ou').value=o.u||'stock';$('ogList').append(d)}
+function stRow(o={}){const d=document.createElement('div');d.className='sr';const t=o.t||SM()[0].n,m=SM().find(x=>x.n===t)||{};
+ d.innerHTML=`<label>Stone<select class="stt">${stOpts(t)}</select></label><label>Pieces<input class="stp" type="number" step="1" inputmode="numeric"></label><label class="stwl">Carats<input class="stw" type="number" step="any" inputmode="decimal"></label><label class="strl">Rate ₹/ct<input class="str" type="number" step="any" inputmode="decimal"></label><button type="button" class="x" aria-label="Remove stone">×</button><label>Quality <small>optional</small><input class="stq" placeholder="e.g. VS-GH"></label><label>Certificate no. <small>optional</small><input class="stc" placeholder="IGI / GIA / SGL"></label><label class="costing strcl">Cost ₹/ct<input class="stcr" type="number" step="any" inputmode="decimal"></label><div class="pf2"></div>`;
+ const sel=d.querySelector('.stt');if(![...sel.options].some(x=>x.value===t)){const x=document.createElement('option');x.value=x.textContent=t;sel.append(x)}sel.value=t;
+ d.querySelector('.stp').value=o.pc??'';d.querySelector('.stw').value=o.w??'';d.querySelector('.str').value=o.r??(m.r||'');d.querySelector('.stq').value=o.q||'';d.querySelector('.stc').value=o.cert||'';d.querySelector('.stcr').value=o.cr??(m.cr||'');$('stList').append(d);stLabels(d)}
+function stLabels(d){const u=stU(d.querySelector('.stt').value);d.querySelector('.stwl').firstChild.textContent=u==='g'?'Grams':'Carats';d.querySelector('.strl').firstChild.textContent='Rate ₹/'+u;d.querySelector('.strcl').firstChild.textContent='Cost ₹/'+u}
+function fillSt(list){$('stList').innerHTML='';(list||[]).forEach(stRow)}
+$('addSt').onclick=()=>{stRow({});render()};
+$('stList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.sr').remove();render();saveDraft()}});
+$('stList').addEventListener('change',e=>{if(e.target.classList.contains('stt')){const d=e.target.closest('.sr'),m=SM().find(x=>x.n===e.target.value)||{};stLabels(d);d.querySelector('.str').value=m.r||'';d.querySelector('.stcr').value=m.cr||'';render()}});
 function fillOg(list){$('ogList').innerHTML='';(list||[]).forEach(ogRow)}
 $('addOg').onclick=()=>{ogRow({});render()};
 $('ogList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.og').remove();render()}});
@@ -393,7 +417,7 @@ $('fillP').onclick=()=>{const c=calc(read()),bal=Math.max(c.fine,0)-c.boughtG;if
 $('purList').addEventListener('click',e=>{const x=e.target.closest('.x');if(x){x.closest('.pr').remove();render();return}
  const f=e.target.closest('.pfix');if(f){const r=f.closest('.pr'),amt=n(r.querySelector('.pv').value),g=n(r.querySelector('.prt').value);if(amt>0&&g>0){r.querySelector('.pm').value='g';r.querySelector('.pv').value=+g.toFixed(3);r.querySelector('.prt').value=+(amt/g).toFixed(2);render();saveDraft()}}});
 function fill(v){if('billNo' in v){S.photo=v.photo||null;setTimeout(showPhoto);S.docMode=v._doc==='est'?'est':'bill';S.link=v._ord||null;modeUI()}if('billNo' in v)S.meta='_gstReg' in v?{gstReg:v._gstReg,shop:v._shop,cancelled:v._cancelled}:null;if('touch' in v&&!('cPur' in v))v={...v,cPur:92,sMode:'pct',sVal:n(v.touch)-92};
- if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
+ if(!v.purch&&n(v.lockRate)>0)v={...v,purch:[{d:v.billDate,m:'amt',val:v.advance,rate:v.lockRate}]};if('purch' in v||'billNo' in v)fillPur(v.purch);if('og' in v||'billNo' in v)fillOg(v.og);if('stones' in v||'billNo' in v)fillSt(v.stones);if(v.cPur!=null)ensureOpt($('cPur'),String(v.cPur));if(v.iPurity&&![...$('iPurity').options].some(o=>o.value===v.iPurity)){const o=document.createElement('option');o.textContent=v.iPurity;$('iPurity').append(o)}for(const k of F){const e=$(k);if(!(k in v)){if(!('billNo' in v))continue;if(e.tagName==='SELECT'){if(k==='dMode')e.value='none';continue}if(e.type==='checkbox')e.checked=false;else e.value='';continue}if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k]??''}}
 function shopSnap(){const p=S.prof;return{pTag:p.pTag,pLegal:p.pLegal,pShop:p.pShop,pAddr:p.pAddr,pPhone:p.pPhone,pGstin:p.pGstin,pNote:p.pNote,pHsn:p.pHsn,pState:p.pState,pOgGst:p.pOgGst}}
 /* the brand is always written WeYes, however it was typed (legal name left as typed) */
 const brand=t=>String(t??'').replace(/\bwe\s?yes\b/gi,'WeYes');
@@ -412,9 +436,10 @@ function nextNo(date){if(S.docMode==='est'){const ser='EST/'+fyOf(date)+'/';let 
  const base=pre===S.prof.pPrefix?(+S.prof.pNext||1):1;return pre+Math.max(base,hi+1)}
 
 function calc(v){
- const gross=n(v.gross),sb=n(v.stoneB),net=gross-sb;
+ const sl=(v.stones||[]).map(x=>{const u=x.u==='g'?'g':'ct',w=n(x.w);return{t:x.t,u,w,pc:n(x.pc),q:x.q||'',cert:x.cert||'',r:n(x.r),cr:n(x.cr),g:u==='ct'?w*0.2:w,val:w*n(x.r),cost:w*n(x.cr)}}).filter(x=>x.w>0),stG=sl.reduce((s,x)=>s+x.g,0),stVal=sl.reduce((s,x)=>s+x.val,0),stCost=sl.reduce((s,x)=>s+x.cost,0),stCt=sl.filter(x=>x.u==='ct').reduce((s,x)=>s+x.w,0);
+ const gross=n(v.gross),sb=sl.length?stG:n(v.stoneB),net=gross-sb;
  const wG=v.wMode==='pct'?net*n(v.wVal)/100:n(v.wVal), wPct=net?wG/net*100:0, totW=net+wG, rate=n(v.rate), gold=totW*rate;
- const mk=v.mMode==='perg'?n(v.mVal)*net:v.mMode==='pct'?gold*n(v.mVal)/100:n(v.mVal), st=n(v.stoneAmt), sub0=gold+mk+st, dv=n(v.dVal), dm=v.dMode||'none';
+ const mk=v.mMode==='perg'?n(v.mVal)*net:v.mMode==='pct'?gold*n(v.mVal)/100:n(v.mVal), st=n(v.stoneAmt)+stVal, sub0=gold+mk+st, dv=n(v.dVal), dm=v.dMode||'none';
  const discRaw=dm==='mkpct'?mk*Math.min(dv,100)/100:dm==='rateg'?totW*dv:dm==='flat'?dv:dm==='subpct'?sub0*Math.min(dv,100)/100:0, disc=Math.max(0,Math.min(discRaw,sub0)), sub=sub0-disc;
  const discLbl=dm==='mkpct'?'Discount ('+dv+'% on making)':dm==='rateg'?'Discount (₹'+nf.format(dv)+'/g on '+totW.toFixed(3)+' g)':dm==='subpct'?'Discount ('+dv+'% on bill)':'Discount';
  const gstReg=v._gstReg!=null?!!v._gstReg:!!S.prof.pGstReg, gstOn=gstReg&&!!v.gstOn, ogMode=shopOf(v).pOgGst||'full';
@@ -427,8 +452,8 @@ function calc(v){
  const boughtG=pl.reduce((s,p)=>s+p.g,0), boughtAmt=pl.reduce((s,p)=>s+p.amt,0), avgR=boughtG?boughtAmt/boughtG:0, fineP=Math.max(fine,0);
  const usedAmt=boughtG>fineP?avgR*fineP:boughtAmt, excessG=Math.max(boughtG-fineP,0), remW=Math.max(fineP-boughtG,0), remAmt=remW*br;
  const ogAmt=pl.filter(p=>p.og).reduce((s,p)=>s+p.amt,0), supShare=boughtAmt?(boughtAmt-ogAmt)/boughtAmt:0, gstGold=(usedAmt*supShare+remAmt)*n(v.pgst)/100, gstMk=n(v.mkCost)*n(v.mgst)/100, gstCost=gstGold+gstMk;
- const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost)+gstCost, saleMargin=sub-cost, fineRate=br||avgR, ogStock=ogl.filter(o=>o.u==='stock'), ogStockGain=fineRate?ogStock.reduce((s,o)=>s+o.fine*fineRate-o.credit,0):ogGainStock, margin=saleMargin+ogStockGain, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
- return {gstReg,ogBefore,taxable,ogAfter,gstGold,gstMk,gstCost,fineRate,ogStock,ogStockGain,saleMargin,ogGainStock,ogSup,ogl,ogCredit,ogGain,ogNet,ogDed,ogFine,gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
+ const cost=usedAmt+remAmt+n(v.mkCost)+n(v.otherCost)+gstCost+stCost, saleMargin=sub-cost, fineRate=br||avgR, ogStock=ogl.filter(o=>o.u==='stock'), ogStockGain=fineRate?ogStock.reduce((s,o)=>s+o.fine*fineRate-o.credit,0):ogGainStock, margin=saleMargin+ogStockGain, mPct=sub?margin/sub*100:0, sDiff=sa-sb;
+ return {sl,stG,stVal,stCost,stCt,stMg:stVal-stCost,gstReg,ogBefore,taxable,ogAfter,gstGold,gstMk,gstCost,fineRate,ogStock,ogStockGain,saleMargin,ogGainStock,ogSup,ogl,ogCredit,ogGain,ogNet,ogDed,ogFine,gross,sb,net,wG,wPct,totW,rate,gold,mk,st,sub0,disc,discLbl,sub,gstOn,gst,gstR:n(v.gstRate),ro,total,adv,bal,cash,sa,netC,pureW,supW,touchPct,fine,br,pl,boughtG,boughtAmt,avgR,usedAmt,excessG,remW,remAmt,cost,margin,mPct,sDiff};
 }
 
 function editUI(){const b=S.editing&&S.bills.find(x=>x.id===S.editing);
@@ -444,7 +469,10 @@ function render(){
  $('balCap').textContent=c.bal<0?'Refund due to customer':'Balance payable';
  $('totCap').textContent='Bill total '+R(c.total)+(c.adv?' · less advance '+R(c.adv):'')+(c.ogAfter?' · less old gold '+R(c.ogAfter):'');
  const L=[['Net wt',G(c.net),'sub'],['Wastage',G(c.wG)+' ('+c.wPct.toFixed(2)+'%)','sub'],['Total wt',G(c.totW)],['Gold value @ '+R(c.rate)+'/g',R(c.gold)],['Making charges',R(c.mk)]];
- if(c.st)L.push(['Stone charges',R(c.st)]);
+ if(c.stVal)L.push(['Stones '+(c.stCt?c.stCt.toFixed(2)+' ct':G(c.stG)),R(c.stVal)]);if(c.st-c.stVal>0.0001)L.push(['Setting / other stone charges',R(c.st-c.stVal)]);
+ $('stoneB').readOnly=!!c.sl.length;if(c.sl.length)$('stoneB').value=+c.stG.toFixed(3);
+ document.querySelectorAll('#stList .sr').forEach((r,i)=>{const x=(v.stones||[])[i]||{},u=stU(x.t),w=n(x.w);r.querySelector('.pf2').innerHTML=w?esc(w+' '+u+(u==='ct'?' = '+(w*0.2).toFixed(3)+' g':'')+(n(x.r)?' × '+R(n(x.r))+' = '+R(w*n(x.r)):''))+(n(x.cr)?'<span class="costing"> · cost '+esc(R(w*n(x.cr)))+'</span>':''):''});
+ $('stSum').innerHTML=c.sl.length?esc(c.sl.length+' line'+(c.sl.length>1?'s':'')+' · '+(c.stCt?c.stCt.toFixed(3)+' ct · ':'')+G(c.stG)+' deducted from gross · '+R(c.stVal))+(c.stCost?'<span class="costing"> · stone margin '+esc(R(c.stMg))+'</span>':''):'';
  if(c.disc)L.push([c.discLbl,'− '+R(c.disc)]);
  L.push([c.gstOn&&!c.ogBefore?'Taxable value':'Subtotal',R(c.sub),'tot']);
  if(c.ogBefore){c.ogl.forEach(o=>L.push(['Less old gold'+(o.d?' · '+o.d:'')+' '+G(o.cw)+' @ '+R(o.r),'− '+R(o.credit)]));L.push(['Taxable value',R(c.taxable),'tot'])}
@@ -471,9 +499,9 @@ function render(){
  if(c.pl.length)C.push(['Purchased '+G(c.boughtG)+' fine · avg '+R(c.avgR)+'/g fine',R(c.boughtAmt)]);
  if(c.excessG>0.0005)C.push(['Excess '+G(c.excessG)+' goes to stock (not costed here)','− '+R(c.boughtAmt-c.usedAmt),'sub']);
  if(c.remW>1e-6)C.push(['Yet to buy '+G(c.remW)+' @ '+R(c.br)+' (estimate)',R(c.remAmt)]);
- C.push(['Making + other cost',R(n(v.mkCost)+n(v.otherCost))]);if(c.gstCost)C.push(['GST paid, no credit ('+(n(v.pgst)?n(v.pgst)+'% on gold':'')+(n(v.pgst)&&n(v.mgst)?', ':'')+(n(v.mgst)?n(v.mgst)+'% on making':'')+')',R(c.gstCost),'sub']);C.push(['Total cost',R(c.cost),'tot']);
+ C.push(['Making + other cost',R(n(v.mkCost)+n(v.otherCost))]);if(c.sl.length)C.push(['Stones cost'+(c.stCt?' ('+c.stCt.toFixed(2)+' ct)':''),R(c.stCost)]);if(c.gstCost)C.push(['GST paid, no credit ('+(n(v.pgst)?n(v.pgst)+'% on gold':'')+(n(v.pgst)&&n(v.mgst)?', ':'')+(n(v.mgst)?n(v.mgst)+'% on making':'')+')',R(c.gstCost),'sub']);C.push(['Total cost',R(c.cost),'tot']);if(c.sl.length)C.push(['Margin on stones (sale '+R(c.stVal)+' − cost '+R(c.stCost)+')',R(c.stMg),'sub'],['Margin on gold and making',R(c.margin-c.stMg),'sub']);
  if(Math.abs(c.sDiff)>1e-9)C.push(['Stone wt difference '+G(c.sDiff),'≈ '+R(c.sDiff*c.rate),'sub']);
- const miss=[[v.cPur,'item purity'],[v.sVal,'supplier charge'],[c.remW>1e-6?v.buyRate:'x','fine gold rate for balance'],[(v.purch||[]).some(p=>n(p.val)>0&&!n(p.rate))?'':'x','rate on every purchase line']].filter(([x])=>x==='').map(([,l])=>l);
+ const miss=[[v.cPur,'item purity'],[v.sVal,'supplier charge'],[c.remW>1e-6?v.buyRate:'x','fine gold rate for balance'],[(v.purch||[]).some(p=>n(p.val)>0&&!n(p.rate))?'':'x','rate on every purchase line'],[(v.stones||[]).some(x=>n(x.w)>0&&!n(x.cr))?'':'x','cost rate on every stone']].filter(([x])=>x==='').map(([,l])=>l);
  $('cost').innerHTML=`<h3>Costing${v.joNo?' · JO '+esc(v.joNo):''}${v.supName?' · '+esc(v.supName):''}</h3>`+(c.disc&&c.margin<0?`<div class="w">After this discount the bill is below cost.</div>`:'')+(c.disc?`<div class="ln sub"><span>Discount given</span><span>${esc(R(c.disc))}</span></div>`:'')+ (()=>{const k=[];
   if(c.net>0&&c.wPct>15)k.push('Wastage is '+c.wPct.toFixed(1)+'% of net weight ('+G(c.wG)+'). Did you mean '+(v.wMode==='g'?n(v.wVal)+'%':'grams')+'?');
   if(c.sDiff<-0.0005)k.push('Stone billed ('+G(c.sb)+') is more than actual stone ('+G(c.sa)+'): the customer is billed for '+G(-c.sDiff)+' less gold, costing you about '+R(-c.sDiff*c.rate)+'.');
@@ -713,7 +741,7 @@ $('eraseB').onclick=async()=>{if($('eraseTxt').value.trim()!=='ERASE')return;
  $('eraseTxt').value='';$('eraseB').disabled=true;applyProf();newBill(false);list();purList();
  if(SY.cfg){await sync();$('rMsg').textContent='Erased on this device and in GitHub. Other devices erase on their next sync. Older encrypted copies remain in the repo history.'}else $('rMsg').textContent='Erased on this device.'};
 /* ---------- profile ---------- */
-$('pf').addEventListener('submit',async e=>{e.preventDefault();for(const k of ['pShop','pTag','pNote'])$(k).value=brand($(k).value);try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
+$('pf').addEventListener('submit',async e=>{e.preventDefault();for(const k of ['pShop','pTag','pNote'])$(k).value=brand($(k).value);try{const dp=$('pDevPre').value.trim();dp?localStorage.setItem('jb_devPrefix',dp):localStorage.removeItem('jb_devPrefix')}catch{}S.prof.purities=[...document.querySelectorAll('#mList .mr')].map(r=>({n:r.querySelector('.mn').value.trim(),p:n(r.querySelector('.mp').value)})).filter(x=>x.n&&x.p>0&&x.p<=100);S.prof.stones=[...document.querySelectorAll('#smList .smr')].map(r=>({n:r.querySelector('.smn').value.trim(),u:r.querySelector('.smu').value,r:r.querySelector('.smr1').value,cr:r.querySelector('.smc').value})).filter(x=>x.n);for(const k of P){const el=$(k);S.prof[k]=el.type==='checkbox'?el.checked:(el.type==='number'&&el.value!==''?n(el.value):el.value)}
  try{await saveProf();applyProf();if(!S.editing){$('billNo').value=nextNo($('billDate').value);$('gstOn').checked=S.prof.pGstReg;$('gstRate').value=S.prof.pGstRate;render()}$('pMsg').textContent='Saved ✓'}catch{$('pMsg').textContent='Not saved — retry'}setTimeout(()=>$('pMsg').textContent='',2000)});
 
 /* ---------- invoice ---------- */
@@ -721,7 +749,7 @@ const A=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'
 const w2=x=>x<20?A[x]:T[Math.floor(x/10)]+(x%10?' '+A[x%10]:''), w3=x=>(x>=100?A[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?w2(x%100):'');
 function words(x){x=Math.round(Math.abs(x));if(!x)return'Zero';let s='';const cr=Math.floor(x/1e7);x%=1e7;const l=Math.floor(x/1e5);x%=1e5;const t=Math.floor(x/1e3);x%=1e3;if(cr)s+=words(cr)+' Crore ';if(l)s+=w2(l)+' Lakh ';if(t)s+=w2(t)+' Thousand ';if(x)s+=w3(x);return s.trim()}
 function invData(v){v=v||read();const c=calc(v),p=shopOf(v);
- const rows=[['Gold value ('+c.totW.toFixed(3)+' g x '+nf.format(c.rate)+')',c.gold],['Making charges',c.mk]];if(c.st)rows.push(['Stone charges',c.st]);if(c.disc)rows.push([c.discLbl.replace('₹','Rs.'),-c.disc]);rows.push([c.gstOn&&!c.ogBefore?'Taxable value':'Subtotal',c.sub]);if(c.ogBefore){c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit]));rows.push(['Taxable value',c.taxable])}
+ const rows=[['Gold value ('+c.totW.toFixed(3)+' g x '+nf.format(c.rate)+')',c.gold],['Making charges',c.mk]];if(c.stVal)rows.push(['Stones ('+(c.stCt?c.stCt.toFixed(2)+' ct':c.stG.toFixed(3)+' g')+', details below)',c.stVal]);if(c.st-c.stVal>0.0001)rows.push(['Setting / other stone charges',c.st-c.stVal]);if(c.disc)rows.push([c.discLbl.replace('₹','Rs.'),-c.disc]);rows.push([c.gstOn&&!c.ogBefore?'Taxable value':'Subtotal',c.sub]);if(c.ogBefore){c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit]));rows.push(['Taxable value',c.taxable])}
  if(c.gstOn)rows.push(['CGST @ '+c.gstR/2+'%',c.gst/2],['SGST @ '+c.gstR/2+'%',c.gst/2]);if(Math.abs(c.ro)>=0.005)rows.push(['Round off',c.ro]);
  rows.push(['Bill total',c.total,'b']);if(c.adv||!c.ogl.length)rows.push(['Less: advance received ('+v.advMode+')',-c.adv,'p']);if(!c.ogBefore)c.ogl.forEach(o=>rows.push(['Less: old gold'+(o.d?' ('+o.d+')':'')+' '+o.net.toFixed(3)+' g − '+o.dg.toFixed(3)+' g wastage = '+o.cw.toFixed(3)+' g x '+nf.format(o.r),-o.credit,'p']));rows.push([c.bal<0?'Refund due':'Balance payable ('+v.balMode+')',c.bal,'bp']);
  if(v._doc==='est'){for(const r of rows)if(r[0]==='Bill total')r[0]='Estimated total';if(!c.adv)for(let i=rows.length-1;i>=0;i--)if((rows[i][2]||'').includes('p'))rows.splice(i,1)}
@@ -732,6 +760,7 @@ function invHTML(v0,inSt){let {v,c,p,rows,title}=invData(v0);if(inSt)rows=rows.f
  return `${v._cancelled?'<div class="cx">CANCELLED on '+esc(v._cancelled)+' · not valid for payment</div>':''}<div class="hd">${shopHead(p)}<div class="meta"><div class="ttl">${title}</div><div>No. <b>${esc(v.billNo)}</b></div><div>Date: ${esc(v.billDate)}</div>${v._doc==='est'&&v.validTill?'<div>Valid till: '+esc(v.validTill)+'</div>':''}</div></div>
  <hr><div><b>Billed to:</b> ${esc(v.cName)}${v.cPhone?' · '+esc(v.cPhone):''}</div>${v.cAddr?`<div>${esc(v.cAddr)}</div>`:''}${v.cPan?`<div>PAN: ${esc(v.cPan.toUpperCase())}</div>`:''}${c.gstOn&&p.pState?`<div>Place of supply: ${esc(p.pState)}</div>`:''}
  <table><thead><tr><th>Item</th><th>HSN</th><th>Purity</th><th>HUID</th><th class="n">Gross g</th><th class="n">Stone g</th><th class="n">Net g</th><th class="n">Wastage g</th><th class="n">Total wt g</th></tr></thead><tbody><tr><td>${esc(v.iDesc)}</td><td>${esc(p.pHsn||'7113')}</td><td>${esc(v.iPurity)}</td><td>${esc((v.iHuid||'').toUpperCase())||'—'}</td><td class="n">${c.gross.toFixed(3)}</td><td class="n">${c.sb.toFixed(3)}</td><td class="n">${c.net.toFixed(3)}</td><td class="n">${c.wG.toFixed(3)}</td><td class="n">${c.totW.toFixed(3)}</td></tr></tbody></table>
+ ${c.sl.length?(()=>{const cert=c.sl.some(x=>x.cert),q=c.sl.some(x=>x.q);return `<table class="stt"><thead><tr><th>Stone</th><th class="n">Pcs</th><th class="n">Weight</th>${q?'<th>Quality</th>':''}${cert?'<th>Certificate</th>':''}<th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${c.sl.map(x=>`<tr><td>${esc(x.t)}</td><td class="n">${x.pc||''}</td><td class="n">${x.u==='ct'?x.w.toFixed(3)+' ct':x.w.toFixed(3)+' g'}</td>${q?`<td>${esc(x.q)}</td>`:''}${cert?`<td>${esc(x.cert)}</td>`:''}<td class="n">${x.r?esc(R(x.r))+'/'+x.u:''}</td><td class="n">${esc(R(x.val))}</td></tr>`).join('')}</tbody></table>`})():''}
  <div class="mid">${ph?`<div class="ph"><img src="${ph.u}" alt="Product photo"></div>`:''}<table><tbody>${rows.map(([a,b,k])=>`<tr${(k||'').includes('b')?' class="b"':''}><td>${esc(a)}</td><td class="n">${esc(R(b))}</td></tr>`).join('')}</tbody></table></div>
  ${inSt?'<div class="note2">Advance and balance are adjusted on the consolidated statement.</div>':''}<div style="margin-top:10px"><b>Amount in words:</b> Rupees ${esc(words(c.total))} only</div>${v._doc==='est'?'<p class="note2" style="margin-top:10px">This is an estimate at the rate and approximate weights shown. The final invoice is made on actual weight and the gold rate agreed at booking.</p>':''}<p class="note2" style="margin-top:14px">${esc(p.pNote)}</p><div class="sig">Authorised signatory</div>`}
 async function printPages(pages){$('printArea').innerHTML=pages.map(h=>`<div class="page">${h}</div>`).join('');await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));window.print()}
@@ -829,12 +858,12 @@ $('costTog').onclick=()=>setHide(!document.body.classList.contains('hidecost'));
 setHide(LS.get('jb_hide',false));document.body.classList.add('onbill');
 $('dSum').onclick=()=>document.querySelector('.slip').scrollIntoView({behavior:'smooth',block:'start'});
 $('modeNew').onclick=()=>{newBill(false,'est');window.scrollTo(0,0)};
-window.JB={_merge:merge,S,LS,$,esc,n,nf,R,G,today,fyOf,devPre,calc,read,fill,render,newBill,go,invHTML,invData,shopOf,shopHead,fixBrand,brand,MJ,words,printPages,makePdfBlob,pagesPdf,dl,loadPhoto,PHOTO,IDB,shrink,okPhoto,scheduleSync,saveDraft,purOpts,M,ensureOpt,list,purList,openDoc,shareDoc,saveProf,applyProf,flash,msg,rateFor,fineRate,modeUI,editUI};
+window.JB={SM,stU,_merge:merge,S,LS,$,esc,n,nf,R,G,today,fyOf,devPre,calc,read,fill,render,newBill,go,invHTML,invData,shopOf,shopHead,fixBrand,brand,MJ,words,printPages,makePdfBlob,pagesPdf,dl,loadPhoto,PHOTO,IDB,shrink,okPhoto,scheduleSync,saveDraft,purOpts,M,ensureOpt,list,purList,openDoc,shareDoc,saveProf,applyProf,flash,msg,rateFor,fineRate,modeUI,editUI};
 boot();
 }
 </script>
 <div id="printArea"></div><div id="pdfStage"></div>
-<script src="flow.js?v=5"></script>
+<script src="flow.js?v=6"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
