@@ -1,0 +1,61 @@
+import os
+BASE=os.environ.get('BASE','http://localhost:8765/index.html')
+import asyncio,base64,re
+from playwright.async_api import async_playwright
+SH=os.environ.get('OUT','/tmp/run/')
+def ok(n,c,d=''):print(('PASS ' if c else 'FAIL ')+n+(' · '+str(d) if d!='' else ''))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
+    pg=await (await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True)).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto(BASE);await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(900)
+    E=pg.evaluate;T=pg.inner_text;V=pg.input_value
+    ok('Silver 999 and 925 added to purity list',(await E("JB.M().filter(x=>x.m==='s').map(x=>x.n).join(',')"))=='Silver 999,Silver 925')
+    await pg.fill('#rateBase','13000');await pg.fill('#rateSBase','160000');await pg.click('#rateSave');ok('Per-kg silver rate caught',('divide the per-kg' in await T('#rateMsg')),await T('#rateMsg'))
+    await pg.fill('#rateSBase','160');await pg.wait_for_timeout(100);d=await T('#rateSDer');ok('Silver 925 = 160 × 92.5/99.9 = ₹148.15/g (₹1,48,148/kg)','₹148.15/g' in d and '1,48,148' in d,d.replace('\n',' | '))
+    await pg.click('#rateSave');await pg.wait_for_timeout(150);ok('Header shows both rates','Silver ₹160.00/g' in await T('#rateHead'),await T('#rateHead'))
+    # silver bill
+    await E("JB.newBill(false);JB.go('bill')");await pg.select_option('#iPurity','Silver 925');await pg.wait_for_timeout(200)
+    ok('Silver 925 fills ₹148.15 and label says Silver rate',(await V('#rate'))=='148.15' and 'Silver rate' in await E("document.getElementById('rate').closest('label').textContent"))
+    ok('Costing fine rate = fine silver ₹160.16',abs(float(await V('#buyRate'))-160.16)<0.01,await V('#buyRate'))
+    ok('Costing purity choices are silver only',(await E("[...document.getElementById('cPur').options].map(o=>o.textContent).join('|')")).count('Silver')>=2 and 'K (' not in (await E("[...document.getElementById('cPur').options].map(o=>o.textContent).join('|')")))
+    await pg.fill('#cName','Anitha');await pg.fill('#iDesc','Silver anklets (pair)');await pg.fill('#gross','250');await pg.select_option('#mMode','perg');await pg.fill('#mVal','30')
+    await pg.wait_for_timeout(150);w=await T('#warns');ok('No "rate looks wrong" warning for ₹148/g silver','looks wrong' not in w,w[:80])
+    c=await E("JB.calc(JB.read())");exp=round(250*148.15+30*250);ok('Total = 250 g × 148.15 + 30/g making',abs(c['total']-exp)<1,f"₹{c['total']:,}")
+    await pg.click('#save');await pg.wait_for_timeout(250);ok('Saved',(await E("JB.S.bills.length"))==1)
+    await pg.click('#invBtn');await pg.wait_for_timeout(400);t=await T('#inv');ok('Invoice says "Silver value", purity Silver 925','Silver value' in t and 'Silver 925' in t and 'Gold value' not in t);await pg.click('#cls')
+    # silver order + job + gold job for same karigar
+    await E("""()=>{JB.S.recs.push({id:'k1',kind:'kar',name:'Ramesh',sMode:'pct',sVal:'4',mkMode:'perg',mkVal:'20',savedAt:1});localStorage.setItem('jb_recs',JSON.stringify(JB.S.recs))}""")
+    await E("JBF.newOrder()");await pg.fill('#ordForm [data-k=cName]','Kavya');await pg.fill('#ordForm [data-k=iDesc]','Silver pooja plate');await pg.select_option('#ordForm [data-k=iPurity]','Silver 925');await pg.fill('#ordForm [data-k=expWt]','300')
+    await pg.check('#ordForm [data-k=lockOn]');await pg.fill('#ordForm [data-k=lockRate]','150');await pg.fill('#ordForm [data-k=wPct]','5');await pg.fill('#ordForm [data-k=mkCh]','6000');await pg.fill('#ordForm [data-k=mkEst]','6000');await pg.fill('#ordForm [data-k=chEst]','3');await pg.wait_for_timeout(100)
+    sm=await T('#ordSum');ok('Lock check uses fine silver rate (₹160.16)','160.16' in sm,re.sub(r'\s+',' ',sm)[-200:])
+    await pg.click('#ordSave');await pg.click('#ordSave');await pg.wait_for_timeout(200)
+    await pg.click('#ordJob');await pg.wait_for_timeout(200);await pg.select_option('#jobForm [data-k=karId]',label='Ramesh')
+    ok('Job purity carries Silver 925',(await V('#jobForm [data-k=cPur]'))=='s:92.5')
+    await pg.click('#issAdd');r=pg.locator('#issList .ln2').nth(0)
+    ok('Metal given defaults to Silver 999 at ₹160',(await r.locator('[data-l=t]').input_value())=='s:99.9' and (await r.locator('[data-l=r]').input_value())=='160')
+    await r.locator('[data-l=g]').fill('290');await pg.click('#jobSave');await pg.wait_for_timeout(150)
+    await pg.fill('#jobForm [data-k=rGross]','302');await pg.click('#jobSave');await pg.wait_for_timeout(150)
+    # a gold job for same karigar
+    await E("JBF.newJob({karId:'k1'})");await pg.fill('#jobForm [data-k=iDesc]','Gold ring');await pg.click('#issAdd');await pg.fill('#issList [data-l=g]','5');await pg.click('#jobSave');await pg.wait_for_timeout(150)
+    sb=await E("JBF.karBal('k1','s').bal");gb=await E("JBF.karBal('k1','g').bal");exp_s=290*0.999-302*(0.925+0.04)
+    ok('Silver balance kept separate: 289.71 − 302×96.5% = −1.72 g fine silver',abs(sb-exp_s)<0.001,f"{sb:.3f}")
+    ok('Gold balance only from the gold job: 4.995 g',abs(gb-4.995)<0.001,f"{gb:.3f}")
+    await E("JB.go('kar')");await pg.wait_for_timeout(150);kt=await T('#karList');ok('Karigar card shows gold and silver separately','fine gold of yours' in kt and 'fine silver' in kt,kt.split('\n')[1] if '\n' in kt else kt[:120])
+    await E("JB.go('dash')");await pg.wait_for_timeout(150);ok('Today: "Gold with karigars" counts gold only (4.995 g)','4.995' in await T('#kpiW'))
+    # invoice from silver order
+    await E("JBF.invoiceFromOrder(JB.S.recs.find(r=>r.kind==='ord'))");await pg.wait_for_timeout(300)
+    vals=await E("(()=>{const v=JB.read();return [v.iPurity,v.rate,v.cPur,v.buyRate,v.purch.map(p=>p.t+' '+p.tn).join(',')]})()")
+    ok('Invoice from silver order: locked ₹150, cost purity 92.5, fine silver cost rate, purchase line Silver 999',vals[:3]==['Silver 925','150','92.5'] and abs(float(vals[3])-160.16)<0.01 and vals[4]=='99.9 Silver 999',vals)
+    c=await E("JB.calc(JB.read())");ok('Costing in silver terms: fine needed 302 × 96.5% = 291.43 g',abs(c['fine']-291.43)<0.01,f"{c['fine']:.3f} g · margin ₹{c['margin']:,.0f}")
+    await pg.click('#save');await pg.wait_for_timeout(200);await pg.click('#invCost');await pg.wait_for_timeout(400);await pg.click('#pgr [data-pg="1"]');await pg.wait_for_timeout(200);t=await T('#inv')
+    ok('Costing sheet says fine silver / silver bought','Fine silver the piece needs' in t and 'Silver bought for this piece' in t)
+    dd=await E("""async()=>{const blob=await JB.makePdfBlob(JB.S.modalDoc.pages);return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)})}""");open(SH+'silver_invoice_costing.pdf','wb').write(base64.b64decode(dd.split(',')[1]));await pg.click('#cls')
+    # old silver against a gold order
+    await E("JBF.newOrder()");await pg.fill('#ordForm [data-k=cName]','Sujatha');await pg.fill('#ordForm [data-k=iDesc]','Gold chain');await pg.click('#ogoAdd');r=pg.locator('#ogoList .ln2').nth(0)
+    await r.locator('[data-l=d]').fill('Old silver glass');await r.locator('[data-l=t]').select_option('s:92.5');await r.locator('[data-l=g]').fill('100');await pg.wait_for_timeout(150)
+    ok('Old silver article valued at silver rate (100 g × 148.15 = ₹14,815)','14,815' in await T('#ogoSum'),await T('#ogoSum'))
+    await pg.click('#ordSave');await pg.click('#ordInv');await pg.click('#ordInv');await pg.wait_for_timeout(300)
+    og=await E("JB.read().og.map(o=>o.d+' '+o.t+' @'+o.r).join('|')");ok('Carried to invoice old gold exchange at silver rate',og=='Old silver glass 92.5 @148.15',og)
+    print('errors',errs);await b.close()
+asyncio.run(main())
